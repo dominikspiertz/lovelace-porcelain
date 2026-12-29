@@ -1,0 +1,15 @@
+/* What every card shares. A card is as high as its neighbours, and its content knows its width. */
+:host {
+  block-size: 100%;
+  color: var(--color-text);
+}
+
+ha-card {
+  block-size: 100%;
+  container-type: inline-size;
+  padding: var(--space-lg);
+  position: relative;
+
+  /* Home Assistant's own transition shows a black frame for a moment when a card appears late. */
+  transition: none;
+}

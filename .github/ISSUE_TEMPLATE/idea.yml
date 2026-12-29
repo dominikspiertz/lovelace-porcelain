@@ -1,0 +1,14 @@
+name: Idea
+description: Something Porcelain could do or do better
+body:
+  - attributes:
+      description: What you want to see or do at home, and what is in the way today.
+      label: What for
+    id: purpose
+    type: textarea
+    validations:
+      required: true
+  - attributes:
+      label: How it could look
+    id: proposal
+    type: textarea

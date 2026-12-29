@@ -1,0 +1,191 @@
+import { describe, expect, it } from 'bun:test'
+import { Climate } from './climate/components/Climate/Climate'
+import { Rooms } from './climate/components/Rooms/Rooms'
+import { Dial } from './control/components/Dial/Dial'
+import { Tile } from './control/components/Tile/Tile'
+import { Attention } from './device/components/Attention/Attention'
+import { Devices } from './device/components/Devices/Devices'
+import { Consumers } from './energy/components/Consumers/Consumers'
+import { Energy } from './energy/components/Energy/Energy'
+import { EnergyHistory } from './energy/components/EnergyHistory/EnergyHistory'
+import { Power } from './energy/components/Power/Power'
+import { Greeting } from './header/components/Greeting/Greeting'
+import { Heading } from './header/components/Heading/Heading'
+import { buildHome } from './home/utils/home'
+import { Card } from './shared/components/Card/Card'
+import { createTestEntity, createTestHass } from './shared/utils/testing/hass.fixtures'
+import './main'
+
+describe('main', () => {
+  describe('the card picker', () => {
+    it('offers every card with its name', () => {
+      const offers = globalThis.customCards?.map(({ name, type }) => [type, name])
+
+      expect(offers).toEqual([
+        ['porcelain-attention', 'Porcelain Attention'],
+        ['porcelain-climate', 'Porcelain Climate'],
+        ['porcelain-consumers', 'Porcelain Consumers'],
+        ['porcelain-devices', 'Porcelain Devices'],
+        ['porcelain-dial', 'Porcelain Dial'],
+        ['porcelain-energy', 'Porcelain Energy'],
+        ['porcelain-energy-history', 'Porcelain Energy history'],
+        ['porcelain-greeting', 'Porcelain Greeting'],
+        ['porcelain-heading', 'Porcelain Heading'],
+        ['porcelain-power', 'Porcelain Power'],
+        ['porcelain-rooms', 'Porcelain Rooms'],
+        ['porcelain-tile', 'Porcelain Tile'],
+      ])
+    })
+
+    it('describes everything it offers', () => {
+      const offers = [...(globalThis.customCards ?? []), ...(globalThis.customStrategies ?? [])]
+      const undescribed = offers.filter(({ description }) => !description)
+
+      expect(undescribed).toEqual([])
+    })
+
+    it.each([
+      ['attention', Attention],
+      ['climate', Climate],
+      ['consumers', Consumers],
+      ['devices', Devices],
+      ['dial', Dial],
+      ['energy', Energy],
+      ['energy-history', EnergyHistory],
+      ['greeting', Greeting],
+      ['heading', Heading],
+      ['power', Power],
+      ['rooms', Rooms],
+      ['tile', Tile],
+    ])('leads from its offer to the %s card', (name, card) => {
+      const element = document.createElement(`porcelain-${name}`)
+      expect(element).toBeInstanceOf(card)
+    })
+
+    it.each([
+      ['dial', Dial, 'light.desk'],
+      ['energy', Energy, 'sensor.meter'],
+      ['energy history', EnergyHistory, 'sensor.meter'],
+      ['power', Power, 'sensor.power'],
+      ['tile', Tile, 'switch.kettle'],
+    ])('previews the %s card with an entity of the home', (_, card, entity) => {
+      const attributes = { device_class: 'energy' }
+
+      const hass = createTestHass({
+        states: {
+          'light.desk': createTestEntity({ entity_id: 'light.desk', state: 'on' }),
+          'sensor.meter': createTestEntity({ attributes, entity_id: 'sensor.meter', state: '9' }),
+          'sensor.power': createTestEntity({
+            attributes: { device_class: 'power' },
+            entity_id: 'sensor.power',
+            state: '250',
+          }),
+          'switch.kettle': createTestEntity({ entity_id: 'switch.kettle', state: 'off' }),
+        },
+      })
+
+      const options = card.getStubConfig(hass)
+
+      expect(options).toEqual({ entity })
+    })
+  })
+
+  it.each([
+    ['attention', Attention, 'full', 1],
+    ['climate', Climate, 'full', 14],
+    ['consumers', Consumers, 12, 7],
+    ['devices', Devices, 'full', 4],
+    ['dial', Dial, 12, 9],
+    ['energy', Energy, 12, 6],
+    ['energy history', EnergyHistory, 12, 7],
+    ['greeting', Greeting, 12, 2],
+    ['heading', Heading, 'full', 1],
+    ['power', Power, 12, 3],
+    ['rooms', Rooms, 12, 1],
+    ['tile', Tile, 6, 3],
+  ])('asks for the room that the %s card needs', (_, card, columns, size) => {
+    const element = new card()
+    const room = { ...element.getGridOptions(), size: element.getCardSize() }
+
+    expect(room).toMatchObject({ columns, size })
+  })
+
+  // A field without a label of its own shows its key here, Home Assistant names it itself.
+  it.each([
+    ['attention', Attention, ['Low battery from', 'Hidden devices', 'Humidity limits per room']],
+    ['climate', Climate, ['Rooms', 'Humidity limits per room']],
+    ['consumers', Consumers, ['Energy sensors', 'Number of devices']],
+    ['devices', Devices, ['Low battery from', 'Hidden devices']],
+    ['dial', Dial, ['entity', 'name']],
+    ['energy', Energy, ['entity', 'name']],
+    ['energy history', EnergyHistory, ['entity']],
+    ['greeting', Greeting, []],
+    ['heading', Heading, ['name']],
+    ['power', Power, ['entity', 'name', 'hours_to_show']],
+    ['rooms', Rooms, ['Rooms', 'Humidity limits per room']],
+    ['tile', Tile, ['entity', 'name', 'icon', 'Humid above']],
+  ])('edits the %s card with the fields %p', (_, card, labels) => {
+    const { computeLabel, schema } = card.getConfigForm()
+    const fields = schema.map(field => computeLabel(field) ?? field.name)
+
+    expect(fields).toEqual(labels)
+  })
+
+  describe('the cards of the dashboard', () => {
+    const lamp = createTestEntity({
+      attributes: { supported_color_modes: ['color_temp'] },
+      entity_id: 'light.desk',
+      state: 'on',
+    })
+
+    const office = { area_id: 'office', name: 'Office', temperature_entity_id: 'sensor.air' }
+
+    const hass = createTestHass({
+      areas: { office },
+      entities: { 'light.desk': { area_id: 'office', entity_id: 'light.desk' } },
+      states: { 'light.desk': lamp },
+    })
+
+    const options = {
+      battery_level: 15,
+      hidden_areas: ['attic'],
+      hidden_devices: ['remote'],
+      humidity_limits: [{ area: 'office', limit: 65 }],
+    }
+
+    const meters = { energy: 'sensor.meter', power: 'sensor.power' }
+    const { views } = buildHome(hass, options, { favorites: ['light.desk'], meters })
+
+    const ownCards = views
+      .flatMap(({ header, sections }) => [
+        ...(header ? [header.card] : []),
+        ...sections.flatMap(({ cards }) => cards),
+      ])
+      .filter(({ type }) => type.startsWith('custom:'))
+      .map(({ type, ...config }): [string, object] => [type.replace('custom:', ''), config])
+
+    it.each(ownCards)('are created with options that %s accepts', (tag, config) => {
+      const card = document.createElement(tag)
+
+      const setOptions = () => {
+        if (!(card instanceof Card)) {
+          throw new Error(`${tag} is not a card`)
+        }
+
+        card.setConfig(config)
+      }
+
+      expect(setOptions).not.toThrow()
+    })
+  })
+
+  it('shows an example of the heading card', () => {
+    const options = Heading.getStubConfig()
+    expect(options).toEqual({ name: 'Porcelain' })
+  })
+
+  it('offers the dashboard with its name', () => {
+    const offers = globalThis.customStrategies?.map(({ name, type }) => [type, name])
+    expect(offers).toEqual([['porcelain-home', 'Porcelain Home']])
+  })
+})

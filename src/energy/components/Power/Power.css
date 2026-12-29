@@ -1,0 +1,41 @@
+.power {
+  padding: 0;
+
+  &__bars {
+    --bar-width: var(--share-bar-sm);
+
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  &__body {
+    block-size: 100%;
+    border-radius: var(--radius-card);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space);
+    inline-size: 100%;
+    padding: var(--space-lg);
+  }
+
+  /* The card is only taller than this where it stands beside taller ones. */
+  &__chart {
+    container-type: size;
+    flex: 1 0 var(--size-chart-sm);
+  }
+
+  &__content {
+    block-size: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__stats {
+    margin-block-start: var(--space-lg);
+    display: none;
+
+    @container (height >= 10rem) {
+      display: block;
+    }
+  }
+}

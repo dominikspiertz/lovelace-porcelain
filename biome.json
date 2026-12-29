@@ -1,0 +1,102 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "assist": {
+    "actions": {
+      "source": { "organizeImports": "on", "useSortedKeys": "on", "useSortedPackageJson": "on" }
+    },
+    "enabled": true
+  },
+  "files": { "includes": ["**", "!**/dist"] },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "arrowParentheses": "asNeeded",
+      "quoteStyle": "single",
+      "semicolons": "asNeeded",
+      "trailingCommas": "es5"
+    },
+    "globals": ["Bun"]
+  },
+  "linter": {
+    "enabled": true,
+    "includes": ["**", "!**/*.css"],
+    "rules": {
+      "a11y": "error",
+      "complexity": "error",
+      "correctness": {
+        "noProcessGlobal": "off",
+        "noUnresolvedImports": "off",
+        "useImportExtensions": "off",
+        "useQwikValidLexicalScope": "off"
+      },
+      "performance": { "noAwaitInLoops": "off", "noBarrelFile": "error", "noReExportAll": "error" },
+      "preset": "all",
+      "security": "error",
+      "style": {
+        "noTernary": "off",
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": { "filenameCases": ["PascalCase", "kebab-case"] }
+        },
+        "useNamingConvention": {
+          "level": "on",
+          "options": {
+            "conventions": [
+              {
+                "formats": ["camelCase", "PascalCase", "snake_case"],
+                "selector": { "kind": "objectLiteralProperty" }
+              },
+              { "formats": ["camelCase", "snake_case"], "selector": { "kind": "typeProperty" } }
+            ]
+          }
+        },
+        "useUnicodeRegex": "error"
+      },
+      "suspicious": { "noConsole": "off", "noUnnecessaryConditions": "off" }
+    }
+  },
+  "overrides": [
+    {
+      "assist": { "actions": { "source": { "useSortedKeys": "off" } } },
+      "includes": ["package.json"]
+    },
+    {
+      "includes": ["**/*.config.ts", "**/*.d.ts"],
+      "linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+    },
+    {
+      "includes": ["**/index.*"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useFilenamingConvention": { "level": "error", "options": { "match": "never-index" } }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["**/*.spec.ts", "**/*.e2e.ts"],
+      "linter": {
+        "rules": {
+          "complexity": { "noExcessiveLinesPerFunction": "off" },
+          "performance": { "noNamespaceImport": "off", "useTopLevelRegex": "off" },
+          "style": { "noExcessiveLinesPerFile": "off", "noMagicNumbers": "off" }
+        }
+      }
+    },
+    {
+      "includes": ["**"],
+      "linter": { "rules": { "complexity": { "noImplicitCoercions": "off" } } }
+    }
+  ],
+  "vcs": {
+    "clientKind": "git",
+    "enabled": true,
+    "useIgnoreFile": true
+  }
+}

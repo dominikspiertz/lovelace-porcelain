@@ -1,0 +1,63 @@
+"""Made-up lamps."""
+
+from typing import Any
+
+from homeassistant.components.light import (
+    ATTR_BRIGHTNESS,
+    ATTR_COLOR_TEMP_KELVIN,
+    ColorMode,
+    LightEntity,
+)
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+
+from .entity import MadeUpEntity
+
+
+class Lamp(MadeUpEntity, LightEntity):
+    """A lamp that remembers what it was told until the next restart."""
+
+    _attr_brightness = 180
+    _attr_max_color_temp_kelvin = 4000
+    _attr_min_color_temp_kelvin = 2200
+    _attr_name = None
+
+    def __init__(
+        self, key: str, area: str, name: str, *, is_on: bool = False, kelvin: int | None = None
+    ) -> None:
+        """Without Kelvin it can only be dimmed."""
+        super().__init__(f"light.{key}", area, name)
+        self._attr_color_mode = ColorMode.COLOR_TEMP if kelvin else ColorMode.BRIGHTNESS
+        self._attr_color_temp_kelvin = kelvin
+        self._attr_is_on = is_on
+        self._attr_supported_color_modes = {self._attr_color_mode}
+
+    def turn_off(self, **_: Any) -> None:
+        """Turn off."""
+        self._attr_is_on = False
+        self.schedule_update_ha_state()
+
+    def turn_on(self, **kwargs: Any) -> None:
+        """Turn on, with a new brightness or warmth if one is given."""
+        self._attr_brightness = kwargs.get(ATTR_BRIGHTNESS, self.brightness)
+        self._attr_color_temp_kelvin = kwargs.get(ATTR_COLOR_TEMP_KELVIN, self.color_temp_kelvin)
+        self._attr_is_on = True
+        self.schedule_update_ha_state()
+
+
+async def async_setup_entry(
+    _: HomeAssistant, __: ConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
+) -> None:
+    """Create all lamps."""
+    async_add_entities(
+        [
+            Lamp("bathroom_mirror", "Bathroom", "Mirror light"),
+            Lamp("bedroom_lamp", "Bedroom", "Bedside lamp", kelvin=2400),
+            Lamp("dining_room_pendant", "Dining Room", "Pendant lamp", is_on=True),
+            Lamp("hallway_ceiling", "Hallway", "Ceiling light"),
+            Lamp("kitchen_ceiling", "Kitchen", "Ceiling light", is_on=True),
+            Lamp("living_room_floor", "Living Room", "Floor lamp", is_on=True, kelvin=2700),
+            Lamp("office_desk", "Office", "Desk lamp", is_on=True, kelvin=2700),
+        ]
+    )

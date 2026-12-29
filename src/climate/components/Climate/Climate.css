@@ -1,0 +1,15 @@
+.climate {
+  display: grid;
+  gap: var(--gap-section);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--size-column)), 1fr));
+
+  &__range {
+    grid-column: 1;
+    max-inline-size: var(--size-segments);
+  }
+
+  /* The row beside the range stays empty. */
+  &__chart:first-of-type {
+    grid-column-start: 1;
+  }
+}

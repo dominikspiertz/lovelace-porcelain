@@ -1,0 +1,69 @@
+# The cards
+
+All cards are in the card picker and have a visual editor, except for `stats` and a `name` per
+language, which are written in YAML.
+
+| Card                              | Options                                                           | Shows                                                                                             |
+| --------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `custom:porcelain-attention`      | `battery_level` (default 20), `hidden_devices`, `humidity_limits` | Alarms, weak batteries, silent devices and very humid or dry rooms. Hidden while there is nothing |
+| `custom:porcelain-climate`        | `areas`, `humidity_limits`                                        | Temperature and humidity of every room over 24 h, a week or a month                               |
+| `custom:porcelain-consumers`      | `entities`, `max` (default 8)                                     | The devices that used the most energy                                                             |
+| `custom:porcelain-devices`        | `battery_level` (default 20), `hidden_devices`                    | All devices by room, first those that need attention                                              |
+| `custom:porcelain-dial`           | `entity`, `name`, `stats`                                         | A lamp: warmth and glow as far as it supports them                                                |
+| `custom:porcelain-energy`         | `entity`, `name`                                                  | Energy this week against last week                                                                |
+| `custom:porcelain-energy-history` | `entity`                                                          | Energy over 24 h, 30 days or 12 months, with the average                                          |
+| `custom:porcelain-greeting`       | none                                                              | Day and greeting                                                                                  |
+| `custom:porcelain-heading`        | `name`                                                            | A section heading                                                                                 |
+| `custom:porcelain-power`          | `entity`, `name`, `hours_to_show` (default 6)                     | Power now and its recent history                                                                  |
+| `custom:porcelain-rooms`          | `areas`, `humidity_limits`                                        | Temperature and humidity of every room now                                                        |
+| `custom:porcelain-tile`           | `entity`, `name`, `icon`, `humidity_limit`                        | A state or reading. Tap for details                                                               |
+
+```yaml
+entity: light.office_desk
+name: Desk lamp
+stats:
+  - entity: sensor.office_temperature
+    name: Room
+type: custom:porcelain-dial
+```
+
+- **Attention:** alarms are smoke, gas, carbon monoxide and moisture sensors that are on. The three most
+  urgent entries are shown first, the others after a tap.
+- **Dial:** on a touch screen, drag or tap the ring. The knob in the middle scrolls the page, so the
+  lamp does not change by accident. Arrow keys work too. The switch turns the lamp on and off, and the
+  name opens all its settings.
+- **Tile:** fans, lights, switches, input booleans and vacuums that can start and return get a switch.
+- **Rooms and climate:** without `areas` they show every room with a reading. If a room has no chosen
+  sensor but exactly one that fits, that one is used.
+- **Climate:** all rooms are drawn to the same scale, each around its own middle, so a restless curve is
+  a restless room. A month shows the lowest to the highest reading of each day.
+- **Climate and energy history:** move along a chart with the mouse, a finger or the arrow keys to read
+  any point in time. The page still scrolls up and down under the finger.
+- **Energy history:** the average leaves out the running day or month and the one in which the readings
+  began.
+- **Consumers:** without `entities` they are the devices of the energy dashboard.
+- **Devices:** a device is unavailable when none of its entities answers. Services such as the backup
+  are left out, and so is every device id in `hidden_devices`. The list puts almost empty batteries
+  (10 % or less) first, then unavailable devices, then low batteries.
+- **Icons:** Porcelain brings its own icons, drawn in lines. A tile picks the one that fits its entity.
+  They are also in the icon picker of every Home Assistant card, under `porcelain:`, so
+  `porcelain:kettle` works anywhere. Every `mdi:` name works too, but those icons are filled.
+- **Humidity** is colored only when it is off: amber below 40 % or above 60 %, red below 30 % or
+  above 70 %. A room that is humid by nature can have its own limit; red then starts 10 % above it:
+
+```yaml
+humidity_limits:
+  - area: bathroom
+    limit: 70
+type: custom:porcelain-climate
+```
+
+## Names in several languages
+
+Every `name` also accepts one text per language:
+
+```yaml
+name:
+  de: Büro
+  en: Office
+```

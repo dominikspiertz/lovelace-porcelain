@@ -1,0 +1,171 @@
+import { describe, expect, it } from 'bun:test'
+import { range } from 'es-toolkit'
+import { createTestEntity, createTestHass } from '../../shared/utils/testing/hass.fixtures'
+import { buildHome } from './home'
+import { countHoles, pageColumns } from './layout'
+
+describe('home', () => {
+  describe('buildHome', () => {
+    // An office with a lamp that can be dimmed, a hall, and a kitchen with more than fits.
+    const switches = [
+      'switch.office',
+      'switch.hall',
+      ...range(10).map(index => `switch.kitchen_${index}`),
+    ]
+
+    const hass = createTestHass({
+      areas: {
+        attic: { area_id: 'attic', name: 'Attic' },
+        hall: { area_id: 'hall', name: 'Hall' },
+        kitchen: { area_id: 'kitchen', name: 'Kitchen', temperature_entity_id: 'sensor.kitchen' },
+        office: { area_id: 'office', name: 'Office' },
+      },
+      entities: {
+        ...Object.fromEntries(
+          switches.map(id => [id, { area_id: id.split(/[._]/u)[1], entity_id: id }])
+        ),
+        'light.desk': { area_id: 'office', entity_id: 'light.desk' },
+      },
+      panels: { energy: {}, home: {} },
+      states: {
+        ...Object.fromEntries(
+          switches.map(id => [id, createTestEntity({ entity_id: id, state: 'off' })])
+        ),
+        'light.desk': createTestEntity({
+          attributes: { supported_color_modes: ['color_temp'] },
+          entity_id: 'light.desk',
+          state: 'on',
+        }),
+        'sensor.kitchen': createTestEntity({
+          attributes: { device_class: 'temperature' },
+          entity_id: 'sensor.kitchen',
+          state: '21',
+        }),
+      },
+    })
+
+    it('starts with what needs attention, then the room with the dial', () => {
+      const { views } = buildHome(hass, {}, { favorites: [], meters: {} })
+      const sections = views[0]?.sections
+
+      expect(sections).toMatchObject([
+        { cards: [{ type: 'custom:porcelain-attention' }] },
+        {
+          cards: [
+            { heading: 'Office' },
+            { entity: 'light.desk', type: 'custom:porcelain-dial' },
+            { entity: 'switch.office', type: 'tile' },
+          ],
+        },
+        { cards: [{ heading: 'Hall' }, { entity: 'switch.hall' }] },
+        { cards: [{ heading: 'Kitchen' }, {}, {}, {}, {}, {}, {}, {}, {}] },
+        { cards: [{ heading: 'Climate' }, { type: 'custom:porcelain-rooms' }] },
+      ])
+    })
+
+    it('leads from a room to the controls that did not fit', () => {
+      const { views } = buildHome(hass, {}, { favorites: [], meters: {} })
+      const kitchen = views[0]?.sections[3]?.cards[0]
+
+      expect(kitchen).toMatchObject({
+        badges: [{ text: '+2' }],
+        tap_action: { navigation_path: expect.stringContaining('areas-kitchen') },
+      })
+    })
+
+    it('does not lead to a page that this Home Assistant does not have', () => {
+      const { views } = buildHome({ ...hass, panels: {} }, {}, { favorites: [], meters: {} })
+      const kitchen = views[0]?.sections[3]?.cards[0]
+
+      expect(kitchen).not.toHaveProperty('tap_action')
+    })
+
+    it('shows only favorites that exist', () => {
+      const favorites = ['switch.hall', 'switch.gone']
+
+      const { views } = buildHome(hass, {}, { favorites, meters: {} })
+      const favoritesSection = views[0]?.sections[1]
+
+      expect(favoritesSection).toMatchObject({
+        cards: [{ heading: 'Favorites' }, { entity: 'switch.hall' }],
+      })
+    })
+
+    it('shows energy and climate together', () => {
+      const meters = { energy: 'sensor.energy', power: 'sensor.power' }
+
+      const { views } = buildHome(hass, {}, { favorites: [], meters })
+      const figuresSection = views[0]?.sections.at(-1)
+
+      expect(figuresSection).toMatchObject({
+        cards: [
+          { heading: 'Energy and climate' },
+          { type: 'custom:porcelain-power' },
+          { type: 'custom:porcelain-energy' },
+          { type: 'custom:porcelain-rooms' },
+        ],
+      })
+    })
+
+    it('puts what changes the air beside its history', () => {
+      const thermostat = createTestEntity({
+        attributes: { hvac_modes: ['off', 'heat'] },
+        entity_id: 'climate.kitchen',
+        state: 'heat',
+      })
+
+      const home = {
+        ...hass,
+        entities: {
+          ...hass.entities,
+          'climate.kitchen': { area_id: 'kitchen', entity_id: 'climate.kitchen' },
+        },
+        states: { ...hass.states, 'climate.kitchen': thermostat },
+      }
+
+      const { views } = buildHome(home, {}, { favorites: [], meters: {} })
+      const [, climateView] = views
+
+      expect(climateView).toMatchObject({
+        path: 'climate',
+        sections: [
+          { cards: [{ heading: 'Now' }, { type: 'custom:porcelain-rooms' }] },
+          { cards: [{ heading: 'History' }, { type: 'custom:porcelain-climate' }], row_span: 2 },
+          { cards: [{ heading: 'Heating and air' }, { entity: 'climate.kitchen' }] },
+        ],
+      })
+    })
+
+    it('builds no climate page when no shown room has a reading', () => {
+      const options = { hidden_areas: ['kitchen'] }
+
+      const { views } = buildHome(hass, options, { favorites: [], meters: {} })
+
+      expect(views).toMatchObject([{ path: 'home' }])
+    })
+
+    it('leaves no hole between favorites, the dial and the rooms', () => {
+      const favorites = ['switch.hall', 'switch.office', 'switch.kitchen_0', 'switch.kitchen_1']
+
+      const { views } = buildHome(hass, {}, { favorites, meters: {} })
+
+      const cells = views[0]?.sections
+        .slice(1, -1)
+        .map(({ column_span: columns = 1, row_span: rows = 1 }) => ({ columns, rows }))
+
+      const holes = countHoles(cells ?? [], pageColumns)
+
+      expect(holes).toBe(0)
+    })
+
+    it('says what is missing in an empty home', () => {
+      const { views } = buildHome(createTestHass(), {}, { favorites: [], meters: {} })
+      const sections = views[0]?.sections
+
+      expect(sections).toMatchObject([
+        { cards: [{ type: 'custom:porcelain-attention' }] },
+        { cards: [{ content: expect.any(String), type: 'markdown' }] },
+      ])
+    })
+  })
+})

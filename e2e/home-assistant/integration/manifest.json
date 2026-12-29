@@ -1,0 +1,13 @@
+{
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["recorder"],
+  "documentation": "https://www.home-assistant.io",
+  "domain": "porcelain_e2e",
+  "integration_type": "hub",
+  "iot_class": "calculated",
+  "name": "Porcelain e2e (made-up devices)",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.0.1"
+}

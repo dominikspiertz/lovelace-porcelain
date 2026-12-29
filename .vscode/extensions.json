@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "biomejs.biome",
+    "oven.bun-vscode",
+    "redhat.vscode-yaml",
+    "runem.lit-plugin",
+    "stylelint.vscode-stylelint",
+    "bierner.lit-html"
+  ],
+  "unwantedRecommendations": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode"]
+}

@@ -1,0 +1,69 @@
+.chart {
+  position: relative;
+
+  &__header {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space);
+    justify-content: space-between;
+    margin-block-end: var(--space-xs);
+  }
+
+  &__row {
+    align-items: center;
+    display: grid;
+    min-block-size: var(--size-row-lg);
+    padding-block-end: var(--space);
+
+    & + & {
+      border-block-start: var(--border);
+    }
+  }
+
+  /* Above the area that reads the curves, so that a name stays pressable. */
+  &__room {
+    justify-self: start;
+    min-block-size: var(--size-row);
+    padding: var(--space-sm) var(--space) var(--space-sm) 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  &__value {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--line-height);
+    margin-block-start: var(--space-xxs);
+  }
+
+  &__scrub {
+    inset: 0;
+    position: absolute;
+  }
+
+  &__axis {
+    display: flex;
+    gap: var(--space);
+    justify-content: space-between;
+    margin-block-start: var(--space-sm);
+  }
+
+  /* Below this width, or with large text, every name stands above its curve. */
+  @container (inline-size >= 17rem) {
+    &__row {
+      grid-template-columns: var(--share-names) 1fr;
+      padding-block-end: 0;
+    }
+
+    &__room {
+      justify-self: stretch;
+    }
+
+    &__scrub,
+    &__axis {
+      margin-inline-start: var(--share-names);
+    }
+  }
+}

@@ -1,0 +1,74 @@
+.energy {
+  &__bar {
+    background: var(--color-mark);
+    border-radius: var(--radius-full);
+    inline-size: var(--size-bar);
+
+    &--current {
+      background: var(--color-action);
+    }
+
+    &--known {
+      min-block-size: var(--size-bar);
+    }
+
+    /* The sample in the legend is as high as the text beside it. */
+    &--sample {
+      block-size: var(--font-size-xs);
+    }
+  }
+
+  &__comparison {
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height);
+    margin-block-start: var(--space-sm);
+    min-block-size: calc(var(--font-size-sm) * var(--line-height));
+  }
+
+  &__day {
+    display: grid;
+    gap: var(--space-xs);
+    justify-items: center;
+    position: relative;
+  }
+
+  &__days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    margin-block-start: var(--space-lg);
+  }
+
+  &__key {
+    align-items: center;
+    display: flex;
+    gap: var(--space-xs);
+  }
+
+  &__legend {
+    display: flex;
+    gap: var(--space-lg);
+    margin-block-start: var(--space);
+  }
+
+  /* The whole card opens the details. */
+  &__open {
+    border-radius: inherit;
+    inset: 0;
+    position: absolute;
+  }
+
+  &__pair {
+    align-items: end;
+    block-size: var(--size-chart);
+    display: flex;
+    gap: var(--space-xs);
+  }
+
+  &__stats {
+    margin-block-start: var(--space-lg);
+  }
+
+  &__today {
+    color: var(--color-text);
+  }
+}

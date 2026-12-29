@@ -1,0 +1,39 @@
+.stats {
+  border-block-start: var(--border);
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+
+  &__stat {
+    align-items: baseline;
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    gap: 0 var(--space);
+    justify-content: space-between;
+    min-inline-size: 0;
+    padding-block-start: var(--space);
+    text-align: center;
+  }
+
+  &__value {
+    display: block;
+    font-size: var(--font-size-lg);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight);
+    white-space: nowrap;
+  }
+
+  /* Below this width, or with large text, they stand one below the other and keep their units. */
+  @container (inline-size >= 17rem) {
+    &__stat {
+      display: block;
+      flex: 1;
+      padding-inline: var(--space-xs);
+    }
+
+    &__stat + &__stat {
+      border-inline-start: var(--border);
+    }
+  }
+}

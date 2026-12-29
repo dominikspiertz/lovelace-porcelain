@@ -1,0 +1,4 @@
+contact_links:
+  - about: Please report it privately, not in an issue
+    name: Vulnerability
+    url: https://github.com/dominikspiertz/lovelace-porcelain/security/advisories/new

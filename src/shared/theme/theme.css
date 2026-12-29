@@ -1,0 +1,144 @@
+/*
+ * Every value the cards use. The theme in themes/porcelain.yaml sets the colors, and with any other
+ * theme each role falls back to what that theme brings. It is declared on each card, not on the
+ * page: a theme can belong to a single view, and a variable is worked out where it is declared.
+ */
+:host {
+  /* Seeds: one of these changes the size, the density or the roundness of everything.
+     Home Assistant sets the page to 14px, so its rem is smaller than the usual one of 16px. */
+  --rem: calc(1rem * 16 / 14);
+  --radius-unit: calc(var(--rem) * 0.25);
+  --space-unit: calc(var(--rem) * 0.25);
+
+  /* Palette: raw colors, named by Name that Color and used in this file only */
+  --black: #000;
+  --gray: #808080;
+  --white: #fff;
+
+  /* Color roles */
+  --color-action: var(--primary-color);
+  --color-border: var(--divider-color);
+
+  /* Text in the plain signal colors of other themes would be too faint. */
+  --color-danger: var(
+    --theme-danger,
+    color-mix(in oklab, var(--error-color), var(--primary-text-color) 25%)
+  );
+  --color-handle: var(--white);
+  --color-mark: var(--theme-mark, var(--secondary-text-color));
+  --color-raised: var(--theme-raised, var(--card-background-color));
+  --color-shadow: color-mix(in oklab, var(--black) 30%, transparent);
+  --color-shadow-soft: color-mix(in oklab, var(--black) 7%, transparent);
+  --color-text: var(--primary-text-color);
+  --color-text-muted: var(--secondary-text-color);
+  --color-tick: var(--theme-tick, var(--divider-color));
+  --color-warning: var(
+    --theme-warning,
+    color-mix(in oklab, var(--warning-color), var(--primary-text-color) 45%)
+  );
+  --color-well: var(--theme-well, color-mix(in oklab, var(--gray) 14%, transparent));
+  --fill-knob: var(--theme-knob, var(--card-background-color));
+
+  /* Type. The font itself is inherited from Home Assistant */
+  --font-size-xs: calc(var(--rem) * 0.75);
+  --font-size-sm: calc(var(--rem) * 0.875);
+  --font-size: calc(var(--rem) * 1);
+  --font-size-lg: calc(var(--rem) * 1.125);
+  --font-size-xl: calc(var(--rem) * 1.5);
+  --font-size-xxl: calc(var(--rem) * 2);
+  --font-size-figure: calc(var(--rem) * 3.25);
+
+  /* As large as a figure, but never wider than the knob that it stands on */
+  --font-size-dial: min(var(--font-size-figure), 20cqi);
+  --font-weight-thin: 200;
+  --font-weight-light: 300;
+  --font-weight: 400;
+  --font-weight-medium: 500;
+  --line-height-none: 1;
+  --line-height-tight: 1.2;
+  --line-height: 1.4;
+  --raise-unit: 1.35em;
+  --tracking-tight: -0.03em;
+  --tracking-figure: -0.05em;
+
+  /* Space */
+  --space-xxs: calc(var(--space-unit) / 2);
+  --space-xs: var(--space-unit);
+  --space-sm: calc(var(--space-unit) * 2);
+  --space: calc(var(--space-unit) * 3);
+  --space-lg: calc(var(--space-unit) * 4);
+  --space-xl: calc(var(--space-unit) * 6);
+  --gap-page: var(--ha-view-sections-column-gap, 32px);
+  --gap-section: var(--ha-section-grid-column-gap, 8px);
+
+  /* Shape */
+  --border-width: 1px;
+  --border: var(--border-width) solid var(--color-border);
+  --border-dashed: var(--border-width) dashed var(--color-text-muted);
+  --radius: var(--radius-unit);
+  --radius-card: var(--ha-card-border-radius, calc(var(--radius-unit) * 3));
+  --radius-full: 999rem;
+  --shadow-face: inset 0 calc(var(--rem) * 0.125) calc(var(--rem) * 0.5) var(--color-shadow-soft);
+  --shadow-knob: var(
+    --theme-shadow-knob,
+    0 calc(var(--rem) * 1.125) calc(var(--rem) * 1.875) calc(var(--rem) * -1) var(--color-shadow)
+  );
+  --shadow-raised: 0 calc(var(--rem) * 0.125) calc(var(--rem) * 0.5) calc(var(--rem) * -0.125)
+    var(--color-shadow);
+
+  /* Focus */
+  --focus-offset: 2px;
+  --focus-ring: 2px solid var(--color-action);
+
+  /* Lines of icons and charts */
+  --line: calc(var(--rem) * 0.1);
+  --line-bold: calc(var(--rem) * 0.25);
+  --line-dot: calc(var(--rem) * 0.4375);
+  --line-dotted: 1 4;
+  --size-bar: calc(var(--rem) * 0.375);
+  --size-bar-lg: calc(var(--rem) * 1.25);
+
+  /* Size */
+  --size-chart: calc(var(--rem) * 5.5);
+  --size-chart-lg: calc(var(--rem) * 11.25);
+  --size-chart-sm: calc(var(--rem) * 3);
+  --size-column: calc(var(--rem) * 19);
+  --size-column-sm: calc(var(--rem) * 16);
+  --size-control: calc(var(--rem) * 2.75);
+  --size-dial: calc(var(--rem) * 17.5);
+  --size-icon: calc(var(--rem) * 1.25);
+  --size-icon-lg: calc(var(--rem) * 2.5);
+  --size-reading: calc(var(--rem) * 4);
+  --size-row: calc(var(--rem) * 3.5);
+  --size-row-lg: calc(var(--rem) * 4.5);
+  --size-segments: calc(var(--rem) * 26);
+  --size-switch: calc(var(--rem) * 2.125);
+
+  /* As high as two of Home Assistant's rows, so that it stands level with two tiles */
+  --size-tile: calc(
+    2 *
+    var(--ha-section-grid-row-height, 56px) +
+    var(--ha-section-grid-row-gap, 8px)
+  );
+
+  /* Shares: a bar of its column, the knob of its dial, and the names of a row of curves */
+  --share-bar: 62%;
+  --share-bar-sm: 50%;
+  --share-knob: 72%;
+  --share-names: 44%;
+
+  /* Motion and feedback */
+  --duration: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --opacity-faded: 0.4;
+  --opacity-pressed: 0.6;
+
+  /* Breakpoints cannot be variables. Allowed widths of a container: a tile 9rem, figures and
+     curves 17rem, readings of a room 18rem, two columns 40rem. Allowed height: 10rem. */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    --duration: 1ms;
+  }
+}

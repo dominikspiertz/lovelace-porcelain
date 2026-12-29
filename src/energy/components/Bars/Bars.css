@@ -1,0 +1,35 @@
+.bars {
+  place-items: end center;
+  block-size: 100%;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  position: relative;
+
+  &__average {
+    border-block-start: var(--border-dashed);
+    inset-inline: 0;
+    position: absolute;
+  }
+
+  &__bar {
+    background: var(--color-mark);
+    border-radius: var(--radius);
+    inline-size: var(--bar-width, var(--share-bar));
+    max-inline-size: var(--size-bar-lg);
+    min-block-size: var(--line-bold);
+
+    &--gap {
+      inline-size: var(--line-bold);
+      opacity: var(--opacity-faded);
+    }
+
+    &--recent {
+      background: var(--color-action);
+    }
+
+    &--shown {
+      background: var(--color-text);
+    }
+  }
+}

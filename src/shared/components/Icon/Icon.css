@@ -1,0 +1,15 @@
+.icon {
+  block-size: var(--icon-size, var(--size-icon));
+  display: block;
+  fill: none;
+  inline-size: var(--icon-size, var(--size-icon));
+  overflow: visible;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--line);
+
+  &__line {
+    vector-effect: non-scaling-stroke;
+  }
+}

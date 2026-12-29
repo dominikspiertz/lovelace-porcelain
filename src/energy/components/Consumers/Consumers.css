@@ -1,0 +1,39 @@
+.consumers {
+  &__bar {
+    background: var(--color-action);
+    block-size: 100%;
+    border-radius: inherit;
+    display: block;
+    transition: inline-size var(--duration) var(--ease);
+  }
+
+  &__list {
+    margin-block-start: var(--space-sm);
+  }
+
+  &__message {
+    margin-block-start: var(--space-lg);
+  }
+
+  &__row {
+    align-items: baseline;
+    display: grid;
+    gap: var(--space-sm) var(--space);
+    grid-template-columns: 1fr auto;
+    inline-size: 100%;
+    min-block-size: var(--size-control);
+    padding-block: var(--space-sm);
+  }
+
+  &__track {
+    background: var(--color-well);
+    block-size: var(--line-bold);
+    border-radius: var(--radius-full);
+    grid-column: 1 / -1;
+  }
+
+  &__value {
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+  }
+}

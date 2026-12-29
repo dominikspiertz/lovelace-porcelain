@@ -1,0 +1,36 @@
+.trace {
+  block-size: var(--size-chart-sm);
+  color: var(--color-text);
+  display: block;
+  fill: none;
+  inline-size: 100%;
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--line);
+
+  /* The level of a border sets its text color. */
+  &__border {
+    stop-color: currentColor;
+  }
+
+  &__line {
+    vector-effect: non-scaling-stroke;
+
+    &--limit {
+      stroke: var(--color-mark);
+      stroke-dasharray: var(--line-dotted);
+      stroke-width: var(--border-width);
+    }
+
+    &--newest {
+      stroke: var(--color-action);
+      stroke-width: var(--line-dot);
+    }
+  }
+
+  &--daily {
+    color: var(--color-mark);
+    stroke-width: var(--line-bold);
+  }
+}

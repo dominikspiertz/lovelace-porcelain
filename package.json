@@ -1,0 +1,58 @@
+{
+  "name": "lovelace-porcelain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A theme, twelve cards and a dashboard that builds itself for Home Assistant.",
+  "license": "Apache-2.0",
+  "author": "Dominik Spiertz",
+  "type": "module",
+  "scripts": {
+    "build": "bun run build.ts",
+    "e2e:down": "docker compose stop",
+    "e2e:reset": "docker compose down --volumes",
+    "e2e:up": "bun run build && docker compose up --detach --wait && bun run e2e/home-assistant/create-home.ts",
+    "lint": "biome check --error-on-warnings . && stylelint 'src/**/*.css'",
+    "lint:fix": "biome check --error-on-warnings --write . && stylelint --fix 'src/**/*.css'",
+    "test": "bun test",
+    "test:e2e": "bun run e2e:up && bunx --bun playwright test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@date-fns/tz": "^1.5.0",
+    "@lit/task": "^1.0.3",
+    "clsx": "^2.1.1",
+    "custom-card-helpers": "^2.2.1",
+    "d3-shape": "^3.2.1",
+    "date-fns": "^4.4.0",
+    "es-toolkit": "^1.54.0",
+    "i18next": "^27.2.17",
+    "lit": "^3.3.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.12",
+    "@faker-js/faker": "^10.6.0",
+    "@happy-dom/global-registrator": "^21.0.4",
+    "@playwright/test": "^1.66.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/bun": "^1.5.0",
+    "@types/d3-shape": "^3.2.0",
+    "home-assistant-js-websocket": "^9.11.0",
+    "postcss": "^8.5.35",
+    "postcss-modules": "^9.1.4",
+    "postcss-nested": "^9.0.1",
+    "postcss-prefix-custom-properties": "^0.1.0",
+    "shadow-dom-testing-library": "^1.14.2",
+    "stylelint": "^18.3.0",
+    "stylelint-config-standard": "^41.1.0",
+    "stylelint-declaration-strict-value": "^1.13.0",
+    "stylelint-plugin-use-baseline": "^1.6.0",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "bun": ">=1.4.0"
+  }
+}

@@ -1,0 +1,25 @@
+# A disposable Home Assistant with made-up devices, for the e2e tests and to look at the cards.
+name: porcelain-e2e
+services:
+  home-assistant:
+    healthcheck:
+      interval: 2s
+      retries: 90
+      test:
+        - CMD
+        - curl
+        - --fail
+        - --silent
+        - http://localhost:8123/manifest.json
+    image: ghcr.io/home-assistant/home-assistant:2026.12.3@sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae
+    ports:
+      - 127.0.0.1:8124:8123
+    volumes:
+      # What Home Assistant writes stays in Docker. Only the files of this project are mounted.
+      - config:/config
+      - ./dist:/config/www/porcelain:ro
+      - ./themes:/config/themes:ro
+      - ./e2e/home-assistant/configuration.yaml:/config/configuration.yaml:ro
+      - ./e2e/home-assistant/integration:/config/custom_components/porcelain_e2e:ro
+volumes:
+  config:

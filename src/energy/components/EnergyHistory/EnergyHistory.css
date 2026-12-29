@@ -1,0 +1,65 @@
+.history {
+  /* The bar that is read changes its color, a line over it would say it twice. */
+  --scrub-line: none;
+
+  &__axis {
+    display: flex;
+    gap: var(--space);
+    justify-content: space-between;
+    margin-block-start: var(--space-sm);
+  }
+
+  &__bars {
+    block-size: 100%;
+  }
+
+  &__message {
+    margin-block-start: var(--space-lg);
+  }
+
+  &__plot {
+    block-size: var(--size-chart-lg);
+    margin-block-start: var(--space-lg);
+    position: relative;
+  }
+
+  &__scrub {
+    inset: 0;
+    position: absolute;
+  }
+
+  &__sum,
+  &__use {
+    display: block;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__sum {
+    font-size: var(--font-size-lg);
+    line-height: calc(var(--font-size-xxl) * var(--line-height-tight));
+  }
+
+  &__summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space);
+    inline-size: 100%;
+    justify-content: space-between;
+    margin-block-start: var(--space-lg);
+    min-block-size: var(--size-control);
+  }
+
+  &__total {
+    flex: none;
+    margin-inline-start: auto;
+    text-align: end;
+  }
+
+  &__use {
+    font-size: var(--font-size-xxl);
+    font-weight: var(--font-weight-light);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--line-height-tight);
+  }
+}

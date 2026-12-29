@@ -1,0 +1,122 @@
+import { computeDomain } from 'custom-card-helpers'
+import { t } from '../../shared/i18n/i18n'
+import { iconPrefix } from '../../shared/icons/icons'
+import type { Hass } from '../../shared/utils/hass.types'
+import { findClimateRooms } from '../../shared/utils/rooms'
+import { groupControlsByArea } from './controls'
+import type { HomeChoice, HomeConfig, HomeContent, Section, View } from './home.types'
+import { pageColumns } from './layout'
+import {
+  createAirSection,
+  createAttentionSection,
+  createClimateCard,
+  createFavoritesSection,
+  createFiguresSections,
+  createHeading,
+  createNavigation,
+  createRoomSections,
+} from './sections'
+
+const airDomains = new Set(['climate', 'fan', 'humidifier'])
+
+const createHomeView = (content: HomeContent): View => {
+  const { favorites, hass, meters, rooms } = content
+  const favoriteSections = favorites.length > 0 ? [createFavoritesSection(content)] : []
+
+  const emptySection: Section = {
+    cards: [{ content: t('noControls'), type: 'markdown' }],
+    type: 'grid',
+  }
+
+  const powerBadge = {
+    ...(!!hass.panels.energy && createNavigation('/energy')),
+    entity: meters.power,
+    icon: `${iconPrefix}bolt`,
+    type: 'entity',
+  }
+
+  return {
+    ...(meters.power && { badges: [powerBadge] }),
+    dense_section_placement: true,
+    header: { card: { type: 'custom:porcelain-greeting' }, layout: 'responsive' },
+    max_columns: pageColumns,
+    path: 'home',
+    sections: [
+      createAttentionSection(content),
+      ...favoriteSections,
+      ...(rooms.length > 0 ? createRoomSections(content, favoriteSections) : [emptySection]),
+      ...createFiguresSections(content),
+    ],
+    title: t('home'),
+    type: 'sections',
+  }
+}
+
+const createClimateView = (content: HomeContent): View => {
+  const air = content.rooms
+    .flatMap(({ entities }) => entities)
+    .filter(({ entity_id: id }) => airDomains.has(computeDomain(id)))
+
+  return {
+    dense_section_placement: true,
+    max_columns: pageColumns,
+    path: 'climate',
+    sections: [
+      {
+        cards: [createHeading(t('nowTitle')), createClimateCard('custom:porcelain-rooms', content)],
+        type: 'grid',
+      },
+      {
+        // On a wide screen the other sections share the column beside it, on a tablet the row above.
+        ...(air.length > 0 && { row_span: 2 }),
+        cards: [
+          createHeading(t('history')),
+          createClimateCard('custom:porcelain-climate', content),
+        ],
+        column_span: 2,
+        type: 'grid',
+      },
+      ...(air.length > 0 ? [createAirSection(content.hass, air)] : []),
+    ],
+    title: t('climate'),
+    type: 'sections',
+  }
+}
+
+/**
+ * Builds a plain dashboard out of what the home has. Whoever takes control of it gets ordinary
+ * sections and cards.
+ */
+export const buildHome = (
+  hass: Hass,
+  config: HomeConfig,
+  { favorites, meters }: HomeChoice
+): { views: View[] } => {
+  const isShown = (areaId: string): boolean => !config.hidden_areas?.includes(areaId)
+  const controls = groupControlsByArea(hass, config.hidden_devices)
+
+  const content: HomeContent = {
+    climateAreas: findClimateRooms(hass)
+      .map(({ id }) => id)
+      .filter(isShown),
+    config,
+    favorites: favorites.filter(id => hass.states[id]),
+    hass,
+    meters,
+    // In the order of Home Assistant. What has no room comes last.
+    rooms: [...Object.values(hass.areas), { area_id: '', name: t('noRoom') }]
+      .filter(({ area_id: areaId }) => isShown(areaId) && controls.has(areaId))
+      .map(({ area_id: areaId, name }) => ({
+        areaId,
+        entities: controls.get(areaId) ?? [],
+        name,
+      })),
+  }
+
+  return {
+    views: [
+      createHomeView(content),
+      ...(content.climateAreas.length > 0 ? [createClimateView(content)] : []),
+    ],
+  }
+}

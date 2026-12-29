@@ -1,0 +1,31 @@
+.devices {
+  block-size: auto;
+  overflow: hidden;
+  padding-block: 0;
+
+  &__header {
+    margin-block-end: var(--space-lg);
+    padding: var(--space-xs) var(--space-xs) 0;
+  }
+
+  &__rooms {
+    column-gap: var(--gap-page);
+    columns: var(--size-column);
+  }
+
+  &__room {
+    break-inside: avoid;
+  }
+
+  &__room-name {
+    padding-block: var(--space-xl) var(--space-sm);
+  }
+
+  /* The width puts its columns exactly above those of the rooms. */
+  &__urgent {
+    --entry-columns: repeat(
+      auto-fill,
+      minmax(min(100%, calc(var(--size-column) - 2 * var(--space-lg))), 1fr)
+    );
+  }
+}

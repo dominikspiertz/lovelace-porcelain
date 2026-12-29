@@ -1,0 +1,71 @@
+.tile {
+  display: grid;
+  padding: 0;
+
+  &__body {
+    align-items: start;
+    block-size: 100%;
+    border-radius: var(--radius-card);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    justify-content: space-between;
+    min-block-size: var(--size-tile);
+    padding: var(--space);
+  }
+
+  /* The drawings begin at 3 of 24 units. Moved by that, their body stands above the name. */
+  &__icon {
+    --icon-size: var(--size-icon);
+    --mdc-icon-size: var(--size-icon);
+
+    block-size: var(--icon-size);
+    inline-size: var(--icon-size);
+    margin-block-start: calc(var(--icon-size) / -8);
+    margin-inline-start: calc(var(--icon-size) * -0.09);
+
+    [data-unavailable] > & {
+      opacity: var(--opacity-faded);
+    }
+  }
+
+  &__text {
+    hyphens: auto;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  &__value {
+    font-size: var(--font-size-xxl);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-thin);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--line-height-tight);
+    white-space: nowrap;
+  }
+
+  /* It shares the cell of the body. Safari places an absolute one wrongly in a size container. */
+  &__switch {
+    grid-area: 1 / 1;
+    justify-self: end;
+  }
+
+  /* Below this width, or with large text, the smaller drawing leaves the switch its place. */
+  @container (inline-size >= 9rem) {
+    &__body {
+      gap: var(--space-sm);
+      padding: var(--space-lg);
+    }
+
+    &__icon {
+      --icon-size: var(--size-icon-lg);
+      --mdc-icon-size: var(--size-icon-lg);
+    }
+
+    &__switch {
+      margin: var(--space-sm);
+    }
+  }
+}

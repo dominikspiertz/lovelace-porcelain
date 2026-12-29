@@ -1,0 +1,7 @@
+.heading {
+  padding-block-start: var(--space-lg);
+
+  &--following {
+    padding-block-start: var(--space-xl);
+  }
+}

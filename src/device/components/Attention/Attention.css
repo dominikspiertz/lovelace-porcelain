@@ -1,0 +1,28 @@
+.attention {
+  block-size: auto;
+  overflow: hidden;
+  padding-block: 0;
+
+  &__heading {
+    margin-block-end: var(--space);
+    padding-block-start: var(--space-lg);
+  }
+
+  &__list {
+    --entry-columns: repeat(auto-fit, minmax(min(100%, var(--size-column-sm)), 1fr));
+  }
+
+  &__message {
+    padding-block: var(--space-lg);
+  }
+
+  &__more {
+    border-block-start: var(--border);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    inline-size: 100%;
+    min-block-size: var(--size-control);
+    text-align: center;
+  }
+}

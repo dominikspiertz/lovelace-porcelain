@@ -1,0 +1,68 @@
+import { AxeBuilder } from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+test.describe('Home in the test home', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/porcelain-home/home')
+  })
+
+  test('shows the dial of the chosen lamp', async ({ page }) => {
+    const dial = page.getByRole('slider', { name: 'Warmth' })
+    await expect(dial).toHaveAttribute('aria-valuetext', /^\d+ Kelvin$/u)
+  })
+
+  // The browsers share one kettle.
+  test('switches a device', { lock: 'kettle' }, async ({ page }) => {
+    const kettle = page.getByRole('switch', { name: 'Kettle' })
+    const wasOn = await kettle.isChecked()
+
+    await kettle.click()
+
+    await expect(kettle).toBeChecked({ checked: !wasOn })
+  })
+
+  test('draws its icons for the cards of Home Assistant', async ({ page }) => {
+    // An icon has no role and no name, so the card around it is found by its element.
+    const icon = page.locator('hui-tile-card', { hasText: 'Kettle' }).locator('ha-tile-icon path')
+    await expect(icon).toHaveAttribute('d', /^M[\d.]+ [\d.]+m/u)
+  })
+
+  test('shows its text in its own font', async ({ page }) => {
+    const countLoaded = () =>
+      page.evaluate(
+        () =>
+          [...document.fonts].filter(
+            ({ family, status }) => family.includes('Porcelain Geist') && status === 'loaded'
+          ).length
+      )
+
+    await expect.poll(countLoaded).toBeGreaterThan(0)
+  })
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`has no known accessibility fault in ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme })
+      await page.getByRole('table').waitFor()
+
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        // Home Assistant itself forbids zooming with two fingers.
+        .disableRules('meta-viewport')
+        .analyze()
+
+      expect(violations).toEqual([])
+    })
+  }
+})
+
+test.describe('Home on a tablet', () => {
+  test.use({ viewport: { height: 1000, width: 800 } })
+
+  test('leaves no gap beside the rooms', async ({ page }) => {
+    await page.goto('/porcelain-home/home')
+    const rooms = page.getByRole('table')
+
+    // Half of the page would be less than 400.
+    await expect.poll(async () => (await rooms.boundingBox())?.width).toBeGreaterThan(600)
+  })
+})

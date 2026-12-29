@@ -1,0 +1,36 @@
+/* The target is as large as a finger, the drawn switch in it is smaller. */
+.switch {
+  --switch-color: var(--color-mark);
+  --switch-shift: 0;
+
+  block-size: var(--size-control);
+  border-radius: var(--radius-full);
+  display: grid;
+  inline-size: calc(var(--size-switch) + 2 * var(--space-sm));
+  place-items: center;
+
+  &[aria-checked="true"] {
+    --switch-color: var(--color-action);
+    --switch-shift: calc(var(--size-switch) - 2 * var(--space-xxs) - var(--space-lg));
+  }
+
+  &__track {
+    background: var(--switch-color);
+    border-radius: inherit;
+    inline-size: var(--size-switch);
+    padding: var(--space-xxs);
+    transition: background var(--duration) var(--ease);
+
+    &::after {
+      aspect-ratio: 1;
+      background: var(--color-handle);
+      border-radius: inherit;
+      box-shadow: var(--shadow-raised);
+      content: "";
+      display: block;
+      inline-size: var(--space-lg);
+      transition: translate var(--duration) var(--ease);
+      translate: var(--switch-shift);
+    }
+  }
+}

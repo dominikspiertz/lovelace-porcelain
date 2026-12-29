@@ -1,0 +1,20 @@
+energy:
+frontend:
+  extra_module_url:
+    - /local/porcelain/porcelain.js
+  themes: !include_dir_merge_named themes
+history:
+homeassistant:
+  auth_providers:
+    - allow_bypass_login: true
+      trusted_networks:
+        - 172.16.0.0/12
+        - 192.168.65.0/24
+      type: trusted_networks
+    - type: homeassistant
+  latitude: 52.52
+  longitude: 13.405
+  time_zone: Europe/Berlin
+  unit_system: metric
+porcelain_e2e:
+recorder:

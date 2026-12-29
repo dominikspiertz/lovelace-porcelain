@@ -1,0 +1,30 @@
+.segments {
+  background: var(--color-well);
+  border-radius: var(--radius-full);
+  display: flex;
+  gap: var(--space-xs);
+  padding: var(--space-xxs);
+
+  &__button {
+    border-radius: inherit;
+    color: var(--color-text-muted);
+    flex: 1;
+    font-size: var(--font-size-sm);
+    min-block-size: var(--size-control);
+    padding: var(--space-xxs);
+    text-align: center;
+  }
+
+  &__label {
+    block-size: 100%;
+    border-radius: inherit;
+    display: grid;
+    place-items: center;
+
+    [aria-pressed="true"] > & {
+      background: var(--color-raised);
+      box-shadow: var(--shadow-raised);
+      color: var(--color-text);
+    }
+  }
+}

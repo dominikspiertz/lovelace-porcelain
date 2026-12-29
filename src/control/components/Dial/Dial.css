@@ -1,0 +1,108 @@
+.dial {
+  --dial-cursor: grab;
+  --dial-knob-opacity: 1;
+  --dial-ring-opacity: 1;
+  --dial-touch: none;
+
+  &__header {
+    align-items: center;
+    display: flex;
+    gap: var(--space-xs);
+    min-block-size: var(--size-control);
+  }
+
+  &__name {
+    flex: 1;
+    font-size: var(--font-size-xl);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__open {
+    min-block-size: var(--size-control);
+  }
+
+  &__modes {
+    margin-block-start: var(--space-sm);
+  }
+
+  &__scale {
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+    container-type: inline-size;
+    cursor: var(--dial-cursor);
+    inline-size: min(var(--size-dial), 100%);
+    margin-block-start: var(--space-xl);
+    margin-inline: auto;
+    position: relative;
+    user-select: none;
+  }
+
+  &__ring {
+    block-size: 100%;
+    border-radius: inherit;
+    fill: var(--color-action);
+    inline-size: 100%;
+    inset: 0;
+    opacity: var(--dial-ring-opacity);
+    position: absolute;
+    touch-action: var(--dial-touch);
+  }
+
+  &__tick {
+    stroke: var(--color-tick);
+    stroke-linecap: round;
+    stroke-width: var(--line);
+
+    &--lit {
+      stroke: var(--color-action);
+    }
+  }
+
+  &__knob {
+    background: var(--fill-knob);
+    border-radius: inherit;
+    box-shadow: var(--shadow-knob);
+    display: grid;
+    inset: calc((100% - var(--share-knob)) / 2);
+    opacity: var(--dial-knob-opacity);
+    place-items: center;
+    position: absolute;
+  }
+
+  &__face {
+    align-items: center;
+    aspect-ratio: 1;
+    border-radius: inherit;
+    box-shadow: var(--shadow-face);
+    display: flex;
+    flex-direction: column;
+    inline-size: var(--share-knob);
+    justify-content: center;
+  }
+
+  /* Negative tracking also trails the last digit, which would pull the number to the left. */
+  &__value {
+    font-size: var(--font-size-dial);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-thin);
+    letter-spacing: var(--tracking-figure);
+    line-height: var(--line-height-none);
+    padding-inline-end: calc(-1 * var(--tracking-figure));
+  }
+
+  &--off {
+    --dial-ring-opacity: var(--opacity-pressed);
+  }
+
+  &--unavailable {
+    --dial-cursor: default;
+    --dial-knob-opacity: var(--opacity-faded);
+    --dial-ring-opacity: var(--opacity-faded);
+    --dial-touch: auto;
+  }
+
+  &__stats {
+    margin-block-start: var(--space-lg);
+  }
+}

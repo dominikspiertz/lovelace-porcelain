@@ -1,0 +1,113 @@
+Porcelain:
+  # The palette is the only place with color values. An anchor (&) hands a value on to the roles below,
+  # because Home Assistant only works out its own --rgb-… variables for a key that holds the hex code.
+  # Two colors with one name are told apart by their OKLCH lightness.
+  pc-abbey: &abbey "#46464c"
+  pc-amethyst: &amethyst "#b05cc8"
+  pc-amethyst-65: &amethyst-65 "#b868d0"
+  pc-bittersweet: &bittersweet "#ff6b61"
+  pc-black: &black "#000000"
+  pc-blue-chill: &blue-chill "#0f9d8a"
+  pc-cararra: &cararra "#e8e8e3"
+  pc-cararra-96: &cararra-96 "#f2f2ef"
+  pc-charm: &charm "#d9629a"
+  pc-chelsea-gem: &chelsea-gem "#a86200"
+  pc-cranberry: &cranberry "#d65a94"
+  pc-desert-storm: &desert-storm "#f7f7f5"
+  pc-dodger-blue: &dodger-blue "#2f6bff"
+  pc-dodger-blue-66: &dodger-blue-66 "#5b8cff"
+  pc-gigas: &gigas "#4b3fae"
+  pc-jumbo: &jumbo "#707077"
+  pc-lemon-grass: &lemon-grass "#94948f"
+  pc-mist-gray: &mist-gray "#c9c9c2"
+  pc-mountain-meadow: &mountain-meadow "#1fa894"
+  pc-natural-gray: &natural-gray "#8f8f87"
+  pc-persian-red: &persian-red "#cc2f26"
+  pc-quill-gray: &quill-gray "#e0e0da"
+  pc-shark: &shark "#232327"
+  pc-shark-23: &shark-23 "#1c1c1f"
+  pc-shark-30: &shark-30 "#2e2e32"
+  pc-storm-dust: &storm-dust "#63635c"
+  pc-sushi: &sushi "#8f9f2e"
+  pc-trendy-green: &trendy-green "#7a8a1e"
+  pc-true-v: &true-v "#7468d8"
+  pc-tulip-tree: &tulip-tree "#f0a94a"
+  pc-tuna: &tuna "#323237"
+  pc-white: &white "#ffffff"
+  pc-woodsmoke: &woodsmoke "#17171a"
+  pc-woodsmoke-18: &woodsmoke-18 "#111113"
+  # Home Assistant's own keys. Columns on the page and in a section are equally far apart, so that every
+  # edge stands on one line. The distances are in px, like Home Assistant's own rows, because its page
+  # is set to 14px and a rem would not be what it seems. A section with a background puts 8px around
+  # its cards, and its radius grows by as much.
+  app-header-background-color: var(--primary-background-color)
+  app-header-border-bottom: none
+  app-header-text-color: var(--primary-text-color)
+  ha-card-border-radius: 26px
+  ha-card-border-width: "0"
+  ha-font-family-body: "'Porcelain Geist', -apple-system, BlinkMacSystemFont, sans-serif"
+  ha-font-family-heading: "'Porcelain Geist', -apple-system, BlinkMacSystemFont, sans-serif"
+  ha-heading-card-title-font-weight: "500"
+  ha-section-border-radius: calc(var(--ha-card-border-radius) + 8px)
+  ha-section-grid-column-gap: 16px
+  ha-section-grid-row-gap: 12px
+  ha-tab-padding-end: 10px
+  ha-tab-padding-start: 10px
+  ha-view-sections-column-gap: 16px
+  ha-view-sections-narrow-column-gap: 16px
+  ha-view-sections-row-gap: 28px
+  modes:
+    dark:
+      card-background-color: *shark-23
+      divider-color: *shark-30
+      energy-grid-consumption-color: *dodger-blue-66
+      graph-color-1: *dodger-blue-66
+      graph-color-2: *mountain-meadow
+      graph-color-3: *amethyst-65
+      graph-color-4: *sushi
+      graph-color-5: *charm
+      graph-color-6: *true-v
+      ha-card-box-shadow: 0 1px 2px color-mix(in oklab, var(--pc-black) 40%, transparent)
+      ha-section-background-color: *black
+      pc-theme-danger: *bittersweet
+      pc-theme-knob: linear-gradient(160deg, var(--pc-shark-30), var(--pc-shark-23))
+      pc-theme-mark: *jumbo
+      pc-theme-raised: *tuna
+      pc-theme-shadow-knob: 0 24px 34px -18px color-mix(in oklab, var(--pc-black) 80%, transparent), inset 0 1px 0 color-mix(in oklab, var(--pc-white) 8%, transparent)
+      pc-theme-tick: *abbey
+      pc-theme-warning: *tulip-tree
+      pc-theme-well: *shark
+      primary-background-color: *woodsmoke-18
+      primary-color: *dodger-blue-66
+      primary-text-color: *cararra-96
+      secondary-background-color: *woodsmoke-18
+      secondary-text-color: *lemon-grass
+      sidebar-background-color: *woodsmoke
+    light:
+      card-background-color: *white
+      divider-color: *quill-gray
+      energy-grid-consumption-color: *dodger-blue
+      graph-color-1: *dodger-blue
+      graph-color-2: *blue-chill
+      graph-color-3: *amethyst
+      graph-color-4: *trendy-green
+      graph-color-5: *cranberry
+      graph-color-6: *gigas
+      ha-card-box-shadow: 0 1px 2px color-mix(in oklab, var(--pc-black) 4%, transparent), 0 16px 30px -22px color-mix(in oklab, var(--pc-black) 32%, transparent)
+      ha-section-background-color: *quill-gray
+      pc-theme-danger: *persian-red
+      pc-theme-knob: linear-gradient(160deg, var(--pc-white), var(--pc-cararra))
+      pc-theme-mark: *natural-gray
+      pc-theme-raised: *white
+      pc-theme-shadow-knob: 0 30px 40px -18px color-mix(in oklab, var(--pc-woodsmoke) 42%, transparent), inset 0 2px 1px var(--pc-white)
+      pc-theme-tick: *mist-gray
+      pc-theme-warning: *chelsea-gem
+      pc-theme-well: *quill-gray
+      primary-background-color: *cararra-96
+      primary-color: *dodger-blue
+      primary-text-color: *woodsmoke
+      secondary-background-color: *cararra-96
+      secondary-text-color: *storm-dust
+      sidebar-background-color: *desert-storm
+  state-light-active-color: var(--primary-color)
+  state-switch-active-color: var(--primary-color)

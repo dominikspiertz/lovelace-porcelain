@@ -1,0 +1,6 @@
+include:
+  - component: $CI_SERVER_FQDN/platform/ci-components/bun@211369d365dd864361c084139252b9aea337648a
+    inputs:
+      build_script: build
+      bun_version: 1.5.0
+      release_assets_path: dist

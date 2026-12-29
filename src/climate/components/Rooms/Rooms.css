@@ -1,0 +1,100 @@
+.rooms {
+  padding-block: var(--space-xs);
+
+  &__table {
+    block-size: 100%;
+    border-collapse: collapse;
+    inline-size: 100%;
+  }
+
+  &__title {
+    padding: 0;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+
+    & + & {
+      border-block-start: var(--border);
+    }
+  }
+
+  &__name {
+    flex: 1 0 100%;
+    padding: var(--space-sm) var(--space) 0 0;
+    text-align: start;
+  }
+
+  &__cell {
+    padding: 0;
+    text-align: end;
+  }
+
+  &__reading {
+    align-items: center;
+    display: grid;
+    font-size: var(--font-size-lg);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-light);
+    justify-content: end;
+    letter-spacing: var(--tracking-tight);
+    min-block-size: var(--size-row);
+    white-space: nowrap;
+  }
+
+  /* Below this width, or with large text, the readings stand under the name. */
+  @container (inline-size >= 18rem) {
+    &__row {
+      display: table-row;
+    }
+
+    &__name {
+      padding-block-end: var(--space-sm);
+    }
+
+    /* As narrow as its reading. */
+    &__cell {
+      inline-size: 1%;
+    }
+
+    &__cell + &__cell {
+      padding-inline-start: var(--space-lg);
+    }
+
+    &__reading {
+      font-size: var(--font-size-xl);
+      min-inline-size: var(--size-reading);
+    }
+  }
+
+  /* Over a whole row: two rooms beside each other, with the figures still near their names. */
+  @container (inline-size >= 40rem) {
+    &__body {
+      column-gap: calc(2 * var(--space-lg) + var(--gap-page));
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    &__row {
+      align-items: center;
+      display: flex;
+      flex-wrap: nowrap;
+    }
+
+    &__row:nth-child(2) {
+      border-block-start: 0;
+    }
+
+    &__name {
+      flex: 1;
+    }
+
+    &__cell {
+      flex: none;
+      inline-size: auto;
+      min-inline-size: var(--size-reading);
+    }
+  }
+}

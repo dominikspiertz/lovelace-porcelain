@@ -1,0 +1,61 @@
+import type { LovelaceCardConfig } from 'custom-card-helpers'
+import type { z } from 'zod/mini'
+import type { Hass, HassRegistryEntity } from '../../shared/utils/hass.types'
+import type { homeSchema } from './home.schema'
+
+export type HomeConfig = z.output<typeof homeSchema>
+
+export interface Section {
+  cards: LovelaceCardConfig[]
+  column_span?: number
+  row_span?: number
+  type: 'grid'
+}
+
+export interface View {
+  badges?: LovelaceCardConfig[]
+  dense_section_placement: boolean
+  header?: { card: LovelaceCardConfig; layout: string }
+  max_columns: number
+  path: string
+  sections: Section[]
+  title: string
+  type: 'sections'
+}
+
+/**
+ * The sensors that measure the whole home.
+ */
+export interface Meters {
+  energy?: string
+  power?: string
+}
+
+export interface RoomPage {
+  areaId: string
+  entities: HassRegistryEntity[]
+  name: string
+}
+
+/**
+ * What Home shows of everything that could be shown, chosen by its owner or by Home Assistant.
+ */
+export interface HomeChoice {
+  favorites: string[]
+  meters: Meters
+}
+
+export interface RoomSectionOptions {
+  columns: number
+  lamp?: string
+}
+
+/**
+ * What the home has and its owner wants to see.
+ */
+export interface HomeContent extends HomeChoice {
+  climateAreas: string[]
+  config: HomeConfig
+  hass: Hass
+  rooms: RoomPage[]
+}

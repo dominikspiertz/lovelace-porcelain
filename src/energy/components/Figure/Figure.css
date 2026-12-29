@@ -1,0 +1,25 @@
+.figure {
+  display: flex;
+  gap: var(--space);
+  justify-content: space-between;
+
+  &__value {
+    display: block;
+    font-size: var(--font-size-figure);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-thin);
+    letter-spacing: var(--tracking-figure);
+    line-height: var(--line-height-none);
+    margin-block-start: var(--space-xs);
+    white-space: nowrap;
+  }
+
+  &__unit {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-light);
+    letter-spacing: 0;
+    line-height: 0;
+    margin-inline-start: var(--space-xs);
+    vertical-align: var(--raise-unit);
+  }
+}

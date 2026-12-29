@@ -1,0 +1,175 @@
+# Porcelain
+
+A calm, white (and dark) theme for Home Assistant with twelve optional cards and a Home dashboard
+that builds itself from your rooms.
+Built for Home Assistant 2026.12.3.
+
+[![CI](https://img.shields.io/github/actions/workflow/status/dominikspiertz/lovelace-porcelain/ci.yml?branch=main&label=CI)](https://github.com/dominikspiertz/lovelace-porcelain/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/dominikspiertz/lovelace-porcelain?label=release)](https://github.com/dominikspiertz/lovelace-porcelain/releases/latest)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-363636)](LICENSE)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/home-dark.png">
+  <img alt="The Home dashboard: greeting, what needs attention, favorites, the controls of every room, a dial for the desk lamp, power, energy and climate" src="docs/readme/home-light.png">
+</picture>
+
+## Install
+
+> [!NOTE]
+> There is no release yet. Until the first one, [build the files yourself](#build-it-yourself). The
+> way through HACS has not been tried yet.
+
+### Cards and Home, with HACS
+
+1. In [HACS](https://www.hacs.xyz), open the menu (⋮), choose **Custom repositories** and add
+   `https://github.com/dominikspiertz/lovelace-porcelain` with the type **Dashboard**.
+2. Download **Porcelain** and reload the page.
+
+HACS takes one type per repository, so it brings the cards but not the theme.
+
+### Theme
+
+1. Download `porcelain.yaml` from the
+   [latest release](https://github.com/dominikspiertz/lovelace-porcelain/releases/latest) to `<config>/themes/`.
+2. Add this to `configuration.yaml`. If it already has a `frontend:` entry, merge the line into it:
+
+```yaml
+frontend:
+  themes: !include_dir_merge_named themes
+```
+
+3. Restart Home Assistant and choose **Porcelain** in your profile.
+
+The theme works without the cards, and the cards work with other themes. The Geist font comes with
+the cards; without them the system font is used.
+
+### Without HACS
+
+Put all files of the release into `<config>/www/porcelain/` and add them to the same entry:
+
+```yaml
+frontend:
+  extra_module_url:
+    - /local/porcelain/porcelain.js?v=1
+```
+
+> [!IMPORTANT]
+> Browsers keep the file for a month. After an update, raise the number in `?v=1` and restart. Use
+> either this or HACS: the cards cannot be loaded twice.
+
+### Build it yourself
+
+With [Bun](https://bun.sh), `bun install` and `bun run build` write the same files to `dist/`.
+
+### Check a download
+
+In the folder with the files and `SHA256SUMS` of a release:
+
+```bash
+sha256sum --check SHA256SUMS --ignore-missing
+```
+
+```bash
+gh attestation verify porcelain.js --repo dominikspiertz/lovelace-porcelain
+```
+
+## The Home dashboard
+
+Home is an ordinary Home Assistant dashboard. Its content comes from your areas, devices and energy
+settings, so a new lamp appears in its room by itself.
+
+<table width="100%">
+<thead>
+<tr>
+<th align="left" width="20%"><img src="docs/readme/spacer.svg" width="2000" height="1" alt=""><br>Tab</th>
+<th align="left" width="80%">Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr><td><b>Home</b></td><td>What needs attention, your favorites, the controls of every room, power now, this week against last, climate by room</td></tr>
+<tr><td><b>Climate</b></td><td>Temperature and humidity now and over time, with heating and air next to them</td></tr>
+</tbody>
+</table>
+
+Whatever your home does not have is left out. Without a temperature or humidity reading in any room
+there is no Climate tab.
+
+### Add it
+
+1. Go to **Settings > Dashboards > Add dashboard**.
+2. Choose **Porcelain Home** under **Community dashboards** and create it.
+3. Open the menu (⋮) of the new dashboard in the list and choose **Set as default**. This applies to
+   everyone who has not chosen a dashboard of their own in their profile.
+
+Home Assistant shows its own Overview in the sidebar only while that is the default, so it disappears
+from there. It is not deleted: the room names on Home open its room pages.
+
+The options, and how to take control of single cards, are in [docs/home.md](docs/home.md).
+
+## The cards
+
+All twelve are in the card picker, have a visual editor and also work in your own dashboards.
+
+<table width="100%">
+<thead>
+<tr>
+<th align="left" width="20%"><img src="docs/readme/spacer.svg" width="2000" height="1" alt=""><br>Card</th>
+<th align="left" width="80%">Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr><td><b>Attention</b></td><td>Alarms, weak batteries, silent devices and very humid or dry rooms. Hidden while there is nothing</td></tr>
+<tr><td><b>Climate</b></td><td>Temperature and humidity of every room over 24 h, a week or a month</td></tr>
+<tr><td><b>Consumers</b></td><td>The devices that used the most energy</td></tr>
+<tr><td><b>Devices</b></td><td>All devices by room, first those that need attention</td></tr>
+<tr><td><b>Dial</b></td><td>A lamp: warmth and glow as far as it supports them</td></tr>
+<tr><td><b>Energy</b></td><td>Energy this week against last week</td></tr>
+<tr><td><b>Energy history</b></td><td>Energy over 24 h, 30 days or 12 months, with the average</td></tr>
+<tr><td><b>Greeting</b></td><td>Day and greeting</td></tr>
+<tr><td><b>Heading</b></td><td>A section heading</td></tr>
+<tr><td><b>Power</b></td><td>Power now and its recent history</td></tr>
+<tr><td><b>Rooms</b></td><td>Temperature and humidity of every room now</td></tr>
+<tr><td><b>Tile</b></td><td>A state or reading. Tap for details</td></tr>
+</tbody>
+</table>
+
+Their options are in [docs/cards.md](docs/cards.md).
+
+## Try it without touching your home
+
+Needs Docker and Bun.
+
+```bash
+bun install
+```
+
+```bash
+bun run e2e:up
+```
+
+Then open <http://127.0.0.1:8124>. All devices there are made up, and so are the weeks of readings
+behind the charts. Everything it writes stays in a Docker volume; `bun run e2e:reset` removes it
+again.
+
+> [!WARNING]
+> The test home lets every local request in without a password. Keep it on your own machine.
+
+## Languages
+
+The cards speak English and German; other languages fall back to English. States and number formats
+come from Home Assistant. To add a language, copy `src/shared/i18n/en.json`, translate it and list it in
+`i18n.ts` beside it.
+
+## Status
+
+- Tested in the test home with Home Assistant 2026.12.3, not with older versions.
+- Tested in the engines of Chrome, Firefox and Safari, the last one also at the size of an iPhone.
+
+## Contributing
+
+Bug reports and ideas are welcome as [issues](https://github.com/dominikspiertz/lovelace-porcelain/issues).
+Pull requests are not taken yet. The rules for working on the code are in [`AGENTS.md`](AGENTS.md).
+
+## Font
+
+[Geist](https://github.com/vercel/geist-font), SIL Open Font License, in `assets/`.

@@ -1,0 +1,40 @@
+.entries {
+  &__list {
+    /* Keeps its columns above those of the page: twice the padding of a card and the gap of the page. */
+    column-gap: calc(2 * var(--space-lg) + var(--gap-page));
+    display: grid;
+    grid-template-columns: var(--entry-columns, 1fr);
+
+    /* Hides the line above the first row under the edge of the card. */
+    margin-block-start: calc(-1 * var(--border-width));
+  }
+
+  &__entry {
+    border-block-start: var(--border);
+  }
+
+  &__row {
+    align-items: center;
+    display: flex;
+    gap: var(--space-lg);
+    inline-size: 100%;
+    justify-content: space-between;
+    min-block-size: var(--size-row);
+    padding-block: var(--space-sm);
+  }
+
+  &__subject {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__reading {
+    align-items: center;
+    display: flex;
+    flex: none;
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+    max-inline-size: 50%;
+    text-align: end;
+  }
+}

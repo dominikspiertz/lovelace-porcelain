@@ -1,0 +1,36 @@
+name: Bug
+description: Something looks wrong or does not work
+body:
+  - attributes:
+      description: What you did, what happened, and what you expected. A screenshot helps.
+      label: What happened
+    id: happened
+    type: textarea
+    validations:
+      required: true
+  - attributes:
+      description: The YAML of the card, or the options of Home. Leave out what is private.
+      label: Options
+      render: yaml
+    id: options
+    type: textarea
+  - attributes:
+      description: The first line of porcelain.js names it.
+      label: Version of Porcelain
+    id: porcelain
+    type: input
+    validations:
+      required: true
+  - attributes:
+      description: Under Settings > About.
+      label: Version of Home Assistant
+    id: home-assistant
+    type: input
+    validations:
+      required: true
+  - attributes:
+      label: Browser or app, and device
+    id: browser
+    type: input
+    validations:
+      required: true
