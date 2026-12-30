@@ -65,6 +65,20 @@
     }
   }
 
+  /* A thin edge sets the white outline apart from a light card. WebKit draws no filter here. */
+  &__edge {
+    fill: var(--color-mark);
+  }
+
+  /* The white outline sets the hue apart from the ticks. */
+  &__marker {
+    --dial-hue-color: hsl(var(--hue) var(--hue-saturation) var(--hue-lightness));
+
+    fill: var(--dial-hue-color);
+    stroke: var(--color-handle);
+    stroke-width: var(--line-bold);
+  }
+
   &__knob {
     background: var(--fill-knob);
     border-radius: inherit;
@@ -95,17 +109,6 @@
     letter-spacing: var(--tracking-figure);
     line-height: var(--line-height-none);
     padding-inline-end: calc(-1 * var(--tracking-figure));
-  }
-
-  /* The outline keeps a light color such as yellow visible on a light knob. */
-  &__swatch {
-    --dial-hue-color: hsl(var(--hue) var(--hue-saturation) var(--hue-lightness));
-
-    aspect-ratio: 1;
-    background: var(--dial-hue-color);
-    border: var(--border-width) solid var(--color-mark);
-    border-radius: var(--radius-full);
-    inline-size: var(--share-swatch);
   }
 
   &--off {
