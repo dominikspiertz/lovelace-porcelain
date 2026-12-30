@@ -63,6 +63,20 @@ describe('home', () => {
       ])
     })
 
+    it('gives the dial to a lamp that has color but no warmth', () => {
+      const lamp = createTestEntity({
+        attributes: { supported_color_modes: ['rgb'] },
+        entity_id: 'light.desk',
+        state: 'on',
+      })
+      const colored = { ...hass, states: { ...hass.states, 'light.desk': lamp } }
+
+      const { views } = buildHome(colored, {}, { favorites: [], meters: {} })
+      const dial = views[0]?.sections[1]?.cards[1]
+
+      expect(dial).toEqual({ entity: 'light.desk', type: 'custom:porcelain-dial' })
+    })
+
     it('leads from a room to the controls that did not fit', () => {
       const { views } = buildHome(hass, {}, { favorites: [], meters: {} })
       const kitchen = views[0]?.sections[3]?.cards[0]

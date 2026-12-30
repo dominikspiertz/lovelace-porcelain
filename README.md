@@ -122,7 +122,7 @@ All twelve are in the card picker, have a visual editor and also work in your ow
 <tr><td><b>Climate</b></td><td>Temperature and humidity of every room over 24 h, a week or a month</td></tr>
 <tr><td><b>Consumers</b></td><td>The devices that used the most energy</td></tr>
 <tr><td><b>Devices</b></td><td>All devices by room, first those that need attention</td></tr>
-<tr><td><b>Dial</b></td><td>A lamp: warmth and glow as far as it supports them</td></tr>
+<tr><td><b>Dial</b></td><td>A lamp: color or warmth, and glow, as far as it supports them</td></tr>
 <tr><td><b>Energy</b></td><td>Energy this week against last week</td></tr>
 <tr><td><b>Energy history</b></td><td>Energy over 24 h, 30 days or 12 months, with the average</td></tr>
 <tr><td><b>Greeting</b></td><td>Day and greeting</td></tr>

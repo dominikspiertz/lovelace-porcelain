@@ -35,6 +35,7 @@
   "chooseConsumers": "Add your devices to Home Assistant's energy dashboard, then they appear here.",
   "chooseRooms": "Choose a temperature or humidity sensor in the settings of a room, then it appears here.",
   "climate": "Climate",
+  "color": "Color",
   "day": "24 h",
   "deviceCount_one": "1 device",
   "deviceCount_other": "{{count}} devices",
@@ -95,6 +96,7 @@
   "until": "until {{time}}",
   "warmth": "Warmth",
   "week": "Week",
+  "white": "White",
   "year": "Year",
   "yesterday": "Yesterday"
 }

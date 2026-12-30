@@ -8,6 +8,7 @@ describe('light-modes', () => {
     it.each<[string, { id: string }[]]>([
       ['color_temp', [{ id: LightModeId.Warmth }, { id: LightModeId.Glow }]],
       ['brightness', [{ id: LightModeId.Glow }]],
+      ['xy', [{ id: LightModeId.Color }, { id: LightModeId.Glow }]],
       ['onoff', []],
     ])('offers a lamp with %s what it can do', (mode, expected) => {
       const attributes = { supported_color_modes: [mode] }
@@ -16,6 +17,31 @@ describe('light-modes', () => {
       const result = findLightModes(lamp)
 
       expect(result).toMatchObject(expected)
+    })
+
+    it('offers color instead of warmth to a lamp that has both', () => {
+      const attributes = { supported_color_modes: ['color_temp', 'xy'] }
+      const lamp = createTestEntity({ attributes, entity_id: 'light.a', state: 'on' })
+
+      const result = findLightModes(lamp)
+
+      expect(result).toMatchObject([{ id: LightModeId.Color }, { id: LightModeId.Glow }])
+    })
+
+    it.each([
+      ['the hue of a lamp that shows a color', 'xy', 120],
+      ['no hue for a lamp that shines white', 'color_temp', undefined],
+    ])('reports %s', (_, mode, hue) => {
+      const attributes = {
+        color_mode: mode,
+        hs_color: [120.4, 80],
+        supported_color_modes: ['color_temp', 'xy'],
+      }
+      const lamp = createTestEntity({ attributes, entity_id: 'light.a', state: 'on' })
+
+      const result = findLightModes(lamp)
+
+      expect(result[0]?.value).toBe(hue)
     })
 
     it.each([

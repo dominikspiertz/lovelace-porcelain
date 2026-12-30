@@ -55,6 +55,40 @@ test.describe('Home in the test home', () => {
   }
 })
 
+test.describe('the dial of a lamp with color', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/porcelain-color/0')
+  })
+
+  // The browsers share one LED strip.
+  test('sets its color', { lock: 'led-strip' }, async ({ page }) => {
+    const dial = page.getByRole('slider', { name: 'Color' })
+    await expect(dial).toHaveAttribute('aria-valuetext', /^\d+°$/u)
+    const isRed = (await dial.getAttribute('aria-valuetext')) === '0°'
+
+    await dial.press(isRed ? 'End' : 'Home')
+    // Only a new page shows what the lamp itself reports.
+    await page.reload()
+
+    await expect(dial).toHaveAttribute('aria-valuetext', isRed ? '360°' : '0°')
+  })
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`has no known accessibility fault in ${colorScheme}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme })
+      await page.getByRole('slider', { name: 'Color' }).waitFor()
+
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        // Home Assistant itself forbids zooming with two fingers.
+        .disableRules('meta-viewport')
+        .analyze()
+
+      expect(violations).toEqual([])
+    })
+  }
+})
+
 test.describe('Home on a tablet', () => {
   test.use({ viewport: { height: 1000, width: 800 } })
 

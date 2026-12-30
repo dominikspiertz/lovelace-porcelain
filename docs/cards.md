@@ -9,7 +9,7 @@ language, which are written in YAML.
 | `custom:porcelain-climate`        | `areas`, `humidity_limits`                                        | Temperature and humidity of every room over 24 h, a week or a month                               |
 | `custom:porcelain-consumers`      | `entities`, `max` (default 8)                                     | The devices that used the most energy                                                             |
 | `custom:porcelain-devices`        | `battery_level` (default 20), `hidden_devices`                    | All devices by room, first those that need attention                                              |
-| `custom:porcelain-dial`           | `entity`, `name`, `stats`                                         | A lamp: warmth and glow as far as it supports them                                                |
+| `custom:porcelain-dial`           | `entity`, `name`, `stats`                                         | A lamp: color or warmth, and glow, as far as it supports them                                     |
 | `custom:porcelain-energy`         | `entity`, `name`                                                  | Energy this week against last week                                                                |
 | `custom:porcelain-energy-history` | `entity`                                                          | Energy over 24 h, 30 days or 12 months, with the average                                          |
 | `custom:porcelain-greeting`       | none                                                              | Day and greeting                                                                                  |
@@ -31,7 +31,8 @@ type: custom:porcelain-dial
   urgent entries are shown first, the others after a tap.
 - **Dial:** on a touch screen, drag or tap the ring. The knob in the middle scrolls the page, so the
   lamp does not change by accident. Arrow keys work too. The switch turns the lamp on and off, and the
-  name opens all its settings.
+  name opens all its settings. A lamp with color gets color instead of warmth; while it shines white,
+  the dial says White instead of a hue.
 - **Tile:** fans, lights, switches, input booleans and vacuums that can start and return get a switch.
 - **Rooms and climate:** without `areas` they show every room with a reading. If a room has no chosen
   sensor but exactly one that fits, that one is used.

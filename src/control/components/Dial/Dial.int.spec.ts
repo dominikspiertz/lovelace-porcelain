@@ -32,6 +32,61 @@ describe('<porcelain-dial>', () => {
     expect(slider).toHaveAttribute('aria-valuetext', '3200 Kelvin')
   })
 
+  it('tells the hue of a color lamp in degrees', async () => {
+    const attributes = { ...lamp.attributes, hs_color: [210, 100], supported_color_modes: ['hs'] }
+    const hass = createTestHass({ states: { 'light.desk': { ...lamp, attributes } } })
+
+    await renderCard(new Dial(), config, hass)
+    const slider = screen.getByShadowRole('slider', { name: 'Color' })
+
+    expect(slider).toHaveAttribute('aria-valuetext', '210°')
+  })
+
+  it('says that a color lamp shines white instead of naming a hue', async () => {
+    const attributes = {
+      ...lamp.attributes,
+      color_mode: 'color_temp',
+      hs_color: [28, 66],
+      supported_color_modes: ['color_temp', 'hs'],
+    }
+    const hass = createTestHass({ states: { 'light.desk': { ...lamp, attributes } } })
+
+    await renderCard(new Dial(), config, hass)
+    const slider = screen.getByShadowRole('slider', { name: 'Color' })
+
+    expect(slider).toHaveAttribute('aria-valuetext', 'White')
+  })
+
+  it('writes White under the knob of a color lamp that shines white', async () => {
+    const attributes = {
+      ...lamp.attributes,
+      color_mode: 'white',
+      supported_color_modes: ['hs', 'white'],
+    }
+    const hass = createTestHass({ states: { 'light.desk': { ...lamp, attributes } } })
+
+    await renderCard(new Dial(), config, hass)
+    const caption = screen.getByShadowText('White')
+
+    expect(caption).toBeInTheDocument()
+  })
+
+  it('sets the color of a color lamp, red at the start included', async () => {
+    const user = userEvent.setup()
+    const attributes = { ...lamp.attributes, hs_color: [5, 100], supported_color_modes: ['xy'] }
+    const hass = createTestHass({ states: { 'light.desk': { ...lamp, attributes } } })
+    const callService = spyOn(hass, 'callService')
+    await renderCard(new Dial(), config, hass)
+    screen.getByShadowRole('slider', { name: 'Color' }).focus()
+
+    await user.keyboard('{Home}')
+
+    expect(callService).toHaveBeenNthCalledWith(1, 'light', 'turn_on', {
+      entity_id: 'light.desk',
+      hs_color: [0, 100],
+    })
+  })
+
   it('says that the lamp is missing', async () => {
     await renderCard(new Dial(), config, createTestHass())
     const message = screen.getByShadowText('Entity not found')

@@ -15,6 +15,10 @@
   --gray: #808080;
   --white: #fff;
 
+  /* A hue of a lamp at its full strength, as Home Assistant means it with a saturation of 100 */
+  --hue-lightness: 50%;
+  --hue-saturation: 100%;
+
   /* Color roles */
   --color-action: var(--primary-color);
   --color-border: var(--divider-color);
@@ -126,6 +130,7 @@
   --share-bar-sm: 50%;
   --share-knob: 72%;
   --share-names: 44%;
+  --share-swatch: 40%;
 
   /* Motion and feedback */
   --duration: 200ms;

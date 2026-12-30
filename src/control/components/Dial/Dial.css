@@ -57,6 +57,12 @@
     &--lit {
       stroke: var(--color-action);
     }
+
+    &--hue {
+      --dial-hue-color: hsl(var(--hue) var(--hue-saturation) var(--hue-lightness));
+
+      stroke: var(--dial-hue-color);
+    }
   }
 
   &__knob {
@@ -89,6 +95,17 @@
     letter-spacing: var(--tracking-figure);
     line-height: var(--line-height-none);
     padding-inline-end: calc(-1 * var(--tracking-figure));
+  }
+
+  /* The outline keeps a light color such as yellow visible on a light knob. */
+  &__swatch {
+    --dial-hue-color: hsl(var(--hue) var(--hue-saturation) var(--hue-lightness));
+
+    aspect-ratio: 1;
+    background: var(--dial-hue-color);
+    border: var(--border-width) solid var(--color-mark);
+    border-radius: var(--radius-full);
+    inline-size: var(--share-swatch);
   }
 
   &--off {

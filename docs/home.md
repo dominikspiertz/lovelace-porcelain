@@ -6,16 +6,16 @@ How to add it is in the [README](../README.md#add-it).
 
 The pencil opens these options. All of them are optional.
 
-| Option            | Without it                                                              |
-| ----------------- | ----------------------------------------------------------------------- |
-| `battery_level`   | 20                                                                      |
-| `energy_entity`   | The meter in your energy settings, if there is exactly one              |
-| `favorites`       | The favorites of the Overview, otherwise up to four things you use most |
-| `hidden_areas`    | All rooms are shown                                                     |
-| `hidden_devices`  | All devices are shown                                                   |
-| `humidity_limits` | 60 % in every room                                                      |
-| `lamp`            | The first favorite or lamp that can change its warmth gets the dial     |
-| `power_entity`    | The power sensor that belongs to the energy meter                       |
+| Option            | Without it                                                                   |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `battery_level`   | 20                                                                           |
+| `energy_entity`   | The meter in your energy settings, if there is exactly one                   |
+| `favorites`       | The favorites of the Overview, otherwise up to four things you use most      |
+| `hidden_areas`    | All rooms are shown                                                          |
+| `hidden_devices`  | All devices are shown                                                        |
+| `humidity_limits` | 60 % in every room                                                           |
+| `lamp`            | The first favorite or lamp that can change its color or warmth gets the dial |
+| `power_entity`    | The power sensor that belongs to the energy meter                            |
 
 To move, add or remove single cards, open the pencil, then the menu (⋮) and **Take control**. Home
 becomes a normal dashboard with sections and cards that you edit like any other.

@@ -8,12 +8,21 @@ import { LightModeId, LightUnit } from './light-modes.types'
  */
 const fullBrightness = 255
 
+const colored = new Set(['hs', 'rgb', 'rgbw', 'rgbww', 'xy'])
+
+/**
+ * In these a lamp with color shines white. Its hue is then only worked out from that white.
+ */
+const white = new Set(['color_temp', 'white'])
+
 const dimmable = new Set(['brightness', 'color_temp', 'hs', 'rgb', 'rgbw', 'rgbww', 'white', 'xy'])
 
 export const findLightModes = (lamp: HassEntityState | undefined): LightMode[] => {
   const {
     brightness,
+    color_mode: shown,
     color_temp_kelvin: kelvin,
+    hs_color: hs,
     max_color_temp_kelvin: max = 6500,
     min_color_temp_kelvin: min = 2000,
     supported_color_modes: supported = [],
@@ -28,6 +37,15 @@ export const findLightModes = (lamp: HassEntityState | undefined): LightMode[] =
     write: value => ({ color_temp_kelvin: value }),
   }
 
+  const color: LightMode = {
+    id: LightModeId.Color,
+    isWhite: lamp?.state === 'on' && white.has(shown),
+    range: { max: 360, min: 0, step: 5 },
+    unit: LightUnit.Degrees,
+    value: hs && !white.has(shown) ? round(hs[0]) : undefined,
+    write: value => ({ hs_color: [value, 100] }),
+  }
+
   const glow: LightMode = {
     id: LightModeId.Glow,
     range: { max: 100, min: 1, step: 1 },
@@ -36,8 +54,12 @@ export const findLightModes = (lamp: HassEntityState | undefined): LightMode[] =
     write: value => ({ brightness_pct: value }),
   }
 
-  return [
-    ...(supported.includes('color_temp') ? [warmth] : []),
-    ...(supported.some((mode: string) => dimmable.has(mode)) ? [glow] : []),
-  ]
+  // Color wins: a lamp that has it is not offered warmth as well.
+  const tone = supported.some((mode: string) => colored.has(mode))
+    ? [color]
+    : supported.includes('color_temp')
+      ? [warmth]
+      : []
+
+  return [...tone, ...(supported.some((mode: string) => dimmable.has(mode)) ? [glow] : [])]
 }

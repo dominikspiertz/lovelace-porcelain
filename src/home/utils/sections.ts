@@ -55,7 +55,8 @@ const createRoomSection = (
 }
 
 /**
- * The lamp of the choice, otherwise the first favorite or first lamp that can change its warmth.
+ * The lamp of the choice, otherwise the first favorite or first lamp that can change its color or
+ * warmth.
  */
 const findDialLamp = ({ config, favorites, hass, rooms }: HomeContent): string | undefined => {
   const controls = rooms.flatMap(({ entities }) => entities.map(({ entity_id: id }) => id))
@@ -66,7 +67,7 @@ const findDialLamp = ({ config, favorites, hass, rooms }: HomeContent): string |
       id =>
         computeDomain(id) === 'light' &&
         controls.includes(id) &&
-        hasLightMode(hass, id, LightModeId.Warmth)
+        (hasLightMode(hass, id, LightModeId.Color) || hasLightMode(hass, id, LightModeId.Warmth))
     )
   )
 }

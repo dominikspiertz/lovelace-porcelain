@@ -5,6 +5,7 @@ import type { HassEntityState } from 'home-assistant-js-websocket'
 import type { SVGTemplateResult, TemplateResult } from 'lit'
 import { html, nothing, svg } from 'lit'
 import { customElement, query, state } from 'lit/decorators.js'
+import { styleMap } from 'lit/directives/style-map.js'
 import { Card } from '../../../shared/components/Card/Card'
 import type { CardChanges, GridOptions } from '../../../shared/components/Card/Card.types'
 import type { SegmentEvent } from '../../../shared/components/Segments/Segments.types'
@@ -29,6 +30,13 @@ import '../../../shared/components/Stats/Stats'
 import '../Switch/Switch'
 
 const tickCount = 61
+
+const fullTurn = 360
+
+/**
+ * The stylesheet makes the color of a hue from this variable.
+ */
+const toHueStyle = (hue: number) => styleMap({ '--pc-hue': String(hue) })
 
 /**
  * How far from the middle the ticks begin and end, and where the dot moves, in units of the drawing.
@@ -107,7 +115,7 @@ export class Dial extends Card<DialConfig> {
   get #ratio(): number | undefined {
     const value = this.#value
 
-    return this.#mode && value ? toRatio(value, this.#mode.range) : undefined
+    return this.#mode && value !== undefined ? toRatio(value, this.#mode.range) : undefined
   }
 
   #choose(ratio: number): void {
@@ -118,7 +126,7 @@ export class Dial extends Card<DialConfig> {
   }
 
   #commit(): void {
-    if (this.#isAdjusting && this.#mode && this.chosenValue) {
+    if (this.#isAdjusting && this.#mode && this.chosenValue !== undefined) {
       this.#isAdjusting = false
       this.#callLight('turn_on', this.#mode.write(this.chosenValue))
     }
@@ -174,7 +182,9 @@ export class Dial extends Card<DialConfig> {
   }
 
   #renderTicks(): SVGTemplateResult[] {
-    const lit = this.#ratio ?? -1
+    // The color scale shows every hue at its place, the others fill up to the value.
+    const isHue = this.#mode?.id === LightModeId.Color
+    const lit = isHue ? -1 : (this.#ratio ?? -1)
 
     return range(tickCount).map(index => {
       const at = index / (tickCount - 1)
@@ -183,20 +193,44 @@ export class Dial extends Card<DialConfig> {
 
       return svg`
         <line
-          class=${clsx(css.dialTick, at <= lit && css.dialTickLit)}
+          class=${clsx(css.dialTick, at <= lit && css.dialTickLit, isHue && css.dialTickHue)}
+          style=${isHue ? toHueStyle(at * fullTurn) : nothing}
           x1=${from.x} y1=${from.y} x2=${to.x} y2=${to.y}
         />
       `
     })
   }
 
-  #renderScale({ id, range: { inverted, max, min }, unit }: LightMode): TemplateResult {
+  #renderKnob(id: LightModeId, unitText: string, tone?: string): TemplateResult {
+    const value = this.#value
+    const isColor = id === LightModeId.Color
+
+    return html`
+      <div class=${css.dialKnob}>
+        <div class=${css.dialFace}>
+          ${
+            isColor && value !== undefined
+              ? html`<span class=${css.dialSwatch} style=${toHueStyle(value)}></span>`
+              : html`<output class=${css.dialValue} data-level=${value === undefined ? 'muted' : nothing}>${value ?? emptyValue}</output>`
+          }
+          <small>${isColor ? (tone ?? t(id)) : unitText}</small>
+        </div>
+      </div>
+    `
+  }
+
+  #renderScale({ id, isWhite, range: { inverted, max, min }, unit }: LightMode): TemplateResult {
     const value = this.#value
     const dot = toPoint(this.#ratio ?? 0, radius.dot)
     const unitText = unit === LightUnit.Percent ? t('percent') : unit
+    // A degree sign stands against its number, a word does not.
+    const valueText = unit === LightUnit.Degrees ? `${value}${unit}` : `${value} ${unitText}`
     // A slider announces a rising position, the text beside it carries the real value.
-    const position = inverted && value ? max + min - value : value
+    const position = inverted && value !== undefined ? max + min - value : value
     const isDisabled = !isReachable(this.#lamp)
+    const isKnown = value !== undefined
+    // A dash alone would look broken, so the knob names what the lamp shows instead of a hue.
+    const tone = !isKnown && isWhite ? t('white') : undefined
 
     return html`
       <div
@@ -208,7 +242,7 @@ export class Dial extends Card<DialConfig> {
         aria-valuemin=${min}
         aria-valuemax=${max}
         aria-valuenow=${position ?? min}
-        aria-valuetext=${value ? `${value} ${unitText}` : formatState(this.hass, this.#lamp)}
+        aria-valuetext=${isKnown ? valueText : (tone ?? formatState(this.hass, this.#lamp))}
         @blur=${this.#commit}
         @keydown=${this.#onKeyDown}
         @keyup=${this.#commit}
@@ -219,14 +253,9 @@ export class Dial extends Card<DialConfig> {
       >
         <svg class=${css.dialRing} viewBox="-135 -135 270 270" aria-hidden="true">
           ${this.#renderTicks()}
-          ${value ? svg`<circle cx=${dot.x} cy=${dot.y} r="4" />` : nothing}
+          ${isKnown ? svg`<circle cx=${dot.x} cy=${dot.y} r="4" />` : nothing}
         </svg>
-        <div class=${css.dialKnob}>
-          <div class=${css.dialFace}>
-            <output class=${css.dialValue} data-level=${value ? nothing : 'muted'}>${value ?? emptyValue}</output>
-            <small>${unitText}</small>
-          </div>
-        </div>
+        ${this.#renderKnob(id, unitText, tone)}
       </div>
     `
   }

@@ -140,6 +140,27 @@ const createHome = async (connection: Connection): Promise<void> => {
 }
 
 /**
+ * Home has one dial. This page has a second one, for a lamp with color.
+ */
+const createColorPage = async (connection: Connection): Promise<void> => {
+  await connection.sendMessagePromise({
+    icon: 'mdi:palette',
+    mode: 'storage',
+    title: 'Color lamp',
+    type: 'lovelace/dashboards/create',
+    url_path: 'porcelain-color',
+  })
+
+  await connection.sendMessagePromise({
+    config: {
+      views: [{ cards: [{ entity: 'light.bedroom_strip', type: 'custom:porcelain-dial' }] }],
+    },
+    type: 'lovelace/config/save',
+    url_path: 'porcelain-color',
+  })
+}
+
+/**
  * Home Assistant removes this address once every step is done.
  */
 const needsUser = async (): Promise<boolean> => {
@@ -158,6 +179,7 @@ if (await needsUser()) {
   await createUser()
   const connection = await signIn()
   await createHome(connection)
+  await createColorPage(connection)
   connection.close()
 }
 
