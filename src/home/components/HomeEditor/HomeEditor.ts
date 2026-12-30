@@ -14,6 +14,7 @@ import {
   findFieldLabel,
   hiddenDevicesField,
   ignoredDevicesField,
+  localizeRow,
 } from '../../../shared/utils/editor'
 import type { Field } from '../../../shared/utils/editor.types'
 import type { Hass } from '../../../shared/utils/hass.types'
@@ -141,6 +142,7 @@ export class HomeEditor extends LitElement {
           device_views: this.#rows,
         }}
         .hass=${this.hass}
+        .localizeValue=${localizeRow}
         .schema=${this.#findSchema()}
         @value-changed=${this.#onChange}
       ></ha-form>

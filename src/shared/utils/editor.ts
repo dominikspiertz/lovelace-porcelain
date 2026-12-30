@@ -157,11 +157,22 @@ export const createViewField = (name: string, views: readonly ViewId[]): Field =
   selector: createViewSelector(views),
 })
 
+const viewKey = 'device_views'
+
+/**
+ * Home Assistant shows the bare value of a choice in a row, unless the form translates it.
+ */
+export const localizeRow = (key: string, { value = '' }: Record<string, string> = {}): string => {
+  const view = viewIds.find(id => id === value)
+
+  return key === `${viewKey}.fields.view.overview_label` && view ? t(viewTexts[view]) : ''
+}
+
 /**
  * Every row offers all views: Home Assistant cannot fit the options of one field to another.
  */
 export const createDeviceViewsField = (): Field => ({
-  name: 'device_views',
+  name: viewKey,
   selector: {
     object: {
       description_field: 'view',
@@ -175,6 +186,7 @@ export const createDeviceViewsField = (): Field => ({
       },
       label_field: 'entity',
       multiple: true,
+      translation_key: viewKey,
     },
   },
 })
