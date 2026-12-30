@@ -36,6 +36,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   testDir: 'e2e',
   testMatch: '**/*.e2e.ts',
+  // The editors of Home Assistant load slowly in WebKit.
+  timeout: 60_000,
   use: { baseURL: baseUrl, screenshot: 'only-on-failure', trace: 'retain-on-failure' },
   // All tests share one Home Assistant, more at a time only makes each of them slower.
   workers: process.env.CI ? 1 : 3,

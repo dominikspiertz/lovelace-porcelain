@@ -30,12 +30,15 @@ class Lamp(MadeUpEntity, LightEntity):
         area: str,
         name: str,
         *,
+        can_dim: bool = True,
         hs: tuple[float, float] | None = None,
+        is_available: bool = True,
         is_on: bool = False,
         kelvin: int | None = None,
     ) -> None:
-        """Without a color and without Kelvin it can only be dimmed."""
+        """Without a color and without Kelvin it can only be dimmed, or not even that."""
         super().__init__(f"light.{key}", area, name)
+        self._attr_available = is_available
         self._attr_color_mode = ColorMode.COLOR_TEMP if kelvin else ColorMode.BRIGHTNESS
         self._attr_color_temp_kelvin = kelvin
         self._attr_is_on = is_on
@@ -46,6 +49,9 @@ class Lamp(MadeUpEntity, LightEntity):
             self._attr_color_mode = ColorMode.HS
             self._attr_hs_color = hs
             self._attr_supported_color_modes = {ColorMode.COLOR_TEMP, ColorMode.HS}
+        elif not can_dim:
+            self._attr_color_mode = ColorMode.ONOFF
+            self._attr_supported_color_modes = {ColorMode.ONOFF}
 
     def turn_off(self, **_: Any) -> None:
         """Turn off."""
@@ -77,7 +83,15 @@ async def async_setup_entry(
             Lamp("bedroom_lamp", "Bedroom", "Bedside lamp", kelvin=2400),
             Lamp("bedroom_strip", "Bedroom", "LED strip", is_on=True, hs=(280, 100)),
             Lamp("dining_room_pendant", "Dining Room", "Pendant lamp", is_on=True),
+            Lamp(
+                "dining_room_sideboard",
+                "Dining Room",
+                "Sideboard lamp",
+                is_available=False,
+                kelvin=2700,
+            ),
             Lamp("hallway_ceiling", "Hallway", "Ceiling light"),
+            Lamp("hallway_wall", "Hallway", "Wall light", can_dim=False),
             Lamp("kitchen_ceiling", "Kitchen", "Ceiling light", is_on=True),
             Lamp("living_room_floor", "Living Room", "Floor lamp", is_on=True, kelvin=2700),
             Lamp("office_desk", "Office", "Desk lamp", is_on=True, kelvin=2700),

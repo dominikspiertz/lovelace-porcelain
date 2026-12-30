@@ -4,7 +4,7 @@ telemetry = false
 coverage = true
 coveragePathIgnorePatterns = [
   "**/*.css",
-  # These two measure the page, which only a browser can: e2e/home.e2e.ts proves them.
+  # These two need a real browser: e2e/home.e2e.ts proves them.
   "src/climate/controllers/row-filler.ts",
   "src/shared/icons/icon-set.ts",
   "src/setup-tests.ts",

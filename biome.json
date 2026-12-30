@@ -80,7 +80,7 @@
       }
     },
     {
-      "includes": ["**/*.spec.ts", "**/*.e2e.ts"],
+      "includes": ["**/*.spec.ts", "**/*.e2e.ts", "**/*.visual.ts"],
       "linter": {
         "rules": {
           "complexity": { "noExcessiveLinesPerFunction": "off" },
@@ -88,6 +88,10 @@
           "style": { "noExcessiveLinesPerFile": "off", "noMagicNumbers": "off" }
         }
       }
+    },
+    {
+      "includes": ["e2e/**"],
+      "linter": { "rules": { "style": { "useConsistentTestIt": "off" } } }
     },
     {
       "includes": ["**"],

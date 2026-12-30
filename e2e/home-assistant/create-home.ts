@@ -1,9 +1,10 @@
 import type { Connection } from 'home-assistant-js-websocket'
-import { createConnection, createLongLivedTokenAuth } from 'home-assistant-js-websocket'
 import { z } from 'zod/mini'
+import { viewIds } from '../../src/shared/utils/views'
+import { baseUrl, clientId, exchange, post, signIn } from './connection'
+import { deleteDashboards, saveDashboard, testPrefix } from './dashboards'
+import { devices } from './devices'
 
-const baseUrl = process.env.HOME_ASSISTANT_URL ?? 'http://127.0.0.1:8124'
-const clientId = `${baseUrl}/`
 const homePath = 'porcelain-home'
 
 /**
@@ -20,37 +21,7 @@ const consumers = {
 
 const codeSchema = z.object({ auth_code: z.string() })
 
-const loginSchema = z.object({ result: z.string() })
-
 const stepsSchema = z.array(z.object({ done: z.boolean(), step: z.string() }))
-
-const tokenSchema = z.object({ access_token: z.string() })
-
-const request = async (path: string, options: RequestInit): Promise<unknown> => {
-  const response = await fetch(`${baseUrl}${path}`, { ...options, method: 'POST' })
-
-  if (!response.ok) {
-    throw new Error(`${path} answered ${response.status}: ${await response.text()}`)
-  }
-
-  return await response.json()
-}
-
-const post = async (path: string, body: object, token?: string): Promise<unknown> =>
-  await request(path, {
-    body: JSON.stringify(body),
-    headers: {
-      ...(token && { authorization: `Bearer ${token}` }),
-      'content-type': 'application/json',
-    },
-  })
-
-const exchange = async (code: string): Promise<string> => {
-  const body = new URLSearchParams({ client_id: clientId, code, grant_type: 'authorization_code' })
-  const tokens = await request('/auth/token', { body })
-
-  return tokenSchema.parse(tokens).access_token
-}
 
 /**
  * Skips the wizard of the first start. Nobody needs the password: local requests get in without one.
@@ -70,18 +41,6 @@ const createUser = async (): Promise<void> => {
   await post('/api/onboarding/integration', { client_id: clientId, redirect_uri: clientId }, token)
   await post('/api/services/frontend/set_theme', { name: 'Porcelain' }, token)
   await post('/api/services/frontend/set_theme', { mode: 'dark', name: 'Porcelain' }, token)
-}
-
-const signIn = async (): Promise<Connection> => {
-  const login = await post('/auth/login_flow', {
-    client_id: clientId,
-    handler: ['trusted_networks', null],
-    redirect_uri: clientId,
-  })
-
-  const token = await exchange(loginSchema.parse(login).result)
-
-  return await createConnection({ auth: createLongLivedTokenAuth(baseUrl, token) })
 }
 
 /**
@@ -104,18 +63,10 @@ const createHome = async (connection: Connection): Promise<void> => {
     type: 'energy/save_prefs',
   })
 
-  await connection.sendMessagePromise({
-    icon: 'mdi:home',
-    mode: 'storage',
-    title: 'Home',
-    type: 'lovelace/dashboards/create',
-    url_path: homePath,
-  })
-
-  await connection.sendMessagePromise({
+  await saveDashboard(connection, {
     config: { strategy: { lamp: 'light.office_desk', type: 'custom:porcelain-home' } },
-    type: 'lovelace/config/save',
-    url_path: homePath,
+    path: homePath,
+    title: 'Home',
   })
 
   await connection.sendMessagePromise({
@@ -140,23 +91,23 @@ const createHome = async (connection: Connection): Promise<void> => {
 }
 
 /**
- * Home has one dial. This page has a second one, for a lamp with color.
+ * A page to click through: a row for every kind of device, with a tile in every view, also those
+ * that fall back because the device cannot show them.
  */
-const createColorPage = async (connection: Connection): Promise<void> => {
-  await connection.sendMessagePromise({
-    icon: 'mdi:palette',
-    mode: 'storage',
-    title: 'Color lamp',
-    type: 'lovelace/dashboards/create',
-    url_path: 'porcelain-color',
-  })
+const createDevicesPage = async (connection: Connection): Promise<void> => {
+  const sections = Object.values(devices).map(({ entity, name, room }) => ({
+    cards: [
+      { heading: `${name} (${room})`, type: 'heading' },
+      ...viewIds.map(view => ({ entity, type: 'custom:porcelain-tile', view })),
+    ],
+    type: 'grid',
+  }))
 
-  await connection.sendMessagePromise({
-    config: {
-      views: [{ cards: [{ entity: 'light.bedroom_strip', type: 'custom:porcelain-dial' }] }],
-    },
-    type: 'lovelace/config/save',
-    url_path: 'porcelain-color',
+  await saveDashboard(connection, {
+    config: { views: [{ sections, type: 'sections' }] },
+    icon: 'mdi:shape',
+    path: 'porcelain-devices',
+    title: 'All kinds',
   })
 }
 
@@ -175,12 +126,22 @@ const needsUser = async (): Promise<boolean> => {
   return steps.some(({ done, step }) => step === 'user' && !done)
 }
 
-if (await needsUser()) {
-  await createUser()
+/**
+ * Gives the dashboards their first content back and removes what a stopped test has left, so that
+ * every run begins alike.
+ */
+const prepare = async (): Promise<void> => {
   const connection = await signIn()
   await createHome(connection)
-  await createColorPage(connection)
+  await createDevicesPage(connection)
+  await deleteDashboards(connection, testPrefix)
   connection.close()
 }
+
+if (await needsUser()) {
+  await createUser()
+}
+
+await prepare()
 
 console.log(`Home Assistant ready: ${baseUrl}`)
