@@ -17,6 +17,7 @@ language, which are written in YAML.
 | `custom:porcelain-power`          | `entity`, `name`, `hours_to_show` (default 6)                                                           | Power now and its recent history                                                                  |
 | `custom:porcelain-rooms`          | `areas`, `humidity_limits`                                                                              | Temperature and humidity of every room now                                                        |
 | `custom:porcelain-tile`           | `entity`, `name`, `icon`, `humidity_limit`, `view`                                                      | A state or reading, or a device in another [view](#views). Tap for details                        |
+| `custom:porcelain-weather`        | `entity`, `name`, `view`                                                                                | The weather now, the next hours and rain, or the week. Tap for details                            |
 
 ```yaml
 entity: light.office_desk
@@ -94,6 +95,29 @@ entity: light.office_desk
 type: custom:porcelain-tile
 view: dial
 ```
+
+## Weather
+
+`custom:porcelain-weather` reads one `weather` entity and its forecasts. A tap opens Home Assistant's
+own dialog of the entity.
+
+| `view`  | Shows                                                                               |
+| ------- | ----------------------------------------------------------------------------------- |
+| `auto`  | The same as `today` (default)                                                       |
+| `today` | Now, today's high, low and rain, and the next eight hours with temperature and rain |
+| `week`  | Now and up to seven days with rain and temperatures from low to high                |
+
+```yaml
+entity: weather.home
+type: custom:porcelain-weather
+view: week
+```
+
+- What the entity does not deliver is left out: without hourly forecasts there is no chart, without
+  daily ones no week, high or low, and without amounts no rain figures. Forecasts twice a day are not
+  used.
+- The sentence about rain appears only when the hourly forecast gives an amount for every hour and
+  agrees with the current condition. It says nothing about snow or hail.
 
 ## Names in several languages
 

@@ -2,7 +2,8 @@ import type { LovelaceCardConfig } from 'custom-card-helpers'
 import { t } from '../../shared/i18n/i18n'
 import type { Hass, HassRegistryEntity } from '../../shared/utils/hass.types'
 import { ViewId } from '../../shared/utils/views.types'
-import type { DeviceViews, HomeContent, Section } from './home.types'
+import { findForecastTypes, findWeather } from '../../shared/utils/weather'
+import type { DeviceViews, HomeContent, HomeWeather, Section } from './home.types'
 import { half, pageColumns, wide } from './layout'
 import { createLargeTile, createTile, createViewTile, findFeatures } from './tiles'
 
@@ -84,6 +85,62 @@ export const createFavoritesSection = (
     row_span: Math.ceil(favorites.length / perRow),
     type: 'grid',
   }
+}
+
+/**
+ * A forecast is about as high as the favorites and two rows of rooms together.
+ */
+const forecastRows = 3
+
+/**
+ * The screen from which the weather stands beside the favorites instead of above them.
+ */
+const besideFrom = 768
+
+/**
+ * On a phone the weather stands above the favorites, on a wider page beside them. Home Assistant
+ * places sections in their order alone, so each place has a section of its own, and a screen shows
+ * one of the two. Without favorites there is nothing to stand beside, and one section is enough.
+ */
+export const createWeather = (
+  { config, hass }: HomeContent,
+  hasFavorites: boolean
+): HomeWeather => {
+  const { weather_entity: chosen, weather_view: view = 'auto' } = config
+  const entity = findWeather(hass, chosen)
+  const none = { above: [], badges: [], beside: [] }
+
+  if (!entity || view === 'off') {
+    return none
+  }
+
+  if (view === 'badge') {
+    return { ...none, badges: [{ entity, type: 'custom:porcelain-weather-badge' }] }
+  }
+
+  const hasForecast = findForecastTypes(hass.states[entity]).length > 0
+
+  const section: Section = {
+    cards: [
+      createHeading(t('weather')),
+      { entity, type: 'custom:porcelain-weather', ...(view !== 'auto' && { view }) },
+    ],
+    ...(hasForecast && { row_span: forecastRows }),
+    type: 'grid',
+  }
+
+  const showOn = (query: string): Section => ({
+    ...section,
+    visibility: [{ condition: 'screen', media_query: query }],
+  })
+
+  return hasFavorites
+    ? {
+        above: [showOn(`(max-width: ${besideFrom - 1}px)`)],
+        badges: [],
+        beside: [showOn(`(min-width: ${besideFrom}px)`)],
+      }
+    : { ...none, beside: [section] }
 }
 
 const pickMeters = (ids: string[]): { entity?: string; meters?: string[] } =>

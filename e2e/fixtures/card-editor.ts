@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 
 // The field is named after its label and its value.
-const viewName = /^View /u
+const viewName = /^View(?: |$)/u
 
 /**
  * The dialog with the options of the only card of a dashboard.

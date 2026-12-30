@@ -1,0 +1,60 @@
+.days {
+  border-block-start: var(--border);
+  column-gap: var(--space-sm);
+  display: grid;
+  grid-template-columns: auto auto auto auto minmax(0, 1fr) auto;
+  padding-block-start: var(--space-xs);
+
+  &__row {
+    align-items: center;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    min-block-size: var(--size-control);
+  }
+
+  &__sign {
+    display: block;
+  }
+
+  &__number {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  &__low {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  &__track {
+    background: var(--color-well);
+    block-size: var(--size-bar);
+    border-radius: var(--radius-full);
+    display: block;
+    position: relative;
+  }
+
+  &__span {
+    background: var(--color-mark);
+    border-radius: var(--radius-full);
+    inline-size: max(var(--size-bar), calc(var(--to) - var(--from)));
+    inset-block: 0;
+    inset-inline-start: min(var(--from), calc(100% - var(--size-bar)));
+    position: absolute;
+  }
+
+  &__dot {
+    background: var(--color-action);
+    block-size: var(--size-now);
+    border: var(--border-now);
+    border-radius: var(--radius-full);
+    inline-size: var(--size-now);
+    inset-block-start: calc((var(--size-bar) - var(--size-now)) / 2);
+    inset-inline-start: calc(var(--at) - var(--size-now) / 2);
+    position: absolute;
+  }
+}

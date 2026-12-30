@@ -1,0 +1,133 @@
+.hours {
+  --curve: var(--size-curve);
+  --degrees: var(--size-degrees);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--space-xs);
+
+  &__list {
+    display: grid;
+    grid-area: 1 / 1;
+
+    /* A column grows where its word for now needs more than its share, as in French. */
+    grid-template-columns: repeat(var(--count), minmax(min-content, 1fr));
+  }
+
+  &__column {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    grid-area: 1 / var(--column);
+    text-align: center;
+
+    /* Its label has the columns beside it too, which have none of their own. */
+    &--wide {
+      --inner: 2;
+
+      display: grid;
+      grid-column: calc(var(--column) - 1) / span 3;
+      grid-template-columns: subgrid;
+      justify-items: center;
+
+      @container (inline-size >= 40rem) {
+        --inner: auto;
+
+        display: flex;
+        grid-column: var(--column);
+      }
+    }
+  }
+
+  &__time {
+    grid-column: 1 / -1;
+    white-space: nowrap;
+
+    /* Read out, but shown only where there is room for it. */
+    &--spoken {
+      @container (inline-size >= 40rem) {
+        block-size: auto;
+        clip-path: none;
+        inline-size: auto;
+        overflow: visible;
+        position: static;
+      }
+    }
+  }
+
+  &__high {
+    grid-column: var(--inner, auto);
+    block-size: calc(var(--curve) + var(--degrees));
+    display: block;
+  }
+
+  &__degrees {
+    display: block;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height);
+    padding-block-start: calc(var(--depth) * var(--curve));
+    white-space: nowrap;
+  }
+
+  /* The curve lies over the room that the columns leave for it, below their degrees. */
+  &__curve {
+    align-self: start;
+    block-size: var(--curve);
+    fill: none;
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    margin-block-start: calc(var(--degrees) + var(--space-xs));
+    overflow: visible;
+    stroke: var(--color-mark);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: var(--line);
+  }
+
+  &__line {
+    vector-effect: non-scaling-stroke;
+
+    &--now {
+      stroke: var(--color-action);
+      stroke-width: var(--line-dot);
+    }
+  }
+
+  &__sign {
+    grid-column: var(--inner, auto);
+    block-size: var(--size-icon);
+    display: block;
+  }
+
+  &__rain {
+    grid-column: var(--inner, auto);
+    align-items: flex-end;
+    block-size: var(--size-rain);
+    display: flex;
+    justify-content: center;
+  }
+
+  &__bar {
+    background: var(--color-mark);
+    block-size: calc(var(--share) * var(--size-rain));
+    border-radius: var(--radius);
+    display: block;
+    inline-size: var(--size-rain-bar);
+    min-block-size: var(--size-rain-none);
+
+    &--dry {
+      border-radius: var(--radius-full);
+    }
+  }
+
+  &__now {
+    color: var(--color-action);
+  }
+
+  &__legend {
+    font-weight: var(--font-weight);
+    text-align: center;
+  }
+}

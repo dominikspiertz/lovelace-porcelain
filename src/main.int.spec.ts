@@ -14,6 +14,7 @@ import { Heading } from './header/components/Heading/Heading'
 import { buildHome } from './home/utils/home'
 import { Card } from './shared/components/Card/Card'
 import { createTestEntity, createTestHass } from './shared/utils/testing/hass.fixtures'
+import { Weather } from './weather/components/Weather/Weather'
 import './main'
 
 describe('main', () => {
@@ -34,6 +35,7 @@ describe('main', () => {
         ['porcelain-power', 'Porcelain Power'],
         ['porcelain-rooms', 'Porcelain Rooms'],
         ['porcelain-tile', 'Porcelain Tile'],
+        ['porcelain-weather', 'Porcelain Weather'],
       ])
     })
 
@@ -57,6 +59,7 @@ describe('main', () => {
       ['power', Power],
       ['rooms', Rooms],
       ['tile', Tile],
+      ['weather', Weather],
     ])('leads from its offer to the %s card', (name, card) => {
       const element = document.createElement(`porcelain-${name}`)
       expect(element).toBeInstanceOf(card)
@@ -68,6 +71,7 @@ describe('main', () => {
       ['energy history', EnergyHistory, 'sensor.meter'],
       ['power', Power, 'sensor.power'],
       ['tile', Tile, 'switch.kettle'],
+      ['weather', Weather, 'weather.home'],
     ])('previews the %s card with an entity of the home', (_, card, entity) => {
       const attributes = { device_class: 'energy' }
 
@@ -81,6 +85,7 @@ describe('main', () => {
             state: '250',
           }),
           'switch.kettle': createTestEntity({ entity_id: 'switch.kettle', state: 'off' }),
+          'weather.home': createTestEntity({ entity_id: 'weather.home', state: 'sunny' }),
         },
       })
 
@@ -103,6 +108,7 @@ describe('main', () => {
     ['power', Power, 12, 3],
     ['rooms', Rooms, 12, 1],
     ['tile', Tile, 6, 3],
+    ['weather', Weather, 12, 8],
   ])('asks for the room that the %s card needs', (_, card, columns, size) => {
     const element = new card()
     const room = { ...element.getGridOptions(), size: element.getCardSize() }
@@ -133,6 +139,7 @@ describe('main', () => {
     ['heading', Heading, ['name']],
     ['power', Power, ['entity', 'Meters to add up', 'name', 'hours_to_show']],
     ['rooms', Rooms, ['Rooms', 'Humidity limits per room']],
+    ['weather', Weather, ['entity', 'View', 'name']],
   ])('edits the %s card with the fields %p', (_, card, labels) => {
     const { computeLabel, schema } = card.getConfigForm()
     const fields = schema.map(field => computeLabel(field) ?? field.name)
@@ -149,10 +156,12 @@ describe('main', () => {
 
     const office = { area_id: 'office', name: 'Office', temperature_entity_id: 'sensor.air' }
 
+    const weather = createTestEntity({ entity_id: 'weather.home', state: 'sunny' })
+
     const hass = createTestHass({
       areas: { office },
       entities: { 'light.desk': { area_id: 'office', entity_id: 'light.desk' } },
-      states: { 'light.desk': lamp },
+      states: { 'light.desk': lamp, 'weather.home': weather },
     })
 
     const options = {
@@ -166,14 +175,19 @@ describe('main', () => {
     const { views } = buildHome(hass, options, { favorites: ['light.desk'], meters })
 
     const ownCards = views
-      .flatMap(({ header, sections }) => [
+      .flatMap(({ badges = [], header, sections }) => [
+        ...badges,
         ...(header ? [header.card] : []),
         ...sections.flatMap(({ cards }) => cards),
       ])
       .filter(({ type }) => type.startsWith('custom:'))
       .map(({ type, ...config }): [string, object] => [type.replace('custom:', ''), config])
 
-    it.each(ownCards)('are created with options that %s accepts', (tag, config) => {
+    const badge = buildHome(hass, { weather_view: 'badge' }, { favorites: [], meters: {} })
+      .views.flatMap(({ badges = [] }) => badges)
+      .map(({ type, ...config }): [string, object] => [type.replace('custom:', ''), config])
+
+    it.each([...ownCards, ...badge])('are created with options that %s accepts', (tag, config) => {
       const card = document.createElement(tag)
 
       const setOptions = () => {

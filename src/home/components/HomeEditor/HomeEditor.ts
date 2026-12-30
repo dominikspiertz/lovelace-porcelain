@@ -11,6 +11,7 @@ import {
   createIgnoredDomainsField,
   createSensorField,
   createViewField,
+  createWeatherViewField,
   findFieldLabel,
   hiddenDevicesField,
   ignoredDevicesField,
@@ -20,6 +21,7 @@ import type { Field } from '../../../shared/utils/editor.types'
 import type { Hass } from '../../../shared/utils/hass.types'
 import { resolveView, viewIds } from '../../../shared/utils/views'
 import { ViewId } from '../../../shared/utils/views.types'
+import { homeWeatherViews } from '../../../shared/utils/weather.types'
 import type { DeviceView, HomeConfig } from '../../utils/home.types'
 
 const isEmpty = (value: unknown): boolean =>
@@ -43,6 +45,8 @@ export class HomeEditor extends LitElement {
 
   readonly #fields = [
     { name: 'favorites', selector: { entity: { multiple: true, reorder: true } } },
+    createWeatherViewField('weather_view', homeWeatherViews),
+    { name: 'weather_entity', selector: { entity: { domain: 'weather' } } },
     createViewField('light_view', viewIds),
     createDeviceViewsField(),
     { name: 'hidden_areas', selector: { area: { multiple: true } } },
@@ -125,7 +129,8 @@ export class HomeEditor extends LitElement {
       (option, key) =>
         isEmpty(option) ||
         (key === 'show_attention' && option === true) ||
-        (key === 'light_view' && option === ViewId.Auto)
+        (key === 'light_view' && option === ViewId.Auto) ||
+        (key === 'weather_view' && option === 'auto')
     )
 
     fireEvent(this, 'config-changed', { config })
@@ -138,6 +143,7 @@ export class HomeEditor extends LitElement {
         .data=${{
           light_view: ViewId.Auto,
           show_attention: true,
+          weather_view: 'auto',
           ...this.config,
           device_views: this.#rows,
         }}

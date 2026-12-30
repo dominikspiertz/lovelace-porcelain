@@ -1,8 +1,8 @@
 # AGENTS.md
 
-Porcelain is a theme for Home Assistant with twelve optional cards (attention, climate, consumers,
-devices, lamp dial, energy, energy history, greeting, heading, power, rooms, tile) and a strategy that
-builds the Home dashboard. It is meant to be installed by anyone, so nothing in `themes/` or `src/`
+Porcelain is a theme for Home Assistant with thirteen optional cards (attention, climate, consumers,
+devices, lamp dial, energy, energy history, greeting, heading, power, rooms, tile, weather) and a
+strategy that builds the Home dashboard. It is meant to be installed by anyone, so nothing in `themes/` or `src/`
 may depend on one particular home.
 
 ## Commands
@@ -52,7 +52,7 @@ may depend on one particular home.
 | `themes/porcelain.yaml`           | Colors, radius, shadows and font, light and dark                                                                         |
 | `src/main.ts`                     | The only place that registers cards, icons and the strategy in Home Assistant's globals                                  |
 | `src/globals.d.ts`                | The types of those globals and of Home Assistant's events                                                                |
-| `src/<feature>/`                  | `climate`, `control`, `device`, `energy`, `header` and `home`, each with what only it needs                              |
+| `src/<feature>/`                  | `climate`, `control`, `device`, `energy`, `header`, `home` and `weather`, each with what only it needs                   |
 | `src/shared/`                     | What more than one feature uses, with `i18n/`, `icons/` and `theme/`                                                     |
 | `docker-compose.yml`, `e2e/`      | The Playwright tests, one file per topic, and a disposable Home Assistant, whose data is in a Docker volume              |
 | `e2e/fixtures/`                   | The steps that tests share: a dashboard of their own, the card picker, the editors, the server behind the page           |
@@ -136,7 +136,7 @@ may depend on one particular home.
 
 ## Rules
 
-- Use built-in cards wherever they can do the job well. Custom code is limited to the twelve cards.
+- Use built-in cards wherever they can do the job well. Custom code is limited to the thirteen cards and the weather badge of Home.
   The two history cards replaced Home Assistant's graphs, whose legend, grid and overlapping curves
   could not be read on a phone. Do not bring those back.
 - Home is generated, never listed: it contains no entity id that does not come from the registries, the

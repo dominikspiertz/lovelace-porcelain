@@ -1,6 +1,6 @@
 # Porcelain
 
-A calm, white (and dark) theme for Home Assistant with twelve optional cards and a Home dashboard
+A calm, white (and dark) theme for Home Assistant with thirteen optional cards and a Home dashboard
 that builds itself from your rooms.
 Built for Home Assistant 2026.12.3.
 
@@ -128,7 +128,7 @@ settings, so a new lamp appears in its room by itself.
 </tr>
 </thead>
 <tbody>
-<tr><td><b>Home</b></td><td>What needs attention, your favorites, the controls of every room, power now, this week against last, climate by room</td></tr>
+<tr><td><b>Home</b></td><td>What needs attention, the weather, your favorites, the controls of every room, power now, this week against last, climate by room</td></tr>
 <tr><td><b>Climate</b></td><td>Temperature and humidity now and over time, with heating and air next to them</td></tr>
 </tbody>
 </table>
@@ -150,7 +150,7 @@ The options, and how to take control of single cards, are in [docs/home.md](docs
 
 ## The cards
 
-All twelve are in the card picker, have a visual editor and also work in your own dashboards.
+All thirteen are in the card picker, have a visual editor and also work in your own dashboards.
 
 <table width="100%">
 <thead>
@@ -172,6 +172,7 @@ All twelve are in the card picker, have a visual editor and also work in your ow
 <tr><td><b>Power</b></td><td>Power now and its recent history</td></tr>
 <tr><td><b>Rooms</b></td><td>Temperature and humidity of every room now</td></tr>
 <tr><td><b>Tile</b></td><td>A state or reading. Tap for details</td></tr>
+<tr><td><b>Weather</b></td><td>The weather now, the next hours and rain, or the week. Tap for details</td></tr>
 </tbody>
 </table>
 

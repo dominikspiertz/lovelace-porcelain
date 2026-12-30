@@ -15,6 +15,7 @@ import {
   createFiguresSections,
   createHeading,
   createNavigation,
+  createWeather,
 } from './sections'
 import { findDeviceViews } from './views'
 
@@ -33,6 +34,7 @@ const createHomeView = (content: HomeContent): View => {
   // A badge shows one sensor, so there is none for the sum of several.
   const [badgeMeter, ...otherMeters] = meters.power ?? []
   const hasBadge = !!badgeMeter && otherMeters.length === 0
+  const weather = createWeather(content, favorites.length > 0)
 
   const powerBadge = {
     ...(!!hass.panels.energy && createNavigation('/energy')),
@@ -41,16 +43,22 @@ const createHomeView = (content: HomeContent): View => {
     type: 'entity',
   }
 
+  const badges = [...weather.badges, ...(hasBadge ? [powerBadge] : [])]
+
   return {
-    ...(hasBadge && { badges: [powerBadge] }),
+    ...(badges.length > 0 && { badges }),
     dense_section_placement: true,
     header: { card: { type: 'custom:porcelain-greeting' }, layout: 'responsive' },
     max_columns: pageColumns,
     path: 'home',
     sections: [
       ...(config.show_attention === false ? [] : [createAttentionSection(content)]),
+      ...weather.above,
       ...favoriteSections,
-      ...(rooms.length > 0 ? createRoomSections(content, views, favoriteSections) : [emptySection]),
+      ...weather.beside,
+      ...(rooms.length > 0
+        ? createRoomSections(content, views, [...favoriteSections, ...weather.beside])
+        : [emptySection]),
       ...createFiguresSections(content),
     ],
     title: t('home'),

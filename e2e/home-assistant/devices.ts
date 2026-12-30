@@ -58,3 +58,8 @@ export const devices = {
     views: ['Switch', 'Slider', 'Dial'],
   },
 } as const
+
+/**
+ * Stands in no room and has views of its own, so it is not one of the devices above.
+ */
+export const weather = { entity: 'weather.home', name: 'Home' } as const

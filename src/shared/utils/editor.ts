@@ -5,6 +5,8 @@ import { isEntityName } from './format'
 import { driestLimit } from './humidity'
 import { viewDomains, viewIds, viewTexts } from './views'
 import type { ViewId } from './views.types'
+import { weatherViewTexts } from './weather'
+import type { HomeWeatherView } from './weather.types'
 
 /**
  * Home Assistant names the common fields itself and would show the bare key of all others.
@@ -28,6 +30,8 @@ const labels: Record<string, TextKey> = {
   power_entity: 'powerSensor',
   show_attention: 'showAttention',
   view: 'view',
+  weather_entity: 'weatherEntity',
+  weather_view: 'weatherView',
 }
 
 /**
@@ -155,6 +159,16 @@ const createViewSelector = (views: readonly ViewId[]): Field['selector'] => ({
 export const createViewField = (name: string, views: readonly ViewId[]): Field => ({
   name,
   selector: createViewSelector(views),
+})
+
+export const createWeatherViewField = (name: string, views: readonly HomeWeatherView[]): Field => ({
+  name,
+  selector: {
+    select: {
+      mode: 'dropdown',
+      options: views.map(value => ({ label: t(weatherViewTexts[value]), value })),
+    },
+  },
 })
 
 const viewKey = 'device_views'

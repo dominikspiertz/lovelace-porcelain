@@ -1,0 +1,60 @@
+.weather {
+  display: grid;
+
+  &__content {
+    display: grid;
+    gap: var(--space);
+    grid-area: 1 / 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Over the whole card, so that a tap anywhere opens the details. */
+  &__open {
+    grid-area: 1 / 1;
+  }
+
+  &__current {
+    align-items: center;
+    display: flex;
+    gap: var(--space);
+    justify-content: space-between;
+  }
+
+  &__figure {
+    font-size: var(--font-size-hero);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-thin);
+    letter-spacing: var(--tracking-figure);
+    line-height: var(--line-height-none);
+    white-space: nowrap;
+  }
+
+  &__condition {
+    font-size: var(--font-size);
+    font-weight: var(--font-weight-medium);
+    padding-block-start: var(--space-xs);
+  }
+
+  &__sign {
+    --icon-size: var(--size-icon-hero);
+    --line: var(--line-hero);
+
+    flex: none;
+    margin-inline-end: var(--space-xs);
+  }
+
+  &__outlook {
+    align-items: center;
+    border-block-start: var(--border);
+    color: var(--color-text);
+    display: flex;
+    gap: var(--space-sm);
+    padding-block-start: var(--space);
+  }
+
+  &__drop {
+    --icon-size: var(--size-icon-sm);
+
+    flex: none;
+  }
+}

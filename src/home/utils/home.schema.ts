@@ -8,6 +8,7 @@ import {
   ignored,
   view,
 } from '../../shared/utils/schemas'
+import { homeWeatherViews } from '../../shared/utils/weather.types'
 
 export const homeSchema = z.object({
   battery_level: z.optional(batteryLevel),
@@ -23,4 +24,6 @@ export const homeSchema = z.object({
   light_view: z.optional(view),
   power_entity: z.optional(entityId('sensor')),
   show_attention: z.optional(z.boolean()),
+  weather_entity: z.optional(entityId('weather')),
+  weather_view: z.optional(z.enum(homeWeatherViews)),
 })

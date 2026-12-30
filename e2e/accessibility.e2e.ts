@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test'
 import { test } from './fixtures/test'
-import { devices } from './home-assistant/devices'
+import { devices, weather } from './home-assistant/devices'
 
 const { colorLamp, plug, unavailableLamp, whiteLamp } = devices
 const type = 'custom:porcelain-tile'
@@ -33,6 +33,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
       )
       await page.getByRole('slider', { name: 'Color' }).waitFor()
       await page.getByRole('slider', { name: 'Brightness' }).waitFor()
+
+      expect(await findFaults()).toEqual([])
+    })
+
+    test('in every view of the weather', async ({ dashboard, findFaults, page }) => {
+      await dashboard.openCards(
+        { entity: weather.entity, type: 'custom:porcelain-weather', view: 'today' },
+        { entity: weather.entity, type: 'custom:porcelain-weather', view: 'week' }
+      )
+      // Come last, with the forecasts.
+      await page.locator('porcelain-hours').getByText('Now', { exact: true }).waitFor()
+      await page.getByText('Today', { exact: true }).nth(1).waitFor()
 
       expect(await findFaults()).toEqual([])
     })

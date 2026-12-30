@@ -1,4 +1,5 @@
 import { describe, expect, it, mock } from 'bun:test'
+import { within } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { screen } from 'shadow-dom-testing-library'
 import { createTestEntity, createTestHass } from '../../../shared/utils/testing/hass.fixtures'
@@ -122,10 +123,9 @@ describe('<porcelain-home-editor>', () => {
     editor.setConfig({ light_view: 'slider' })
     document.body.append(editor)
 
-    await user.selectOptions(
-      await screen.findByShadowRole('combobox', { name: 'View for all lights' }),
-      screen.getByShadowRole('option', { name: 'Automatic' })
-    )
+    const field = await screen.findByShadowRole('combobox', { name: 'View for all lights' })
+
+    await user.selectOptions(field, within(field).getByRole('option', { name: 'Automatic' }))
 
     expect(onConfigChanged).toHaveBeenNthCalledWith(
       1,
@@ -133,7 +133,40 @@ describe('<porcelain-home-editor>', () => {
     )
   })
 
+  it('starts with the automatic weather', async () => {
+    const editor = new HomeEditor()
+    editor.hass = createTestHass()
+
+    document.body.append(editor)
+    const field = await screen.findByShadowRole('combobox', { name: 'Weather' })
+
+    expect(field).toHaveValue('auto')
+  })
+
   it.each([
+    ['Week', { weather_view: 'week' }],
+    ['Badge', { weather_view: 'badge' }],
+    ['Automatic', {}],
+  ])('keeps the weather view %s in the config', async (name, config) => {
+    const user = userEvent.setup()
+    const onConfigChanged = mock()
+    document.body.addEventListener('config-changed', onConfigChanged, { once: true })
+    const editor = new HomeEditor()
+    editor.hass = createTestHass()
+    editor.setConfig({ weather_view: 'off' })
+    document.body.append(editor)
+    const field = await screen.findByShadowRole('combobox', { name: 'Weather' })
+
+    await user.selectOptions(field, within(field).getByRole('option', { name }))
+
+    expect(onConfigChanged).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ detail: { config } })
+    )
+  })
+
+  it.each([
+    'Weather entity',
     'Favorites',
     'Devices with another view',
     'Hidden rooms',

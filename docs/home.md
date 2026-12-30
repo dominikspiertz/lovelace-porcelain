@@ -20,6 +20,8 @@ The pencil opens these options. All of them are optional.
 | `light_view`      | `auto`, see [Views](#views)                                             |
 | `power_entity`    | The power sensor that belongs to the energy meter                       |
 | `show_attention`  | Needs attention is shown                                                |
+| `weather_entity`  | The first weather entity of your home                                   |
+| `weather_view`    | `auto`, today, see [Weather](#weather)                                  |
 
 `hidden_devices` removes a device from Home altogether. `ignored_devices` and `ignored_domains`
 only leave it out of Needs attention: its tile stays, and its alarms still show
@@ -75,6 +77,22 @@ strategy:
   a dial, which stands in its room.
 - `lamp`, the older option for the dial, still works: that lamp gets the dial in place of the
   automatic one. The options show it in the list.
+
+## Weather
+
+Home shows the weather when your home has a `weather` entity, and nothing about it otherwise. On a
+phone it stands above the favorites, after Needs attention; on a wider screen beside them.
+**Weather** (`weather_view`) chooses what you see:
+
+| `weather_view`  | Shows                                                           |
+| --------------- | --------------------------------------------------------------- |
+| `auto`, `today` | Now and the next hours (default)                                |
+| `week`          | Now and the next days                                           |
+| `badge`         | Only the condition and temperature at the top, beside the power |
+| `off`           | No weather                                                      |
+
+The two places are two sections, of which your screen width shows one. After **Take control** you see
+both; keep or delete them as you like. The card itself is described in [docs/cards.md](cards.md#weather).
 
 ## Where the history comes from
 

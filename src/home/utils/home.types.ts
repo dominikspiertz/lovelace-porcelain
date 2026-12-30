@@ -13,6 +13,7 @@ export interface Section {
   column_span?: number
   row_span?: number
   type: 'grid'
+  visibility?: { condition: 'screen'; media_query: string }[]
 }
 
 export interface View {
@@ -24,6 +25,15 @@ export interface View {
   sections: Section[]
   title: string
   type: 'sections'
+}
+
+/**
+ * Where Home shows the weather: a section above or beside the favorites, or a badge.
+ */
+export interface HomeWeather {
+  above: Section[]
+  badges: LovelaceCardConfig[]
+  beside: Section[]
 }
 
 /**

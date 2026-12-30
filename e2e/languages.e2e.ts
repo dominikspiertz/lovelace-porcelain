@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 import { languages } from '../src/shared/i18n/i18n'
 import { findMissingCharacters } from './fixtures/find-missing-characters'
 import { test } from './fixtures/test'
-import { devices } from './home-assistant/devices'
+import { devices, weather } from './home-assistant/devices'
 
 const { colorLamp, plainLamp, plug, whiteLamp } = devices
 
@@ -26,6 +26,8 @@ const cards = [
   { type: 'custom:porcelain-greeting' },
   { entity: 'sensor.home_power', type: 'custom:porcelain-power' },
   { type: 'custom:porcelain-rooms' },
+  { entity: weather.entity, type: 'custom:porcelain-weather', view: 'today' },
+  { entity: weather.entity, type: 'custom:porcelain-weather', view: 'week' },
 ]
 
 for (const [code, texts] of Object.entries(languages)) {
@@ -55,6 +57,11 @@ for (const [code, texts] of Object.entries(languages)) {
       await expect(page.getByText(texts.lowestHighest, { exact: true }).first()).toBeVisible()
       await expect(page.getByText(texts.yesterday, { exact: true })).toBeVisible()
       await expect(page.getByText(texts.powerNow, { exact: true })).toBeVisible()
+      // Other cards say "now" as well, so the one of the hours is found by its element.
+      await expect(
+        page.locator('porcelain-hours').getByText(texts.nowShort, { exact: true })
+      ).toBeVisible()
+      await expect(page.getByText(texts.nowAndNextDays, { exact: true })).toBeVisible()
 
       expect(await findMisfits()).toEqual([])
     })

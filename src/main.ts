@@ -2,6 +2,7 @@ import { suggestTiles } from './control/utils/suggest'
 import type { CardTexts } from './main.types'
 import { t } from './shared/i18n/i18n'
 import { iconSet } from './shared/icons/icon-set'
+import { suggestWeather } from './weather/utils/suggest'
 import './climate/components/Climate/Climate'
 import './climate/components/Rooms/Rooms'
 import './control/components/Dial/Dial'
@@ -15,6 +16,8 @@ import './energy/components/Power/Power'
 import './header/components/Greeting/Greeting'
 import './header/components/Heading/Heading'
 import './home/components/HomeStrategy/HomeStrategy'
+import './weather/components/Weather/Weather'
+import './weather/components/WeatherBadge/WeatherBadge'
 
 /**
  * Cards as long as the home itself are too tall for a preview in the card picker.
@@ -32,6 +35,7 @@ const cards: Record<string, CardTexts> = {
   power: { description: 'cardPowerInfo', name: 'cardPower' },
   rooms: { description: 'cardRoomsInfo', name: 'cardRooms' },
   tile: { description: 'cardTileInfo', name: 'cardTile' },
+  weather: { description: 'cardWeatherInfo', name: 'cardWeather' },
 }
 
 const fonts = document.createElement('link')
@@ -54,6 +58,7 @@ globalThis.customCards.push(
     preview: hasPreview,
     type: `porcelain-${type}`,
     ...(type === 'tile' && { getEntitySuggestion: suggestTiles }),
+    ...(type === 'weather' && { getEntitySuggestion: suggestWeather }),
   }))
 )
 

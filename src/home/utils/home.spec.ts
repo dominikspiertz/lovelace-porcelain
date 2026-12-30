@@ -188,6 +188,119 @@ describe('home', () => {
       expect(section).toMatchObject({ cards: [config] })
     })
 
+    describe('the weather', () => {
+      const weather = createTestEntity({
+        attributes: { supported_features: 3 },
+        entity_id: 'weather.home',
+        state: 'rainy',
+      })
+
+      const rainy = { ...hass, states: { ...hass.states, 'weather.home': weather } }
+      const favorites = { favorites: ['switch.hall'], meters: {} }
+
+      it('stands above the favorites on a phone and beside them on a wider page', () => {
+        const { views } = buildHome(rainy, {}, favorites)
+        const sections = views[0]?.sections.slice(1, 4)
+
+        expect(sections).toMatchObject([
+          {
+            cards: [{ heading: 'Weather' }, { entity: 'weather.home' }],
+            visibility: [{ media_query: '(max-width: 767px)' }],
+          },
+          { cards: [{ heading: 'Favorites' }, {}] },
+          {
+            cards: [{ heading: 'Weather' }, { type: 'custom:porcelain-weather' }],
+            row_span: 3,
+            visibility: [{ media_query: '(min-width: 768px)' }],
+          },
+        ])
+      })
+
+      it('has one place without favorites', () => {
+        const { views } = buildHome(rainy, {}, { favorites: [], meters: {} })
+        const titles = views[0]?.sections.filter(({ cards }) => cards[0]?.heading === 'Weather')
+
+        expect(titles).toEqual([
+          {
+            cards: [
+              { heading: 'Weather', type: 'heading' },
+              { entity: 'weather.home', type: 'custom:porcelain-weather' },
+            ],
+            row_span: 3,
+            type: 'grid',
+          },
+        ])
+      })
+
+      it('takes one row without any forecast', () => {
+        const calm = createTestEntity({ entity_id: 'weather.home', state: 'sunny' })
+        const home = { ...hass, states: { ...hass.states, 'weather.home': calm } }
+
+        const { views } = buildHome(home, {}, { favorites: [], meters: {} })
+
+        expect(views[0]?.sections[1]).not.toHaveProperty('row_span')
+      })
+
+      it('hands the chosen view to the card', () => {
+        const { views } = buildHome(rainy, { weather_view: 'week' }, favorites)
+        const card = views[0]?.sections[1]?.cards[1]
+
+        expect(card).toMatchObject({ view: 'week' })
+      })
+
+      it('shows the chosen entity', () => {
+        const home = { ...rainy, states: { ...rainy.states, 'weather.garden': weather } }
+
+        const { views } = buildHome(home, { weather_entity: 'weather.home' }, favorites)
+        const card = views[0]?.sections[1]?.cards[1]
+
+        expect(card).toMatchObject({ entity: 'weather.home' })
+      })
+
+      it('takes the first entity of the home that is not hidden', () => {
+        const home = {
+          ...rainy,
+          entities: {
+            ...rainy.entities,
+            'weather.attic': { entity_id: 'weather.attic', hidden: true },
+          },
+          states: {
+            ...rainy.states,
+            'weather.attic': weather,
+            'weather.zoo': weather,
+          },
+        }
+
+        const { views } = buildHome(home, {}, favorites)
+        const card = views[0]?.sections[1]?.cards[1]
+
+        expect(card).toMatchObject({ entity: 'weather.home' })
+      })
+
+      it('becomes a badge before that of the power', () => {
+        const meters = { power: ['sensor.power'] }
+
+        const { views } = buildHome(rainy, { weather_view: 'badge' }, { favorites: [], meters })
+
+        expect(views[0]?.badges).toMatchObject([
+          { entity: 'weather.home', type: 'custom:porcelain-weather-badge' },
+          { entity: 'sensor.power' },
+        ])
+      })
+
+      it.each([
+        ['switched off', rainy, { weather_view: 'off' as const }],
+        ['the badge alone', rainy, { weather_view: 'badge' as const }],
+        ['missing from the home', hass, {}],
+        ['not the chosen one', rainy, { weather_entity: 'weather.gone' }],
+      ])('has no section when the weather is %s', (_, home, config) => {
+        const { views } = buildHome(home, config, favorites)
+        const headings = views[0]?.sections.map(({ cards }) => cards[0]?.heading)
+
+        expect(headings).not.toContain('Weather')
+      })
+    })
+
     it('says what is missing in an empty home', () => {
       const { views } = buildHome(createTestHass(), {}, { favorites: [], meters: {} })
       const sections = views[0]?.sections

@@ -1,0 +1,191 @@
+import { fireEvent } from 'custom-card-helpers'
+import type { HassEntityState } from 'home-assistant-js-websocket'
+import type { TemplateResult } from 'lit'
+import { html, nothing } from 'lit'
+import { customElement } from 'lit/decorators.js'
+import { Card } from '../../../shared/components/Card/Card'
+import { Refresh } from '../../../shared/controllers/refresh'
+import { t } from '../../../shared/i18n/i18n'
+import type { TextKey } from '../../../shared/i18n/i18n.types'
+import { createConfigForm, createWeatherViewField, nameField } from '../../../shared/utils/editor'
+import type { ConfigForm } from '../../../shared/utils/editor.types'
+import { findExample, isReachable } from '../../../shared/utils/entities'
+import { emptyValue, formatName, formatState } from '../../../shared/utils/format'
+import type { Hass } from '../../../shared/utils/hass.types'
+import { findForecastTypes } from '../../../shared/utils/weather'
+import { weatherViews } from '../../../shared/utils/weather.types'
+import { Forecasts } from '../../controllers/forecasts'
+import { findConditionIcon } from '../../utils/conditions'
+import { findDays, findHours, findRainOutlook, readValue } from '../../utils/forecast'
+import type { Day, Hour } from '../../utils/forecast.types'
+import { formatAmount, formatCurrent, formatDegrees, formatTime } from '../../utils/format'
+import css, { styles } from './Weather.css'
+import { weatherSchema } from './Weather.schema'
+import type { WeatherConfig } from './Weather.types'
+import '../../../shared/components/Icon/Icon'
+import '../Days/Days'
+import '../Hours/Hours'
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'porcelain-weather': Weather
+  }
+}
+
+@customElement('porcelain-weather')
+export class Weather extends Card<WeatherConfig> {
+  static override styles = [...Card.styles, styles]
+
+  protected readonly schema = weatherSchema
+
+  /**
+   * The hours move on although nothing in the house changes.
+   */
+  protected readonly refresh = new Refresh(this, () => this.requestUpdate(), 1)
+
+  readonly #forecasts = new Forecasts(this, () => {
+    const { entity } = this.config ?? {}
+    const state = entity ? this.hass?.states[entity] : undefined
+    const types = findForecastTypes(state)
+
+    return entity && isReachable(state) && types.length > 0
+      ? { connection: this.hass.connection, entity, types }
+      : undefined
+  })
+
+  static getConfigForm(): ConfigForm {
+    return createConfigForm(
+      { name: 'entity', required: true, selector: { entity: { domain: 'weather' } } },
+      createWeatherViewField('view', weatherViews),
+      nameField
+    )
+  }
+
+  static getStubConfig(hass: Hass): WeatherConfig {
+    return { entity: findExample(hass, 'weather') }
+  }
+
+  protected override get entityIds(): string[] {
+    return [this.config.entity]
+  }
+
+  override getCardSize(): number {
+    return 8
+  }
+
+  #renderDetails({ forecast, high, low, precipitation }: Day, unit?: string): TemplateResult {
+    const parts = [
+      high === undefined ? '' : t('highTemperature', { value: formatDegrees(this.hass, high) }),
+      low === undefined ? '' : t('lowTemperature', { value: formatDegrees(this.hass, low) }),
+      precipitation === undefined
+        ? ''
+        : t('amountToday', { value: formatAmount(this.hass, precipitation, unit) }),
+    ]
+
+    return html`<small data-date=${forecast.datetime}>${parts.filter(Boolean).join(' · ')}</small>`
+  }
+
+  #renderOutlook(entity: HassEntityState): TemplateResult | typeof nothing {
+    const outlook = findRainOutlook(this.#forecasts.hourly, Date.now(), entity.state)
+
+    if (!outlook) {
+      return nothing
+    }
+
+    return html`
+      <p class=${css.weatherOutlook}>
+        <porcelain-icon class=${css.weatherDrop} name="drop"></porcelain-icon>
+        <span>${t(outlook.text, { time: formatTime(this.hass, outlook.time) })}</span>
+      </p>
+    `
+  }
+
+  #renderCurrent(entity: HassEntityState | undefined, today?: Day): TemplateResult {
+    const temperature = isReachable(entity) ? readValue(entity.attributes.temperature) : undefined
+
+    const icon = findConditionIcon(entity?.state)
+
+    return html`
+      <div class=${css.weatherCurrent}>
+        <div>
+          <div class=${css.weatherFigure}>
+            ${temperature === undefined ? emptyValue : formatCurrent(this.hass, temperature)}
+          </div>
+          <div class=${css.weatherCondition}>${formatState(this.hass, entity)}</div>
+          ${today && entity ? this.#renderDetails(today, entity.attributes.precipitation_unit) : nothing}
+        </div>
+        ${
+          icon
+            ? html`<porcelain-icon class=${css.weatherSign} .name=${icon}></porcelain-icon>`
+            : nothing
+        }
+      </div>
+    `
+  }
+
+  #findHours(entity: HassEntityState | undefined, now: number): Hour[] {
+    // Without this the week would show the hours until its days arrive, and jump.
+    const waitsForDays = this.config.view === 'week' && this.#forecasts.awaitsDaily
+
+    if (!entity || waitsForDays) {
+      return []
+    }
+
+    return findHours(this.#forecasts.hourly, now, {
+      condition: entity.state,
+      temperature: readValue(entity.attributes.temperature),
+    })
+  }
+
+  protected override render(): TemplateResult {
+    const { entity: entityId, name: chosenName, view = 'auto' } = this.config
+    const entity = this.hass.states[entityId]
+    const name = formatName(this.hass, entity, chosenName, entityId)
+    const now = Date.now()
+    // A forecast is not what the weather is, so it goes with an entity that does not answer.
+    const known = isReachable(entity) ? entity : undefined
+    const days = known ? findDays(this.hass, this.#forecasts.daily, now) : []
+
+    const hours = this.#findHours(known, now)
+
+    const isWeek = view === 'week' && days.length > 0
+    const isToday = !isWeek && (days.length > 0 || hours.length > 0)
+    const nowText: TextKey = isToday ? 'today' : 'nowTitle'
+    // Biome takes the key for a secret.
+    // biome-ignore lint/security/noSecrets: The key of a text.
+    const weekText: TextKey = 'nowAndNextDays'
+    const today = isWeek ? undefined : days.find(day => day.isToday)
+
+    return html`
+      <ha-card>
+        <div class=${css.weather}>
+          <div class=${css.weatherContent}>
+            <div>
+              <strong>${name}</strong>
+              <small>${t(isWeek ? weekText : nowText)}</small>
+            </div>
+            ${this.#renderCurrent(entity, today)}
+            ${known ? this.#renderOutlook(known) : nothing}
+            ${
+              isWeek && known
+                ? html`<porcelain-days .days=${days} .entity=${known} .hass=${this.hass}></porcelain-days>`
+                : nothing
+            }
+            ${
+              !isWeek && known && hours.length > 0
+                ? html`<porcelain-hours .entity=${known} .hass=${this.hass} .hours=${hours}></porcelain-hours>`
+                : nothing
+            }
+          </div>
+          <button
+            type="button"
+            class=${css.weatherOpen}
+            aria-label=${name}
+            ?disabled=${!entity}
+            @click=${() => fireEvent(this, 'hass-more-info', { entityId })}
+          ></button>
+        </div>
+      </ha-card>
+    `
+  }
+}

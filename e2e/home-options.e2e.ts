@@ -57,8 +57,12 @@ test('changes the view of a device', async ({ dashboard, homeOptions, page }) =>
     .poll(() => dashboard.readHomeOptions())
     .toEqual({ device_views: [{ entity: colorLamp.entity, view: 'slider' }], type })
   await page.reload()
+  // A lamp beside it can be as high and have a slider of its own, so this one is found by its name.
   await expect(
-    dashboard.findRoom(colorLamp.room).getByRole('slider', { name: 'Brightness' })
+    dashboard
+      .findRoom(colorLamp.room)
+      .getByRole('group', { name: colorLamp.name })
+      .getByRole('slider', { name: 'Brightness' })
   ).toBeVisible()
 })
 

@@ -5,7 +5,7 @@ import type {
   FrontendLocaleData,
   HomeAssistant,
 } from 'custom-card-helpers'
-import type { HassConfig, HassEntityState } from 'home-assistant-js-websocket'
+import type { Connection, HassConfig, HassEntityState } from 'home-assistant-js-websocket'
 
 export interface HassArea extends Pick<AreaRegistryEntry, 'area_id' | 'name'> {
   humidity_entity_id?: string | null
@@ -51,6 +51,7 @@ export interface Hass
   > {
   areas: Record<string, HassArea>
   config: Pick<HassConfig, 'state' | 'time_zone'>
+  connection: Pick<Connection, 'subscribeMessage'>
   devices: Record<string, HassDevice>
   entities: Record<string, HassRegistryEntity>
   formatEntityState: (entity: HassEntityState) => string

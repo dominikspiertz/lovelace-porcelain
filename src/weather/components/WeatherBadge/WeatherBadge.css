@@ -1,0 +1,21 @@
+/* Measured like the badges of Home Assistant beside it. */
+.badge {
+  border-radius: var(--ha-badge-border-radius, var(--radius-full));
+  container-type: normal;
+  padding: 0;
+
+  &__open {
+    align-items: center;
+    display: flex;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    gap: var(--space-sm);
+    min-block-size: var(--ha-badge-size, 36px);
+    padding-inline: var(--space);
+    white-space: nowrap;
+  }
+
+  &__sign {
+    --icon-size: var(--size-icon-sm);
+  }
+}

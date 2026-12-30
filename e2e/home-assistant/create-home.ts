@@ -1,9 +1,10 @@
 import type { Connection } from 'home-assistant-js-websocket'
 import { z } from 'zod/mini'
 import { viewIds } from '../../src/shared/utils/views'
+import { weatherViews } from '../../src/shared/utils/weather.types'
 import { baseUrl, clientId, exchange, post, signIn } from './connection'
 import { deleteDashboards, saveDashboard, testPrefix } from './dashboards'
-import { devices } from './devices'
+import { devices, weather } from './devices'
 
 const homePath = 'porcelain-home'
 
@@ -90,6 +91,36 @@ const createHome = async (connection: Connection): Promise<void> => {
   })
 }
 
+const entriesSchema = z.array(z.object({ entry_id: z.string() }))
+
+/**
+ * The first start adds the weather of a real service, which would stand beside the made-up one and ask
+ * a server outside for it.
+ */
+const disableRealWeather = async (connection: Connection, attempts = 30): Promise<void> => {
+  const entries = entriesSchema.parse(
+    await connection.sendMessagePromise({ domain: 'met', type: 'config_entries/get' })
+  )
+
+  // Home Assistant adds it on its own time, shortly after the first start.
+  if (entries.length === 0 && attempts > 0) {
+    await Bun.sleep(1000)
+    await disableRealWeather(connection, attempts - 1)
+
+    return
+  }
+
+  await Promise.all(
+    entries.map(({ entry_id }) =>
+      connection.sendMessagePromise({
+        disabled_by: 'user',
+        entry_id,
+        type: 'config_entries/disable',
+      })
+    )
+  )
+}
+
 /**
  * A page to click through: a row for every kind of device, with a tile in every view, also those
  * that fall back because the device cannot show them.
@@ -103,8 +134,20 @@ const createDevicesPage = async (connection: Connection): Promise<void> => {
     type: 'grid',
   }))
 
+  const weatherSection = {
+    cards: [
+      { heading: 'Weather', type: 'heading' },
+      ...weatherViews.map(view => ({
+        entity: weather.entity,
+        type: 'custom:porcelain-weather',
+        view,
+      })),
+    ],
+    type: 'grid',
+  }
+
   await saveDashboard(connection, {
-    config: { views: [{ sections, type: 'sections' }] },
+    config: { views: [{ sections: [...sections, weatherSection], type: 'sections' }] },
     icon: 'mdi:shape',
     path: 'porcelain-devices',
     title: 'All kinds',
@@ -132,6 +175,7 @@ const needsUser = async (): Promise<boolean> => {
  */
 const prepare = async (): Promise<void> => {
   const connection = await signIn()
+  await disableRealWeather(connection)
   await createHome(connection)
   await createDevicesPage(connection)
   await deleteDashboards(connection, testPrefix)
