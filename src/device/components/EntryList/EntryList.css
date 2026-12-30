@@ -1,7 +1,9 @@
 .entries {
   &__list {
     /* Keeps its columns above those of the page: twice the padding of a card and the gap of the page. */
-    column-gap: calc(2 * var(--space-lg) + var(--gap-page));
+    --entry-gap: calc(2 * var(--space-lg) + var(--gap-page));
+
+    column-gap: var(--entry-gap);
     display: grid;
     grid-template-columns: var(--entry-columns, 1fr);
 
@@ -11,6 +13,17 @@
 
   &__entry {
     border-block-start: var(--border);
+    position: relative;
+
+    /* A line between columns, in the middle of the gap. That of the first column is under the edge
+       of the card. */
+    &::before {
+      border-inline-start: var(--border);
+      content: "";
+      inset-block: var(--space-sm);
+      inset-inline-start: calc((var(--entry-gap) + var(--border-width)) / -2);
+      position: absolute;
+    }
   }
 
   &__row {
