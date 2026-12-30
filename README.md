@@ -10,8 +10,28 @@ Built for Home Assistant 2026.12.3.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/home-dark.png">
-  <img alt="The Home dashboard: greeting, what needs attention, favorites, the controls of every room, a dial for the desk lamp, power, energy and climate" src="docs/readme/home-light.png">
+  <img alt="The Home dashboard: greeting, power now, what needs attention, favorites, the weather, the controls of every room and a dial for the desk lamp" src="docs/readme/home-light.png">
 </picture>
+
+## Weather
+
+Home shows the weather of your home, today hour by hour or the next days. It says until when it rains,
+and it can be a small badge beside the power, or off. The card also works in your own dashboards.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/weather-dark.png">
+  <img width="100%" alt="The weather card twice: today with the next hours and their rain, and the week with rain and temperatures of each day" src="docs/readme/weather-light.png">
+</picture>
+
+## Switch, slider or dial
+
+A lamp can stand on Home as a large tile with a switch, with a brightness slider, or as a dial: all
+lamps alike, or one device at a time. The Porcelain tile offers the same views in your own dashboards,
+as far as the device supports them.
+
+<p align="center">
+  <img width="640" alt="One floor lamp as a tile with a switch, a tile with a brightness slider and a dial, in light and in dark" src="docs/readme/views.png">
+</p>
 
 ## Light and dark
 
@@ -128,7 +148,7 @@ settings, so a new lamp appears in its room by itself.
 </tr>
 </thead>
 <tbody>
-<tr><td><b>Home</b></td><td>What needs attention, the weather, your favorites, the controls of every room, power now, this week against last, climate by room</td></tr>
+<tr><td><b>Home</b></td><td>Power now, what needs attention, your favorites, the weather, the controls of every room, this week against last, climate by room</td></tr>
 <tr><td><b>Climate</b></td><td>Temperature and humidity now and over time, with heating and air next to them</td></tr>
 </tbody>
 </table>
@@ -171,7 +191,7 @@ All thirteen are in the card picker, have a visual editor and also work in your 
 <tr><td><b>Heading</b></td><td>A section heading</td></tr>
 <tr><td><b>Power</b></td><td>Power now and its recent history</td></tr>
 <tr><td><b>Rooms</b></td><td>Temperature and humidity of every room now</td></tr>
-<tr><td><b>Tile</b></td><td>A state or reading. Tap for details</td></tr>
+<tr><td><b>Tile</b></td><td>A state or reading, or a device as a switch, slider or dial. Tap for details</td></tr>
 <tr><td><b>Weather</b></td><td>The weather now, the next hours and rain, or the week. Tap for details</td></tr>
 </tbody>
 </table>
