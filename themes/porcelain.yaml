@@ -14,7 +14,7 @@ Porcelain:
   pc-chelsea-gem: &chelsea-gem "#a86200"
   pc-cranberry: &cranberry "#d65a94"
   pc-desert-storm: &desert-storm "#f7f7f5"
-  pc-dodger-blue: &dodger-blue "#2f6bff"
+  pc-dodger-blue: &dodger-blue "#2f6aff"
   pc-dodger-blue-66: &dodger-blue-66 "#5b8cff"
   pc-gigas: &gigas "#4b3fae"
   pc-jumbo: &jumbo "#707077"
@@ -26,6 +26,7 @@ Porcelain:
   pc-quill-gray: &quill-gray "#e0e0da"
   pc-shark: &shark "#232327"
   pc-shark-23: &shark-23 "#1c1c1f"
+  pc-shark-29: &shark-29 "#2b2b2f"
   pc-shark-30: &shark-30 "#2e2e32"
   pc-storm-dust: &storm-dust "#63635c"
   pc-sushi: &sushi "#8f9f2e"
@@ -68,6 +69,8 @@ Porcelain:
       graph-color-5: *charm
       graph-color-6: *true-v
       ha-card-box-shadow: 0 1px 2px color-mix(in oklab, var(--pc-black) 40%, transparent)
+      ha-color-form-background: *shark
+      ha-color-form-background-hover: *shark-29
       ha-section-background-color: *black
       pc-theme-danger: *bittersweet
       pc-theme-knob: linear-gradient(160deg, var(--pc-shark-30), var(--pc-shark-23))
