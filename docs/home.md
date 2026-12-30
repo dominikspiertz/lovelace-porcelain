@@ -110,7 +110,7 @@ the detailed history, which Home Assistant deletes after 10 days unless you chan
 If the power sensor is younger than the time shown, the power card says since when it has readings.
 
 A missing reading stays a gap. A week is compared with the week before only when both have data, and
-only up to the same weekday and hour. No card shows a price.
+only up to the same weekday and hour. Only the cards on the Energy tab show money.
 
 Every comparison is a percentage. It is green from 10 % less, amber from 10 % more and red from 50 %
 more, where the difference is also large in kWh. Small differences have no color. Without complete
