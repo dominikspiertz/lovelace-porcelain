@@ -32,7 +32,8 @@ type: custom:porcelain-dial
 - **Dial:** on a touch screen, drag or tap the ring. The knob in the middle scrolls the page, so the
   lamp does not change by accident. Arrow keys work too. The switch turns the lamp on and off, and
   the name opens all its settings. A lamp with color gets color instead of warmth, with the hue in
-  degrees; while it shines white, the dial says White instead of a hue.
+  degrees; the button above the ring turns it white, and while it shines white the dial says White
+  instead of a hue.
 - **Tile:** fans, lights, switches, input booleans and vacuums that can start and return get a switch.
 - **Rooms and climate:** without `areas` they show every room with a reading. If a room has no chosen
   sensor but exactly one that fits, that one is used.

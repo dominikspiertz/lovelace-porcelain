@@ -41,4 +41,8 @@ export interface LightMode {
    */
   value?: number
   write: (value: number) => Record<string, number | number[]>
+  /**
+   * Turns a lamp with color white.
+   */
+  writeWhite?: () => Record<string, number | number[]>
 }

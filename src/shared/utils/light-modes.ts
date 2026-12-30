@@ -1,4 +1,4 @@
-import { round } from 'es-toolkit'
+import { clamp, round } from 'es-toolkit'
 import type { HassEntityState } from 'home-assistant-js-websocket'
 import type { LightMode } from './light-modes.types'
 import { LightModeId, LightUnit } from './light-modes.types'
@@ -14,6 +14,11 @@ const colored = new Set(['hs', 'rgb', 'rgbw', 'rgbww', 'xy'])
  * In these a lamp with color shines white. Its hue is then only worked out from that white.
  */
 const white = new Set(['color_temp', 'white'])
+
+/**
+ * Neutral white. Warmer white looks orange on a color strip.
+ */
+const neutralKelvin = 4000
 
 const dimmable = new Set(['brightness', 'color_temp', 'hs', 'rgb', 'rgbw', 'rgbww', 'white', 'xy'])
 
@@ -37,13 +42,20 @@ export const findLightModes = (lamp: HassEntityState | undefined): LightMode[] =
     write: value => ({ color_temp_kelvin: value }),
   }
 
+  // A lamp without white diodes mixes white: a color without any saturation.
+  const isWhiteNow = white.has(shown) || hs?.[1] === 0
+
   const color: LightMode = {
     id: LightModeId.Color,
-    isWhite: lamp?.state === 'on' && white.has(shown),
+    isWhite: lamp?.state === 'on' && isWhiteNow,
     range: { max: 360, min: 0, step: 5 },
     unit: LightUnit.Degrees,
-    value: hs && !white.has(shown) ? round(hs[0]) : undefined,
+    value: hs && !isWhiteNow ? round(hs[0]) : undefined,
     write: value => ({ hs_color: [value, 100] }),
+    writeWhite: (): Record<string, number | number[]> =>
+      supported.includes('color_temp')
+        ? { color_temp_kelvin: clamp(neutralKelvin, min, max) }
+        : { hs_color: [0, 0] },
   }
 
   const glow: LightMode = {

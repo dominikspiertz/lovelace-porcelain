@@ -26,6 +26,30 @@
     margin-block-start: var(--space-sm);
   }
 
+  /* The dot is small, the button around it is as large as every control. It reaches into the
+     space above the ring. */
+  &__white {
+    block-size: var(--size-control);
+    display: grid;
+    inline-size: var(--size-control);
+    margin-block: var(--space-xs) calc(-1 * var(--space-lg));
+    margin-inline: auto;
+    place-items: center;
+
+    &::before {
+      aspect-ratio: 1;
+      background: var(--color-handle);
+      border: var(--border-width) solid var(--color-mark);
+      border-radius: var(--radius-full);
+      content: "";
+      inline-size: var(--size-dot-button);
+    }
+
+    &[aria-pressed="true"]::before {
+      border: var(--line-bold) solid var(--color-action);
+    }
+  }
+
   &__scale {
     aspect-ratio: 1;
     border-radius: var(--radius-full);

@@ -65,6 +65,7 @@ export class Dial extends Card<DialConfig> {
    * What the person chose, shown until the lamp reports its new state.
    */
   @state() private chosenValue?: number
+  @state() private isWhiteChosen = false
   #isAdjusting = false
   @query('[role=slider]') private readonly scale?: HTMLElement
 
@@ -92,6 +93,7 @@ export class Dial extends Card<DialConfig> {
 
     if ((changed.has('config') || isReported) && !this.#isAdjusting) {
       this.chosenValue = undefined
+      this.isWhiteChosen = false
     }
   }
 
@@ -109,7 +111,9 @@ export class Dial extends Card<DialConfig> {
    * Nothing while the lamp is not reachable: an old value would look like the current one.
    */
   get #value(): number | undefined {
-    return isReachable(this.#lamp) ? (this.chosenValue ?? this.#mode?.value) : undefined
+    const reported = this.isWhiteChosen ? undefined : this.#mode?.value
+
+    return isReachable(this.#lamp) ? (this.chosenValue ?? reported) : undefined
   }
 
   get #ratio(): number | undefined {
@@ -121,6 +125,7 @@ export class Dial extends Card<DialConfig> {
   #choose(ratio: number): void {
     if (this.#mode && isReachable(this.#lamp)) {
       this.#isAdjusting = true
+      this.isWhiteChosen = false
       this.chosenValue = toValue(ratio, this.#mode.range)
     }
   }
@@ -135,6 +140,13 @@ export class Dial extends Card<DialConfig> {
   #discard(): void {
     this.#isAdjusting = false
     this.chosenValue = undefined
+    this.isWhiteChosen = false
+  }
+
+  #chooseWhite(data: object): void {
+    this.#discard()
+    this.isWhiteChosen = true
+    this.#callLight('turn_on', data)
   }
 
   #callLight(service: string, data?: object): void {
@@ -201,6 +213,19 @@ export class Dial extends Card<DialConfig> {
     })
   }
 
+  #renderWhite(write: NonNullable<LightMode['writeWhite']>, isPressed: boolean): TemplateResult {
+    return html`
+      <button
+        type="button"
+        class=${css.dialWhite}
+        aria-label=${t('white')}
+        aria-pressed=${isPressed}
+        ?disabled=${!isReachable(this.#lamp)}
+        @click=${() => this.#chooseWhite(write())}
+      ></button>
+    `
+  }
+
   #renderKnob(id: LightModeId, unitText: string, tone?: string): TemplateResult {
     const value = this.#value
     const isColor = id === LightModeId.Color
@@ -218,7 +243,14 @@ export class Dial extends Card<DialConfig> {
     `
   }
 
-  #renderScale({ id, isWhite, range: { inverted, max, min }, unit }: LightMode): TemplateResult {
+  #renderScale(mode: LightMode): TemplateResult {
+    const {
+      id,
+      isWhite,
+      range: { inverted, max, min },
+      unit,
+      writeWhite,
+    } = mode
     const value = this.#value
     const dot = toPoint(this.#ratio ?? 0, radius.dot)
     const unitText = unit === LightUnit.Percent ? t('percent') : unit
@@ -229,9 +261,10 @@ export class Dial extends Card<DialConfig> {
     const isDisabled = !isReachable(this.#lamp)
     const isKnown = value !== undefined
     // A dash alone would look broken, so the knob names what the lamp shows instead of a hue.
-    const tone = !isKnown && isWhite ? t('white') : undefined
+    const tone = !isKnown && (isWhite || this.isWhiteChosen) ? t('white') : undefined
 
     return html`
+      ${writeWhite ? this.#renderWhite(writeWhite, !!tone) : nothing}
       <div
         class=${css.dialScale}
         role="slider"

@@ -73,6 +73,46 @@ test.describe('the dial of a lamp with color', () => {
     await expect(dial).toHaveAttribute('aria-valuetext', isRed ? '360°' : '0°')
   })
 
+  test('turns white and stays accessible', { lock: 'led-strip' }, async ({ page }) => {
+    const dial = page.getByRole('slider', { name: 'Color' })
+    const white = page.getByRole('button', { exact: true, name: 'White' })
+
+    await white.click()
+    // Only a new page shows what the lamp itself reports.
+    await page.reload()
+
+    await expect(dial).toHaveAttribute('aria-valuetext', 'White')
+    await expect(white).toHaveAttribute('aria-pressed', 'true')
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      // Home Assistant itself forbids zooming with two fingers.
+      .disableRules('meta-viewport')
+      .analyze()
+    expect(violations).toEqual([])
+
+    // The other tests expect the strip to shine in a color.
+    await dial.press('Home')
+    await page.reload()
+    await expect(dial).toHaveAttribute('aria-valuetext', '0°')
+  })
+
+  test('has room for the white button on a narrow phone', async ({ page }) => {
+    await page.setViewportSize({ height: 812, width: 375 })
+    const white = page.getByRole('button', { exact: true, name: 'White' })
+    // A tick has no role and no name, so it is found by its element.
+    const ticks = page.getByRole('slider', { name: 'Color' }).locator('line')
+    await ticks.first().waitFor()
+
+    const button = await white.boundingBox()
+    const tops = await ticks.evaluateAll(lines =>
+      lines.map(line => line.getBoundingClientRect().top)
+    )
+
+    expect(button?.width).toBeGreaterThanOrEqual(44)
+    expect(button?.height).toBeGreaterThanOrEqual(44)
+    expect((button?.y ?? 0) + (button?.height ?? 0)).toBeLessThanOrEqual(Math.min(...tops))
+  })
+
   for (const colorScheme of ['light', 'dark'] as const) {
     test(`has no known accessibility fault in ${colorScheme}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme })

@@ -81,6 +81,54 @@ describe('<porcelain-dial>', () => {
     expect(caption).toBeInTheDocument()
   })
 
+  it.each([
+    ['with white diodes', ['color_temp', 'hs'], { color_temp_kelvin: 4000 }],
+    ['that only mixes colors', ['hs'], { hs_color: [0, 0] }],
+  ])('turns a color lamp %s white', async (_, modes, data) => {
+    const user = userEvent.setup()
+    const attributes = { ...lamp.attributes, hs_color: [210, 100], supported_color_modes: modes }
+    const hass = createTestHass({ states: { 'light.desk': { ...lamp, attributes } } })
+    const callService = spyOn(hass, 'callService')
+    await renderCard(new Dial(), config, hass)
+
+    await user.click(screen.getByShadowRole('button', { name: 'White' }))
+
+    expect(callService).toHaveBeenNthCalledWith(1, 'light', 'turn_on', {
+      ...data,
+      entity_id: 'light.desk',
+    })
+  })
+
+  it('keeps the white within what the lamp can do', async () => {
+    const user = userEvent.setup()
+    const attributes = {
+      ...lamp.attributes,
+      hs_color: [210, 100],
+      max_color_temp_kelvin: 3500,
+      supported_color_modes: ['color_temp', 'hs'],
+    }
+    const hass = createTestHass({ states: { 'light.desk': { ...lamp, attributes } } })
+    const callService = spyOn(hass, 'callService')
+    await renderCard(new Dial(), config, hass)
+
+    await user.click(screen.getByShadowRole('button', { name: 'White' }))
+
+    expect(callService).toHaveBeenNthCalledWith(1, 'light', 'turn_on', {
+      color_temp_kelvin: 3500,
+      entity_id: 'light.desk',
+    })
+  })
+
+  it('shows the white button as pressed while the lamp shines white', async () => {
+    const attributes = { ...lamp.attributes, hs_color: [0, 0], supported_color_modes: ['hs'] }
+    const hass = createTestHass({ states: { 'light.desk': { ...lamp, attributes } } })
+
+    await renderCard(new Dial(), config, hass)
+    const button = screen.getByShadowRole('button', { name: 'White' })
+
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('sets the color of a color lamp, red at the start included', async () => {
     const user = userEvent.setup()
     const attributes = { ...lamp.attributes, hs_color: [5, 100], supported_color_modes: ['xy'] }

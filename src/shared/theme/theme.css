@@ -111,6 +111,7 @@
   --size-column-sm: calc(var(--rem) * 16);
   --size-control: calc(var(--rem) * 2.75);
   --size-dial: calc(var(--rem) * 17.5);
+  --size-dot-button: calc(var(--rem) * 1.125);
   --size-icon: calc(var(--rem) * 1.25);
   --size-icon-lg: calc(var(--rem) * 2.5);
   --size-reading: calc(var(--rem) * 4);
