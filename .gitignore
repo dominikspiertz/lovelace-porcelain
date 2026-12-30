@@ -364,6 +364,9 @@ gemini-debug.log
 # Python bytecode of the e2e integration
 __pycache__/
 
+# Working copies of agents, each with a configuration of its own
+/.claude/worktrees/
+
 # Instructions of one machine
 AGENTS.local.md
 
