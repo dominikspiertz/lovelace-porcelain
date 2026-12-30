@@ -17,7 +17,8 @@ import { describePeriod } from '../../../shared/utils/period'
 import type { PeriodChoice } from '../../../shared/utils/period.types'
 import { PeriodUnit } from '../../../shared/utils/period.types'
 import { energyUnit } from '../../../shared/utils/statistics'
-import { judgeChange, renderChange } from '../../utils/change'
+import { renderComparison } from '../../utils/change'
+import { styles as changeStyles } from '../../utils/change.css'
 import { formatUse } from '../../utils/format'
 import { loadReport } from '../../utils/load'
 import { toChartSlots } from '../../utils/report'
@@ -74,7 +75,7 @@ declare global {
  */
 @customElement('porcelain-usage')
 export class Usage extends Card {
-  static override styles = [...Card.styles, styles]
+  static override styles = [...Card.styles, styles, changeStyles]
 
   protected readonly schema = usageSchema
   protected override readonly cardSize = 8
@@ -139,22 +140,11 @@ export class Usage extends Card {
     `
   }
 
-  #renderComparison(report: Report): TemplateResult | string {
-    const { now, before } = report.total
-    const { offset, unit } = report.choice
+  #renderComparison({ choice, total }: Report): TemplateResult | string {
+    const { offset, unit } = choice
+    const versus = texts[unit][offset === 0 ? 'running' : 'whole']
 
-    if (now === undefined) {
-      return t('noData')
-    }
-
-    if (before === undefined) {
-      return t('noPeriodComparison')
-    }
-
-    const change = judgeChange(now, before, unit)
-
-    return html`${renderChange(this.hass, change, css.usageChange)}
-    ${t(texts[unit][offset === 0 ? 'running' : 'whole'])}`
+    return renderComparison(this.hass, { before: total.before, now: total.now, unit, versus })
   }
 
   /**

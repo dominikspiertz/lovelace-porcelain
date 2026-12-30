@@ -1,11 +1,11 @@
 import type { TemplateResult } from 'lit'
 import { html, nothing } from 'lit'
 import { t } from '../../shared/i18n/i18n'
-import { emptyValue } from '../../shared/utils/format'
 import type { Hass } from '../../shared/utils/hass.types'
 import { formatPercent } from '../../shared/utils/numbers'
 import { PeriodUnit } from '../../shared/utils/period.types'
-import type { Change } from './change.types'
+import css from './change.css'
+import type { Change, Comparison } from './change.types'
 
 /**
  * The smallest difference in kWh that means something.
@@ -64,14 +64,11 @@ export const renderChange = (
   change: Change,
   className?: string
 ): TemplateResult | typeof nothing => {
-  if (change.kind === 'quiet') {
-    return nothing
-  }
-
   if (change.kind !== 'delta') {
-    return html`<span class=${className ?? ''}
-      >${change.kind === 'new' ? t('notUsedBefore') : emptyValue}</span
-    >`
+    // Without a figure to compare with there is nothing to say in a row.
+    return change.kind === 'new'
+      ? html`<span class=${className ?? ''}>${t('notUsedBefore')}</span>`
+      : nothing
   }
 
   const { level, percent } = change
@@ -79,4 +76,22 @@ export const renderChange = (
   return html`<span class=${className ?? ''} data-level=${level ?? 'normal'}
     >${findArrow(percent)}\u00a0${formatPercent(hass, Math.abs(Math.round(percent)))}</span
   >`
+}
+
+/**
+ * The line under a total: the change against the period before, or why there is none.
+ */
+export const renderComparison = (
+  hass: Hass,
+  { before, now, unit, versus }: Comparison
+): TemplateResult | string => {
+  if (now === undefined) {
+    return t('noData')
+  }
+
+  if (before === undefined) {
+    return t('noPeriodComparison')
+  }
+
+  return html`${renderChange(hass, judgeChange(now, before, unit), css.change)} ${t(versus)}`
 }

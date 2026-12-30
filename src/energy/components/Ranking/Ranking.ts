@@ -138,7 +138,7 @@ export class Ranking extends Card<RankingConfig> {
   #renderRow(row: RankingRow, peak: number, report: Report): TemplateResult {
     const { hass } = this
     const { before, cost, entityId, isRest, name, note, now } = row
-    const change = judgeChange(now, before, report.choice.unit)
+    const change = renderChange(hass, judgeChange(now, before, report.choice.unit))
     const isChanging = report.setup.grid.some(({ price }) => price.kind === 'sensor')
     // A device has no recorded money of its own.
     const isEstimate = isChanging && report.setup.devices.length > 0
@@ -152,7 +152,7 @@ export class Ranking extends Card<RankingConfig> {
         <small>${note ?? ''}</small>
         <span class=${css.rankingMoney}>
           ${cost === undefined ? nothing : html`<small>${isEstimate ? '≈\u00a0' : ''}${formatMoney(hass, cost)}</small>`}
-          <small class=${css.rankingChange}>${renderChange(hass, change)}</small>
+          ${change === nothing ? nothing : html`<small class=${css.rankingChange}>${change}</small>`}
         </span>
       </span>
       <span class=${css.rankingTrack}>

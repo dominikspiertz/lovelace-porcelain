@@ -89,6 +89,16 @@ describe('<porcelain-ranking>', () => {
     expect([result.length, result[0]]).toEqual([5, 'Device 1 588.0 kWh Office ± 0%'])
   })
 
+  it('adds nothing after the cost where there is nothing to compare with', async () => {
+    await show('device', {
+      ...statistics,
+      'sensor.device_1': createTestRows('2026-12-31T00:00:00Z', to, 700),
+    })
+    const [result] = readItems()
+
+    expect(result).toBe('Device 1 7700 kWh Office')
+  })
+
   it('shows all on request', async () => {
     const user = userEvent.setup()
     await show('device')

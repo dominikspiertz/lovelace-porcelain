@@ -111,3 +111,8 @@ If the power sensor is younger than the time shown, the power card says since wh
 
 A missing reading stays a gap. A week is compared with the week before only when both have data, and
 only up to the same weekday and hour. No card shows a price.
+
+Every comparison is a percentage. It is green from 10 % less, amber from 10 % more and red from 50 %
+more, where the difference is also large in kWh. Small differences have no color. Without complete
+readings before, a card says so, and a period that used next to nothing before reads **not used
+before**. The week begins on the day set in your Home Assistant profile.

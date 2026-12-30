@@ -3,24 +3,6 @@
   gap: var(--space-lg);
   grid-template-columns: minmax(0, 1fr);
 
-  &__change {
-    color: var(--color-text);
-    font-weight: var(--font-weight-medium);
-    white-space: nowrap;
-
-    &[data-level="danger"] {
-      color: var(--color-danger);
-    }
-
-    &[data-level="good"] {
-      color: var(--color-good);
-    }
-
-    &[data-level="warning"] {
-      color: var(--color-warning);
-    }
-  }
-
   &__chart {
     align-self: end;
   }

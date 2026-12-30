@@ -23,7 +23,10 @@ import type { ConfigForm } from '../../../shared/utils/editor.types'
 import { findExample } from '../../../shared/utils/entities'
 import { formatName, formatState } from '../../../shared/utils/format'
 import type { Hass } from '../../../shared/utils/hass.types'
+import { PeriodUnit } from '../../../shared/utils/period.types'
 import { energyUnit, fetchEnergy } from '../../../shared/utils/statistics'
+import { renderComparison } from '../../utils/change'
+import { styles as changeStyles } from '../../utils/change.css'
 import { listMeters, openMeters } from '../../utils/meters'
 import { sumRows } from '../../utils/sum'
 import { comparedDays, formatEnergy } from '../../utils/usage'
@@ -34,11 +37,6 @@ import { energySchema } from './Energy.schema'
 import type { EnergyConfig } from './Energy.types'
 import '../../../shared/components/Stats/Stats'
 import '../Figure/Figure'
-
-/**
- * Below this many kWh the two weeks read the same.
- */
-const leastDifference = 0.05
 
 const renderBar = (use: number | undefined, peak: number, className?: string): TemplateResult => {
   // A day without use is known too.
@@ -61,7 +59,7 @@ declare global {
 
 @customElement('porcelain-energy')
 export class Energy extends Card<EnergyConfig> {
-  static override styles = [...Card.styles, styles]
+  static override styles = [...Card.styles, styles, changeStyles]
 
   protected readonly schema = energySchema
   protected override readonly gridOptions: GridOptions = {
@@ -138,25 +136,12 @@ export class Energy extends Card<EnergyConfig> {
     return count > 1 ? `${t('meterCount', { count })} · ${description}` : description
   }
 
-  #compareWeeks({ lastWeekByThen, thisWeekTotal, until }: WeekUsage): string {
-    if (!until) {
-      return t('noData')
-    }
-
-    // A week without use can be compared.
-    if (thisWeekTotal === undefined || lastWeekByThen === undefined) {
-      return t('noComparison')
-    }
-
-    const change = thisWeekTotal - lastWeekByThen
-
-    if (Math.abs(change) < leastDifference) {
-      return t('asLastWeek')
-    }
-
-    // biome-ignore lint/security/noSecrets: The keys of two texts.
-    return t(change < 0 ? 'lessThanLastWeek' : 'moreThanLastWeek', {
-      difference: formatEnergy(this.hass, Math.abs(change)),
+  #compareWeeks({ lastWeekByThen, thisWeekTotal }: WeekUsage): TemplateResult | string {
+    return renderComparison(this.hass, {
+      before: lastWeekByThen,
+      now: thisWeekTotal,
+      unit: PeriodUnit.Week,
+      versus: 'vsLastWeek',
     })
   }
 
