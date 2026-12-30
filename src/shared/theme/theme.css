@@ -54,6 +54,7 @@
 
   /* As large as a figure, but never wider than the knob that it stands on */
   --font-size-dial: min(var(--font-size-figure), 20cqi);
+  --font-size-dial-word: min(var(--font-size-xxl), 14cqi);
   --font-weight-thin: 200;
   --font-weight-light: 300;
   --font-weight: 400;

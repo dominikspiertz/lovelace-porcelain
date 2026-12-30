@@ -42,14 +42,14 @@ describe('<porcelain-dial>', () => {
     expect(slider).toHaveAttribute('aria-valuetext', '210°')
   })
 
-  it('puts no number for the hue into the knob', async () => {
+  it('writes the digits of the hue into the knob, without the degree sign', async () => {
     const attributes = { ...lamp.attributes, hs_color: [210, 100], supported_color_modes: ['hs'] }
     const hass = createTestHass({ states: { 'light.desk': { ...lamp, attributes } } })
 
     await renderCard(new Dial(), config, hass)
-    const number = screen.queryByShadowText('210')
+    const number = screen.getByShadowText('210')
 
-    expect(number).not.toBeInTheDocument()
+    expect(number).toBeInTheDocument()
   })
 
   it('says that a color lamp shines white instead of naming a hue', async () => {
@@ -67,7 +67,7 @@ describe('<porcelain-dial>', () => {
     expect(slider).toHaveAttribute('aria-valuetext', 'White')
   })
 
-  it('writes White under the knob of a color lamp that shines white', async () => {
+  it('writes White into the knob of a color lamp that shines white', async () => {
     const attributes = {
       ...lamp.attributes,
       color_mode: 'white',

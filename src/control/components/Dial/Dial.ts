@@ -204,17 +204,15 @@ export class Dial extends Card<DialConfig> {
   #renderKnob(id: LightModeId, unitText: string, tone?: string): TemplateResult {
     const value = this.#value
     const isColor = id === LightModeId.Color
+    const isEmpty = value === undefined && !tone
+    // The degree sign stands outside the flow, so that the digits alone are centered.
+    const sign = isColor && value !== undefined ? LightUnit.Degrees : nothing
 
     return html`
       <div class=${css.dialKnob}>
         <div class=${css.dialFace}>
-          ${
-            // The ring shows a hue already, so the knob only names it.
-            isColor && value !== undefined
-              ? nothing
-              : html`<output class=${css.dialValue} data-level=${value === undefined ? 'muted' : nothing}>${value ?? emptyValue}</output>`
-          }
-          <small>${isColor ? (tone ?? t(id)) : unitText}</small>
+          <output class=${clsx(css.dialValue, tone && css.dialValueWord)} data-level=${isEmpty ? 'muted' : nothing} data-sign=${sign}>${tone ?? value ?? emptyValue}</output>
+          <small>${isColor ? t(id) : unitText}</small>
         </div>
       </div>
     `

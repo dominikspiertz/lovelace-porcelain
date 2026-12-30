@@ -95,6 +95,20 @@
     letter-spacing: var(--tracking-figure);
     line-height: var(--line-height-none);
     padding-inline-end: calc(-1 * var(--tracking-figure));
+    position: relative;
+
+    /* Hangs at the top right of the digits without moving them. */
+    &[data-sign]::after {
+      content: attr(data-sign);
+      inset-block-start: 0;
+      inset-inline-start: 100%;
+      position: absolute;
+    }
+
+    /* A word is longer than a number and has to fit into the knob. */
+    &--word {
+      font-size: var(--font-size-dial-word);
+    }
   }
 
   &--off {
