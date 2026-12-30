@@ -1,5 +1,6 @@
 import type { Interval, PeriodChoice } from '../../shared/utils/period.types'
 import type { Statistics } from '../../shared/utils/statistics.types'
+import type { CostGap } from './cost.types'
 import type { EnergyMeter, EnergySetup } from './setup.types'
 
 /**
@@ -15,6 +16,10 @@ export interface Use {
 }
 
 export interface MeterUse extends Use {
+  /**
+   * Set when its cost does not cover all of its use.
+   */
+  costGap?: CostGap
   meter: EnergyMeter
   /**
    * Where its readings end, when that is earlier than for the others.
@@ -35,6 +40,10 @@ export interface Report extends PeriodData {
    * Money per kWh of the grid meters, as it was charged.
    */
   average?: number
+  /**
+   * Set when a cost record that is too short leaves the total without money.
+   */
+  costGap?: CostGap
   grid: MeterUse[]
   /**
    * What the devices leave of the grid.

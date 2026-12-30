@@ -211,7 +211,14 @@ export const createEnergySections = ({ energyTab, meters: { power } }: HomeConte
 
   return [
     ...(power
-      ? [createSection(t('nowTitle'), { ...pickMeters(power), type: 'custom:porcelain-power' })]
+      ? [
+          createSection(t('nowTitle'), {
+            ...pickMeters(power),
+            hours_to_show: 24,
+            show_figures: true,
+            type: 'custom:porcelain-power',
+          }),
+        ]
       : []),
     createSection(t('used'), { type: 'custom:porcelain-usage' }, { column_span: 2 }),
     ...(energyTab?.hasUsers

@@ -58,6 +58,8 @@
   "chooseRooms": "Choisissez un capteur de température ou d'humidité dans les paramètres d'une pièce, elle apparaîtra ici.",
   "climate": "Climat",
   "color": "Couleur",
+  "costPartial": "Le coût n’est pas enregistré sur toute cette période, donc pas de total",
+  "costSince": "Coût enregistré seulement depuis le {{date}}, donc pas de total",
   "costSource": "Source du coût",
   "costYear": "Coût par an",
   "day": "24 h",

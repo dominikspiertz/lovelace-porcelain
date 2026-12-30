@@ -34,6 +34,7 @@ describe('dates', () => {
   describe('formatDate', () => {
     it.each([
       { clock: '24', language: 'en', text: '00:00', time: '2026-12-28T23:00:00Z' },
+      { clock: '24', language: 'es', text: '00:00', time: '2026-12-28T23:00:00Z' },
       { clock: 'language', language: 'de', text: '14:00', time: '2026-12-29T13:00:00Z' },
       { clock: '12', language: 'en', text: '2:00 PM', time: '2026-12-29T13:00:00Z' },
     ])('writes $text in $language with the clock $clock', ({ clock, language, text, time }) => {

@@ -58,6 +58,8 @@
   "chooseRooms": "Wybierz czujnik temperatury lub wilgotności w ustawieniach obszaru, a pojawi się tutaj.",
   "climate": "Klimat",
   "color": "Kolor",
+  "costPartial": "Koszt nie jest zapisany dla całego tego czasu, więc bez sumy",
+  "costSince": "Koszt zapisywany dopiero od {{date}}, więc bez sumy",
   "costSource": "Źródło kosztu",
   "costYear": "Koszt roczny",
   "day": "24 h",

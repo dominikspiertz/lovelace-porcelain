@@ -102,7 +102,11 @@ export class Ranking extends Card<RankingConfig> {
       return {
         ...use,
         entityId: hass.states[meter.id] ? meter.id : undefined,
-        name: nameMeter(hass, meter),
+        name: nameMeter(
+          hass,
+          meter,
+          users.map(user => user.meter)
+        ),
         note: [area, until].filter(Boolean).join(' · '),
         now,
       }

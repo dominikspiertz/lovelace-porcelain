@@ -122,7 +122,7 @@ export class PriceLine extends LitElement {
           : undefined,
         label:
           meters.length === 1 && first
-            ? nameMeter(hass, first)
+            ? nameMeter(hass, first, this.meters)
             : t('meterCount', { count: meters.length }),
         value:
           price?.kind === 'fixed' ? formatPrice(hass, price.value) : values[price?.kind ?? 'none'],

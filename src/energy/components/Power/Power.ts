@@ -1,4 +1,5 @@
 import { Task, TaskStatus } from '@lit/task'
+import { clsx } from 'clsx'
 import { secondsToMilliseconds, subHours } from 'date-fns'
 import { sumBy } from 'es-toolkit'
 import type { HassEntityState } from 'home-assistant-js-websocket'
@@ -220,6 +221,7 @@ export class Power extends Card<PowerConfig> {
     const parts = hasReading(entity) ? hass.formatEntityStateToParts(entity) : []
 
     const findPart = (type: string): string => parts.find(part => part.type === type)?.value ?? ''
+    const { show_figures: isOpen } = config
 
     return html`
       <ha-card class=${css.power}>
@@ -235,14 +237,17 @@ export class Power extends Card<PowerConfig> {
             .unit=${findPart('unit')}
             .value=${findPart('value')}
           ></porcelain-figure>
-          <span class=${css.powerChart}>
+          <span class=${clsx(css.powerChart, isOpen && css.powerChartOpen)}>
             <span class=${css.powerContent}>
               <porcelain-bars
-                class=${css.powerBars}
+                class=${clsx(css.powerBars, isOpen && css.powerBarsOpen)}
                 recent="4"
                 .values=${this.#history.value?.bars ?? emptyBars}
               ></porcelain-bars>
-              <porcelain-stats class=${css.powerStats} .stats=${this.#createStats()}></porcelain-stats>
+              <porcelain-stats
+                class=${clsx(css.powerStats, isOpen && css.powerStatsOpen)}
+                .stats=${this.#createStats()}
+              ></porcelain-stats>
             </span>
           </span>
         </button>

@@ -58,6 +58,8 @@
   "chooseRooms": "Wähle in den Einstellungen eines Raums einen Sensor für Temperatur oder Luftfeuchtigkeit, dann erscheint er hier.",
   "climate": "Klima",
   "color": "Farbe",
+  "costPartial": "Kosten nicht für die ganze Zeit erfasst, daher keine Summe",
+  "costSince": "Kosten erst seit {{date}} erfasst, daher keine Summe",
   "costSource": "Kostenquelle",
   "costYear": "Kosten pro Jahr",
   "day": "24 Std.",

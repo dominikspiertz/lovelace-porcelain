@@ -47,6 +47,11 @@
     min-inline-size: 0;
   }
 
+  &__gap {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
   /* The cost moves below only when both do not fit side by side. */
   &__head {
     align-items: baseline;

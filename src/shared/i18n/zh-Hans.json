@@ -58,6 +58,8 @@
   "chooseRooms": "在区域设置中选择温度或湿度传感器后，该房间会显示在这里。",
   "climate": "室内环境",
   "color": "颜色",
+  "costPartial": "费用记录未覆盖整个时段，因此不显示总额",
+  "costSince": "费用自 {{date}} 起才有记录，因此不显示总额",
   "costSource": "费用来源",
   "costYear": "每年费用",
   "day": "24 小时",

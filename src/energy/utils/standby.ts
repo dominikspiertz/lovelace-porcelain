@@ -3,6 +3,7 @@ import { mean, median, sum } from 'es-toolkit'
 import { toZonedDate } from '../../shared/utils/dates'
 import type { Zone } from '../../shared/utils/hass.types'
 import type { Statistics } from '../../shared/utils/statistics.types'
+import { findCost } from './cost'
 import type { EnergyMeter, EnergySetup } from './setup.types'
 import type { Standby } from './standby.types'
 
@@ -25,7 +26,9 @@ const sumStatistic = (rows: Statistics[string]): number | undefined => {
  * Money per kWh of these days, when every meter records its cost.
  */
 const findAveragePrice = (meters: EnergyMeter[], statistics: Statistics): number | undefined => {
-  const costs = meters.map(({ cost }) => sumStatistic(statistics[cost ?? '']))
+  const costs = meters.map(({ cost, id, price }) =>
+    cost ? findCost(statistics[id] ?? [], statistics[cost] ?? [], price).cost : undefined
+  )
   const energy = sum(meters.map(({ id }) => sumStatistic(statistics[id]) ?? 0))
 
   return energy > 0 && costs.every(cost => cost !== undefined) ? sum(costs) / energy : undefined

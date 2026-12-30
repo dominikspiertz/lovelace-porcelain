@@ -129,7 +129,12 @@ describe('home', () => {
       const { views } = buildHome(hass, {}, { energyTab, favorites: [], meters })
 
       expect(views.at(-1)?.sections.map(({ cards }) => cards[1])).toMatchObject([
-        { entity: 'sensor.power', type: 'custom:porcelain-power' },
+        {
+          entity: 'sensor.power',
+          hours_to_show: 24,
+          show_figures: true,
+          type: 'custom:porcelain-power',
+        },
         { type: 'custom:porcelain-usage' },
         { by: 'room', type: 'custom:porcelain-ranking' },
         { by: 'device', type: 'custom:porcelain-ranking' },

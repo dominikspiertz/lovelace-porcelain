@@ -8,6 +8,12 @@
     min-block-size: 0;
   }
 
+  /* Where the figures always show, the bars have a height of their own. */
+  &__bars--open {
+    block-size: var(--size-chart);
+    flex: none;
+  }
+
   &__body {
     block-size: 100%;
     border-radius: var(--radius-card);
@@ -24,6 +30,11 @@
     flex: 1 0 var(--size-chart-sm);
   }
 
+  &__chart--open {
+    container-type: normal;
+    flex-basis: auto;
+  }
+
   &__content {
     block-size: 100%;
     display: flex;
@@ -37,5 +48,9 @@
     @container (height >= 10rem) {
       display: block;
     }
+  }
+
+  &__stats--open {
+    display: block;
   }
 }

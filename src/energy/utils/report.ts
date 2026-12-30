@@ -14,6 +14,8 @@ import type { Zone } from '../../shared/utils/hass.types'
 import { shiftByPeriods } from '../../shared/utils/period'
 import { PeriodUnit } from '../../shared/utils/period.types'
 import type { StatisticRow } from '../../shared/utils/statistics.types'
+import { findCost } from './cost'
+import type { CostGap } from './cost.types'
 import type { ChartSlot, MeterUse, PeriodData, Report, Use } from './report.types'
 import type { EnergyMeter } from './setup.types'
 
@@ -66,19 +68,34 @@ const toMeterUse = (meter: EnergyMeter, data: PeriodData, until: number): MeterU
 
   const tolerance = choice.unit === PeriodUnit.Day ? 2 * hourMs : dayMs
   const isComplete = (before[0]?.start ?? Number.POSITIVE_INFINITY) < previousStart + tolerance
-  // A cost that began later than the readings covers only a part of them.
-  const hasCost =
-    !!rows[0] && (costRows[0]?.start ?? Number.POSITIVE_INFINITY) < rows[0].start + dayMs
+  const { cost, gap } = meter.cost ? findCost(rows, costRows, meter.price) : {}
   const last = rows.at(-1)?.end
 
   return {
     before: isComplete ? sumRows(before) : undefined,
-    cost: hasCost ? sumRows(costRows) : undefined,
+    cost,
+    costGap: gap,
     meter,
     now: sumRows(rows),
     // An hour takes a while to arrive, so only two hours behind count.
     stale: isRunning && last !== undefined && until - last > 2 * hourMs ? last : undefined,
   }
+}
+
+/**
+ * Why there is no total, when every meter has a cost and only its record is short.
+ */
+const findTotalGap = (uses: MeterUse[]): CostGap | undefined => {
+  const gaps = uses.flatMap(({ costGap }) => costGap ?? [])
+
+  if (gaps.length === 0 || uses.some(({ meter }) => !meter.cost)) {
+    return
+  }
+
+  const starts = gaps.flatMap(({ since }) => since ?? [])
+
+  // The latest start is from when on all of them are recorded.
+  return { since: starts.length === gaps.length ? Math.max(...starts) : undefined }
 }
 
 /**
@@ -148,6 +165,7 @@ export const toReport = (data: PeriodData): Report => {
   return {
     ...data,
     average,
+    costGap: findTotalGap(counted),
     grid,
     rest: rest && { ...rest, cost: price(rest, average) },
     total,

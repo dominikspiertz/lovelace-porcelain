@@ -48,9 +48,18 @@ export const formatDate = (
   // Not hour12: with it, some browsers call midnight 24:00.
   const hourCycle = hourCycles[format ?? '']
 
-  return new Intl.DateTimeFormat(format === 'system' ? undefined : language, {
+  const locales = format === 'system' ? undefined : language
+
+  // Some browsers write 0:00 for a numeric hour. Around the clock a time has two digits.
+  const isAroundTheClock =
+    options.hour &&
+    options.minute &&
+    !new Intl.DateTimeFormat(locales, { hour: 'numeric', hourCycle }).resolvedOptions().hour12
+
+  return new Intl.DateTimeFormat(locales, {
     ...options,
     ...(options.hour && { hourCycle }),
+    ...(isAroundTheClock && { hour: '2-digit' }),
     timeZone: findTimeZone(hass),
   }).format(Number(time))
 }

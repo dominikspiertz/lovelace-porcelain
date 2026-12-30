@@ -51,6 +51,36 @@ describe('<porcelain-ranking>', () => {
       .getAllByShadowRole('listitem')
       .map(item => item.textContent?.replaceAll(/\s+/gu, ' ').trim())
 
+  it('names meters by their device and tells two of one device apart', async () => {
+    const hass = createTestHass({
+      devices: {
+        plug: { id: 'plug', name: 'Smart plug', name_by_user: 'Server rack' },
+        strip: { id: 'strip', name: 'Power strip' },
+      },
+      entities: {
+        'sensor.device_1': { device_id: 'plug', entity_id: 'sensor.device_1' },
+        'sensor.device_2': { device_id: 'strip', entity_id: 'sensor.device_2' },
+        'sensor.device_3': { device_id: 'strip', entity_id: 'sensor.device_3' },
+      },
+      formatEntityName: ({ entity_id: id }) => (id.endsWith('2') ? 'Left outlet' : 'Right outlet'),
+      states: Object.fromEntries(
+        ids.map(id => [id, createTestEntity({ entity_id: id, state: '1' })])
+      ),
+    })
+    const unnamed = ids.slice(0, 3).map(id => ({ stat_consumption: id }))
+    answerEnergy(hass, { ...preferences, device_consumption: unnamed }, {}, statistics)
+
+    await renderCard(new Ranking(), {}, hass)
+    await screen.findAllByShadowRole('listitem')
+    const result = readItems().map(item => item?.replace(/ \d.*$/u, ''))
+
+    expect(result).toEqual([
+      'Server rack',
+      'Power strip · Left outlet',
+      'Power strip · Right outlet',
+    ])
+  })
+
   it('lists the five biggest users first', async () => {
     await show('device')
 

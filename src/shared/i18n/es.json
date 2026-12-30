@@ -58,6 +58,8 @@
   "chooseRooms": "Elige un sensor de temperatura o humedad en los ajustes de un área y aparecerá aquí.",
   "climate": "Clima",
   "color": "Color",
+  "costPartial": "El coste no está registrado para todo este tiempo, así que no hay total",
+  "costSince": "Coste registrado solo desde el {{date}}, así que no hay total",
   "costSource": "Origen del coste",
   "costYear": "Coste al año",
   "day": "24 h",

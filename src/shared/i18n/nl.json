@@ -58,6 +58,8 @@
   "chooseRooms": "Kies een temperatuur- of vochtigheidssensor in de instellingen van een ruimte, dan verschijnt die hier.",
   "climate": "Klimaat",
   "color": "Kleur",
+  "costPartial": "Kosten niet voor deze hele tijd geregistreerd, dus geen totaal",
+  "costSince": "Kosten pas sinds {{date}} geregistreerd, dus geen totaal",
   "costSource": "Kostenbron",
   "costYear": "Kosten per jaar",
   "day": "24 u",

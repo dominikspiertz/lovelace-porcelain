@@ -157,6 +157,26 @@ export class Usage extends Card {
     ${t(texts[unit][offset === 0 ? 'running' : 'whole'])}`
   }
 
+  /**
+   * Says why there is no money, where a part of it would look like all of it.
+   */
+  #renderCostGap(report: Report | undefined): TemplateResult | typeof nothing {
+    const gap = report?.costGap
+
+    if (!gap) {
+      return nothing
+    }
+
+    const text =
+      gap.since === undefined
+        ? t('costPartial')
+        : t('costSince', {
+            date: formatDate(this.hass, gap.since, { day: 'numeric', month: 'short' }),
+          })
+
+    return html`<p class=${css.usageGap}>${text}</p>`
+  }
+
   protected override render(): TemplateResult {
     const { hass } = this
     const choice = this.#period.read(hass)
@@ -218,6 +238,7 @@ export class Usage extends Card {
               }
             </div>
             <p class=${css.usageComparison}>${report ? this.#renderComparison(report) : ''}</p>
+            ${this.#renderCostGap(report)}
             ${
               report
                 ? html`<porcelain-price-line

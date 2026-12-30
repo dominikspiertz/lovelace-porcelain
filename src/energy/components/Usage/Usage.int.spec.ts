@@ -54,6 +54,17 @@ describe('<porcelain-usage>', () => {
     expect(result).toBeInTheDocument()
   })
 
+  it('says since when the cost is recorded in place of a part of it', async () => {
+    await show([grid], {
+      ...statistics,
+      'sensor.cost': createTestRows('2026-12-29T23:00:00Z', to, 0.5),
+    })
+
+    const result = screen.getByShadowText(/no total/u)
+
+    expect(result).toHaveTextContent('Cost recorded only since Dec 30, so no total')
+  })
+
   it('compares with the week before up to now', async () => {
     await show()
 

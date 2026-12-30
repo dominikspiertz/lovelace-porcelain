@@ -88,6 +88,52 @@ describe('report', () => {
     expect(total).toEqual({ before: undefined, cost: undefined, now: 336 })
   })
 
+  // The real shape: a reset left a negative cost without energy, recording began in mid October.
+  const reset = {
+    change: -1.77,
+    end: Date.parse('2026-09-10T11:00:00Z'),
+    start: Date.parse('2026-09-10T10:00:00Z'),
+  }
+  const meterRows = createTestRows('2026-08-31T22:00:00Z', to, 0.25)
+  const lateCost = [reset, ...(createTestRows('2026-10-13T22:00:00Z', to, 0.081_325) ?? [])]
+  const late = { 'sensor.cost': lateCost, 'sensor.grid': meterRows }
+  const fixed = { energy_sources: [{ ...grid, number_energy_price: 0.3253 }] }
+
+  it.each([PeriodUnit.Year, PeriodUnit.Month])(
+    'has no money for a %s that the cost covers only in part',
+    async unit => {
+      const hass = createTestHass()
+      const offset = unit === PeriodUnit.Month ? -2 : 0
+      answerEnergy(hass, fixed, info, late)
+
+      const { average, total } = await loadReport(hass, { offset, unit })
+
+      expect([total.cost, average]).toEqual([undefined, undefined])
+    }
+  )
+
+  it('says since when the cost is recorded', async () => {
+    const hass = createTestHass()
+    answerEnergy(hass, fixed, info, late)
+
+    const { costGap } = await loadReport(hass, { offset: 0, unit: PeriodUnit.Year })
+
+    // The day in Berlin that begins at this time.
+    expect(costGap).toEqual({ since: Date.parse('2026-10-13T22:00:00Z') })
+  })
+
+  it('counts no negative cost in a month without energy', async () => {
+    const hass = createTestHass()
+    answerEnergy(hass, fixed, info, {
+      'sensor.cost': [reset],
+      'sensor.grid': createTestRows('2026-08-31T22:00:00Z', to, 0),
+    })
+
+    const { total } = await loadReport(hass, { offset: -3, unit: PeriodUnit.Month })
+
+    expect(total.cost).toBe(0)
+  })
+
   it('says until when a meter that fell behind reaches', async () => {
     const hass = createTestHass()
     answerEnergy(hass, preferences, info, {
