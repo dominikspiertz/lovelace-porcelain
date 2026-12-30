@@ -6,7 +6,7 @@ include:
       release_assets_path: dist
   - component: $CI_SERVER_FQDN/platform/ci-components/playwright@547866e94e1eb5e21f3b23b9e954407ea0456bdd
     inputs:
-      test_command: bun run e2e:ci && bunx --bun playwright test
+      test_command: bun run e2e:ci && bunx --bun playwright test --shard=$CI_NODE_INDEX/$CI_NODE_TOTAL
 
 # The check of the commit history needs all of it, not the last 20 commits.
 variables:
@@ -42,6 +42,10 @@ test:e2e:
         - /bin/sh
         - -c
       name: $REGISTRY_PROXY_GHCR/home-assistant/home-assistant:2026.12.3
+  # Each shard is a pod of its own with its own test home, so the shards share nothing.
+  parallel: 3
+  # One group per shard, not the single one of the component, which would run them one after another.
+  resource_group: playwright-$CI_NODE_INDEX
   variables:
     HOME_ASSISTANT_URL: http://127.0.0.1:8123
   # One worker needs far more than the 20 minutes of the component. GitLab has no "no limit".
