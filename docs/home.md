@@ -63,9 +63,11 @@ strategy:
 ```
 
 - A view that a device cannot show leaves it `auto`, and the options say which devices that is.
-- With `auto` for all lights, Home still gives its one dial by itself. Dials in the list come in
-  addition. To get rid of the automatic one, give that lamp another view. With another view for all
-  lights there is no automatic dial.
+- With `auto` for all lights, Home still gives its one dial by itself. A dial that you choose in the
+  list takes its place, so name every lamp that should have one. An entry that gives no dial, such as
+  one for a hidden device or for a lamp without color or warmth, leaves the automatic one. To get rid
+  of it without another dial, give that lamp another view. With another view for all lights there is
+  no automatic dial.
 - Several dials of one room stand beside each other, three at most on a wide page.
 - A tile beside a taller one may become as high, so that the room has no gap. Such a room holds fewer
   controls.

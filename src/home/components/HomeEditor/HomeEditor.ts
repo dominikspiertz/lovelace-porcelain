@@ -71,8 +71,8 @@ export class HomeEditor extends LitElement {
   }
 
   /**
-   * Keeps `lamp` as long as its row stays as it is: it also takes the place of the automatic dial,
-   * which a row of the list does not.
+   * Keeps `lamp` as long as its row stays as it is: unlike a row of the list, it gives a dial also
+   * to a lamp that can only be dimmed, and it replaces the automatic dial even where it gives none.
    */
   #readRows(rows: DeviceView[] = []): Partial<HomeConfig> {
     const { device_views: previous = [], lamp } = this.config

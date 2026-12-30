@@ -17,12 +17,14 @@ describe('the views of Home', () => {
       'light.a_desk': { area_id: 'office', entity_id: 'light.a_desk' },
       'light.b_shelf': { area_id: 'office', entity_id: 'light.b_shelf' },
       'light.c_hall': { area_id: 'office', entity_id: 'light.c_hall' },
+      'light.d_hidden': { area_id: 'office', entity_id: 'light.d_hidden', hidden: true },
       'switch.kettle': { area_id: 'office', entity_id: 'switch.kettle' },
     },
     states: {
       'light.a_desk': createLamp('light.a_desk', 'color_temp'),
       'light.b_shelf': createLamp('light.b_shelf', 'hs'),
       'light.c_hall': createLamp('light.c_hall', 'brightness'),
+      'light.d_hidden': createLamp('light.d_hidden', 'hs'),
       'switch.kettle': createTestEntity({ entity_id: 'switch.kettle', state: 'off' }),
     },
   })
@@ -63,8 +65,29 @@ describe('the views of Home', () => {
     })
   })
 
-  it('shows several dials in one room', () => {
+  it('shows a chosen dial in place of the automatic one', () => {
     const result = showOffice(chosen('light.b_shelf', 'dial'))
+
+    expect(result).toMatchObject({ 'light.a_desk': 'tile', 'light.b_shelf': 'dial' })
+  })
+
+  it.each([
+    ['cannot show a dial', 'light.c_hall'],
+    ['does not exist', 'light.gone'],
+    ['is hidden', 'light.d_hidden'],
+  ])('keeps the automatic dial when the device chosen for one %s', (_, entity) => {
+    const result = showOffice(chosen(entity, 'dial'), ['light.d_hidden'])
+
+    expect(result).toMatchObject({ 'light.a_desk': 'dial' })
+  })
+
+  it('shows several dials in one room', () => {
+    const result = showOffice({
+      device_views: [
+        { entity: 'light.a_desk', view: 'dial' },
+        { entity: 'light.b_shelf', view: 'dial' },
+      ],
+    })
 
     expect(result).toMatchObject({ 'light.a_desk': 'dial', 'light.b_shelf': 'dial' })
   })
