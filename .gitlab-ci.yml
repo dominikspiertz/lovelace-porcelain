@@ -4,3 +4,44 @@ include:
       build_script: build
       bun_version: 1.5.0
       release_assets_path: dist
+  - component: $CI_SERVER_FQDN/platform/ci-components/playwright@547866e94e1eb5e21f3b23b9e954407ea0456bdd
+    inputs:
+      test_command: bun run e2e:ci && bunx --bun playwright test
+
+# The browser tests use Bun and take what install:dependencies installed, so nothing is installed twice.
+.playwright:
+  before_script:
+    - npm install --global bun@1.5.0
+
+install:e2e_dependencies:
+  rules:
+    - when: never
+
+# The test home of docker-compose.yml, as a service beside the tests.
+test:e2e:
+  dependencies:
+    - install:dependencies
+  services:
+    - alias: home-assistant
+      command:
+        - |
+          until [ -f "$CI_PROJECT_DIR/dist/.ready" ]; do
+            sleep 2
+          done
+          mkdir -p /config/www /config/custom_components
+          cp -r "$CI_PROJECT_DIR/dist" /config/www/porcelain
+          cp -r "$CI_PROJECT_DIR/themes" /config/themes
+          cp "$CI_PROJECT_DIR/e2e/home-assistant/configuration.yaml" /config/configuration.yaml
+          cp -r "$CI_PROJECT_DIR/e2e/home-assistant/integration" /config/custom_components/porcelain_e2e
+          exec /init
+      entrypoint:
+        - /bin/sh
+        - -c
+      name: $REGISTRY_PROXY_GHCR/home-assistant/home-assistant:2026.12.3
+  variables:
+    HOME_ASSISTANT_URL: http://127.0.0.1:8123
+
+# A newer commit stops the browser tests of the older one.
+workflow:
+  auto_cancel:
+    on_new_commit: interruptible

@@ -8,6 +8,7 @@
   "type": "module",
   "scripts": {
     "build": "bun run build.ts",
+    "e2e:ci": "bun run build && touch dist/.ready && curl --fail --silent --retry 90 --retry-delay 2 --retry-all-errors --output /dev/null \"$HOME_ASSISTANT_URL/manifest.json\" && bun run e2e/home-assistant/create-home.ts",
     "e2e:down": "docker compose stop",
     "e2e:reset": "docker compose down --volumes",
     "e2e:up": "bun run build && docker compose up --detach --wait && bun run e2e/home-assistant/create-home.ts",

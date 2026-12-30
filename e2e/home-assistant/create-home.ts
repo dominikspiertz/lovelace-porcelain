@@ -2,7 +2,7 @@ import type { Connection } from 'home-assistant-js-websocket'
 import { createConnection, createLongLivedTokenAuth } from 'home-assistant-js-websocket'
 import { z } from 'zod/mini'
 
-const baseUrl = 'http://127.0.0.1:8124'
+const baseUrl = process.env.HOME_ASSISTANT_URL ?? 'http://127.0.0.1:8124'
 const clientId = `${baseUrl}/`
 const homePath = 'porcelain-home'
 

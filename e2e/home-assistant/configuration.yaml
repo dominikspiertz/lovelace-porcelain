@@ -8,6 +8,8 @@ homeassistant:
   auth_providers:
     - allow_bypass_login: true
       trusted_networks:
+        # The pipeline, where the tests run beside Home Assistant.
+        - 127.0.0.0/8
         - 172.16.0.0/12
         - 192.168.65.0/24
       type: trusted_networks
