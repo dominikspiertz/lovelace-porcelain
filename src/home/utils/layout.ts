@@ -83,6 +83,41 @@ export const findTileWidths = (count: number, columns: number): (number | 'full'
 }
 
 /**
+ * A narrow tile cuts off a name that is longer than this.
+ */
+const narrowName = 10
+
+/**
+ * Gives the narrow places to the neighbours with the shortest names, so that fewer are cut off. The
+ * narrow ones stay in pairs, so the tiles still fill their rows, and no tile changes its place.
+ */
+export const fitNames = (widths: (number | 'full')[], lengths: number[]): (number | 'full')[] => {
+  if (widths.every((width, index) => width !== half || (lengths[index] ?? 0) <= narrowName)) {
+    return widths
+  }
+
+  let pairs = widths.filter(width => width === half).length / 2
+  const fitted = widths.map(width => (width === half ? wide : width))
+
+  // Every pair of neighbours, the shortest first. Of two alike the later one, as before.
+  const places = range(widths.length - 1).toSorted(
+    (a, b) =>
+      Math.max(lengths[a] ?? 0, lengths[a + 1] ?? 0) -
+        Math.max(lengths[b] ?? 0, lengths[b + 1] ?? 0) || b - a
+  )
+
+  for (const place of places) {
+    if (pairs > 0 && fitted[place] === wide && fitted[place + 1] === wide) {
+      fitted[place] = half
+      fitted[place + 1] = half
+      pairs -= 1
+    }
+  }
+
+  return pairs === 0 ? fitted : widths
+}
+
+/**
  * Places the sections as the browser does and counts the cells that stay empty.
  */
 export const countHoles = (cells: Cell[], columns: number): number => {

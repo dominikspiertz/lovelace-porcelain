@@ -5,6 +5,7 @@ import {
   countHoles,
   findRoomWidths,
   findTileWidths,
+  fitNames,
   half,
   maxTiles,
   pageColumns,
@@ -39,6 +40,28 @@ describe('layout', () => {
       const unpaired = result.filter(width => width === half).length % 2
 
       expect(unpaired).toBe(0)
+    })
+  })
+
+  describe('fitNames', () => {
+    const widths = [wide, wide, wide, half, half]
+
+    it('keeps the widths when the narrow names fit', () => {
+      const result = fitNames(widths, [12, 12, 12, 7, 9])
+
+      expect(result).toEqual(widths)
+    })
+
+    it('gives the narrow places to the neighbours with short names', () => {
+      const result = fitNames(widths, [12, 7, 9, 12, 12])
+
+      expect(result).toEqual([wide, half, half, wide, wide])
+    })
+
+    it('keeps the widths when there are too few neighbours', () => {
+      const result = fitNames([half, half, half, half], [12, 2, 2, 12])
+
+      expect(result).toEqual([half, half, half, half])
     })
   })
 

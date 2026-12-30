@@ -1,10 +1,11 @@
 import type { LovelaceCardConfig } from 'custom-card-helpers'
 import { computeDomain } from 'custom-card-helpers'
 import { findDrawing, iconPrefix } from '../../shared/icons/icons'
+import { formatName } from '../../shared/utils/format'
 import type { Hass, HassRegistryEntity } from '../../shared/utils/hass.types'
 import { findLightModes } from '../../shared/utils/light-modes'
 import { LightModeId } from '../../shared/utils/light-modes.types'
-import { findTileWidths, wide } from './layout'
+import { findTileWidths, fitNames, wide } from './layout'
 
 /**
  * The control that makes a tile useful without opening it. A tile without one shows its state only.
@@ -65,7 +66,7 @@ export const createTile = (
 export const createDeviceName = (
   { entities }: Hass,
   entityId: string
-): { name?: { type: string } } => {
+): { name?: { type: 'device' } } => {
   const device = entities[entityId]?.device_id
 
   const hasSibling = Object.values(entities).some(
@@ -87,7 +88,12 @@ export const createRoomTiles = (
   entities: HassRegistryEntity[],
   columns: number
 ): LovelaceCardConfig[] => {
-  const widths = findTileWidths(entities.length, columns)
+  const nameLengths = entities.map(
+    ({ entity_id: id }) =>
+      formatName(hass, hass.states[id], createDeviceName(hass, id).name, id).length
+  )
+
+  const widths = fitNames(findTileWidths(entities.length, columns), nameLengths)
 
   return entities.map(({ entity_id: id }, index) => {
     const features = entities.length === 1 ? findFeatures(hass, id) : []
