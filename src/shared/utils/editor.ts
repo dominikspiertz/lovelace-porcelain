@@ -3,6 +3,8 @@ import type { TextKey } from '../i18n/i18n.types'
 import type { ConfigForm, Field } from './editor.types'
 import { isEntityName } from './format'
 import { driestLimit } from './humidity'
+import { viewTexts } from './views'
+import type { ViewId } from './views.types'
 
 /**
  * Home Assistant names the common fields itself and would show the bare key of all others.
@@ -24,6 +26,7 @@ const labels: Record<string, TextKey> = {
   meters: 'meters',
   power_entity: 'powerSensor',
   show_attention: 'showAttention',
+  view: 'view',
 }
 
 /**
@@ -139,4 +142,16 @@ export const createConfigForm = (...schema: Field[]): ConfigForm => ({
   },
   computeLabel: findFieldLabel,
   schema,
+})
+
+const createViewSelector = (views: readonly ViewId[]): Field['selector'] => ({
+  select: {
+    mode: 'dropdown',
+    options: views.map(value => ({ label: t(viewTexts[value]), value })),
+  },
+})
+
+export const createViewField = (name: string, views: readonly ViewId[]): Field => ({
+  name,
+  selector: createViewSelector(views),
 })

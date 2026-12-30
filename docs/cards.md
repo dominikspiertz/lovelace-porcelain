@@ -16,7 +16,7 @@ language, which are written in YAML.
 | `custom:porcelain-heading`        | `name`                                                                                                  | A section heading                                                                                 |
 | `custom:porcelain-power`          | `entity`, `name`, `hours_to_show` (default 6)                                                           | Power now and its recent history                                                                  |
 | `custom:porcelain-rooms`          | `areas`, `humidity_limits`                                                                              | Temperature and humidity of every room now                                                        |
-| `custom:porcelain-tile`           | `entity`, `name`, `icon`, `humidity_limit`                                                              | A state or reading. Tap for details                                                               |
+| `custom:porcelain-tile`           | `entity`, `name`, `icon`, `humidity_limit`, `view`                                                      | A state or reading, or a device in another [view](#views). Tap for details                        |
 
 ```yaml
 entity: light.office_desk
@@ -71,6 +71,28 @@ humidity_limits:
   - area: bathroom
     limit: 70
 type: custom:porcelain-climate
+```
+
+## Views
+
+A tile can show a device in another view. Choose it under **View** in the card editor, or pick the
+entity in the card picker: from Home Assistant 2026.6 on it suggests a Porcelain tile in every view
+the device can be shown in.
+
+| `view`   | Shows                                                    | For                                       |
+| -------- | -------------------------------------------------------- | ----------------------------------------- |
+| `auto`   | The tile as it is, with a switch where it fits (default) | Every entity                              |
+| `switch` | The tile with its switch                                 | Lights, switches, input booleans and fans |
+| `slider` | Home Assistant's own tile with a brightness slider       | Lights that can be dimmed                 |
+| `dial`   | The dial of the lamp, without `stats`                    | Lights with color or warmth               |
+
+A view that a device cannot show leaves the tile as it is with `auto`. `icon` and `humidity_limit` do
+not apply to the dial.
+
+```yaml
+entity: light.office_desk
+type: custom:porcelain-tile
+view: dial
 ```
 
 ## Names in several languages

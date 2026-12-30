@@ -1,6 +1,7 @@
 import { en } from 'zod/locales'
 import { z } from 'zod/mini'
 import { driestLimit } from './humidity'
+import { viewIds } from './views'
 
 z.config(en())
 
@@ -26,6 +27,8 @@ export function parseConfig<T>(schema: z.ZodMiniType<T>, config: unknown): T {
 
   return data
 }
+
+export const view = z.enum(viewIds)
 
 export const areaIds = z.optional(z.array(z.string()))
 

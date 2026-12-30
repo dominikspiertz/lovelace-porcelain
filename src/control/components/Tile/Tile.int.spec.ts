@@ -1,6 +1,8 @@
 import { describe, expect, it, mock, spyOn } from 'bun:test'
 import userEvent from '@testing-library/user-event'
 import { screen } from 'shadow-dom-testing-library'
+import type { GridOptions } from '../../../shared/components/Card/Card.types'
+import { createTestCardHelpers } from '../../../shared/utils/testing/card-helpers'
 import { createTestEntity, createTestHass } from '../../../shared/utils/testing/hass.fixtures'
 import { renderCard } from '../../../shared/utils/testing/render-card'
 import { Tile } from './Tile'
@@ -168,5 +170,70 @@ describe('<porcelain-tile>', () => {
     await tile.updateComplete
 
     expect(formatEntityState).not.toHaveBeenCalled()
+  })
+
+  const dimmable = createTestEntity({
+    attributes: { friendly_name: 'Desk lamp', supported_color_modes: ['color_temp'] },
+    entity_id: 'light.desk',
+    state: 'on',
+  })
+
+  it('shows the dial of a lamp in the dial view', async () => {
+    const hass = createTestHass({ states: { 'light.desk': dimmable } })
+
+    await renderCard(new Tile(), { entity: 'light.desk', view: 'dial' }, hass)
+    const dial = await screen.findByShadowRole('slider', { name: 'Warmth' })
+
+    expect(dial).toBeEnabled()
+  })
+
+  it.each<[string, GridOptions, number]>([
+    ['dial', { columns: 12, min_columns: 9, rows: 'auto' }, 9],
+    ['slider', { columns: 6, min_columns: 6, rows: 2 }, 3],
+    ['switch', { columns: 6, min_columns: 4, rows: 'auto' }, 3],
+  ])('asks for the room of the %s view', async (view, options, size) => {
+    const tile = new Tile()
+    const hass = createTestHass({ states: { 'light.desk': dimmable } })
+    await renderCard(tile, { entity: 'light.desk', view }, hass)
+
+    const result = [tile.getGridOptions(), tile.getCardSize()]
+
+    expect(result).toEqual([options, size])
+  })
+
+  it("shows Home Assistant's tile with its brightness in the slider view", async () => {
+    globalThis.loadCardHelpers = createTestCardHelpers
+    const hass = createTestHass({ states: { 'light.desk': dimmable } })
+
+    await renderCard(new Tile(), { entity: 'light.desk', name: 'Desk', view: 'slider' }, hass)
+    const card = await screen.findByShadowRole('region', { name: 'Home Assistant tile card' })
+    globalThis.loadCardHelpers = undefined
+
+    expect(JSON.parse(card.textContent ?? '')).toMatchObject({
+      entity: 'light.desk',
+      features: [{ type: 'light-brightness' }],
+      name: 'Desk',
+    })
+  })
+
+  it('stays a switch tile for a view that the lamp cannot show', async () => {
+    const hass = createTestHass({ states: { 'light.desk': lamp } })
+
+    await renderCard(new Tile(), { entity: 'light.desk', view: 'dial' }, hass)
+    const toggle = screen.getByShadowRole('switch', { name: 'Desk lamp' })
+
+    expect(toggle).toBeChecked()
+  })
+
+  it('refuses a view that does not exist', () => {
+    const chooseView = () => new Tile().setConfig({ entity: 'light.desk', view: 'knob' })
+
+    expect(chooseView).toThrow('view')
+  })
+
+  it('has a visual editor of its own', () => {
+    const editor = Tile.getConfigElement()
+
+    expect(editor.localName).toBe('porcelain-tile-editor')
   })
 })

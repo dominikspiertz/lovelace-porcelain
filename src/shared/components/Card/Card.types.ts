@@ -4,7 +4,7 @@ import type { Hass } from '../../utils/hass.types'
 export interface GridOptions {
   columns: number | 'full'
   min_columns?: number
-  rows: 'auto'
+  rows: 'auto' | number
 }
 
 /**

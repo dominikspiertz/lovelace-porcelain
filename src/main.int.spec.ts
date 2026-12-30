@@ -133,7 +133,6 @@ describe('main', () => {
     ['heading', Heading, ['name']],
     ['power', Power, ['entity', 'Meters to add up', 'name', 'hours_to_show']],
     ['rooms', Rooms, ['Rooms', 'Humidity limits per room']],
-    ['tile', Tile, ['entity', 'name', 'icon', 'Humid above']],
   ])('edits the %s card with the fields %p', (_, card, labels) => {
     const { computeLabel, schema } = card.getConfigForm()
     const fields = schema.map(field => computeLabel(field) ?? field.name)

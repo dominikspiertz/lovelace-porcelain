@@ -1,3 +1,5 @@
+import { Task } from '@lit/task'
+import type { LovelaceCardConfig } from 'custom-card-helpers'
 import { computeDomain, fireEvent } from 'custom-card-helpers'
 import type { HassEntityState } from 'home-assistant-js-websocket'
 import type { TemplateResult } from 'lit'
@@ -6,17 +8,20 @@ import { customElement } from 'lit/decorators.js'
 import { Card } from '../../../shared/components/Card/Card'
 import type { GridOptions } from '../../../shared/components/Card/Card.types'
 import { findDrawing, iconPrefix, isIconName } from '../../../shared/icons/icons'
-import { createConfigForm, humidityLimitField, nameField } from '../../../shared/utils/editor'
-import type { ConfigForm } from '../../../shared/utils/editor.types'
 import { findExample, hasReading, isReachable } from '../../../shared/utils/entities'
 import { formatName, formatState } from '../../../shared/utils/format'
 import type { Hass } from '../../../shared/utils/hass.types'
+import { resolveView } from '../../../shared/utils/views'
+import { ViewId } from '../../../shared/utils/views.types'
+import type { Dial } from '../Dial/Dial'
 import css, { styles } from './Tile.css'
 import { tileSchema } from './Tile.schema'
 import type { TileConfig } from './Tile.types'
 import '../../../shared/components/Icon/Icon'
 import '../../../shared/components/Reading/Reading'
+import '../Dial/Dial'
 import '../Switch/Switch'
+import '../TileEditor/TileEditor'
 
 const switchableDomains = new Set(['fan', 'input_boolean', 'light', 'switch'])
 
@@ -42,20 +47,26 @@ export class Tile extends Card<TileConfig> {
   static override styles = [...Card.styles, styles]
 
   protected readonly schema = tileSchema
-  protected override readonly cardSize = 3
-  protected override readonly gridOptions: GridOptions = {
-    columns: 6,
-    min_columns: 4,
-    rows: 'auto',
-  }
+  #dial?: Dial
 
-  static getConfigForm(): ConfigForm {
-    return createConfigForm(
-      { name: 'entity', required: true, selector: { entity: {} } },
-      nameField,
-      { context: { icon_entity: 'entity' }, name: 'icon', selector: { icon: {} } },
-      humidityLimitField
-    )
+  /**
+   * The slider is Home Assistant's own tile with its brightness control, as Home shows it too.
+   */
+  readonly #slider = new Task(this, {
+    args: () => [this.config, this.#view === ViewId.Slider] as const,
+    task: async ([config, isSlider]) => {
+      if (!isSlider) {
+        return
+      }
+
+      const helpers = await globalThis.loadCardHelpers?.()
+
+      return helpers?.createCardElement(this.#createSliderConfig(config))
+    },
+  })
+
+  static getConfigElement(): HTMLElement {
+    return document.createElement('porcelain-tile-editor')
   }
 
   static getStubConfig(hass: Hass): TileConfig {
@@ -64,6 +75,60 @@ export class Tile extends Card<TileConfig> {
 
   protected override get entityIds(): string[] {
     return [this.config.entity]
+  }
+
+  /**
+   * The chosen view as far as the entity can be shown like that. Before Home Assistant has handed
+   * over its states, the choice stands.
+   */
+  get #view(): ViewId {
+    const { entity = '', view = ViewId.Auto } = this.config ?? {}
+
+    return this.hass ? resolveView(entity, this.hass.states[entity], view) : view
+  }
+
+  override getCardSize(): number {
+    return this.#view === ViewId.Dial ? 9 : 3
+  }
+
+  override getGridOptions(): GridOptions {
+    const options: Partial<Record<ViewId, GridOptions>> = {
+      dial: { columns: 12, min_columns: 9, rows: 'auto' },
+      slider: { columns: 6, min_columns: 6, rows: 2 },
+    }
+
+    return options[this.#view] ?? { columns: 6, min_columns: 4, rows: 'auto' }
+  }
+
+  #createSliderConfig({ entity, icon, name }: TileConfig): LovelaceCardConfig {
+    const drawing = findDrawing(this.hass, entity)
+    const chosenIcon = icon ?? (drawing && `${iconPrefix}${drawing}`)
+
+    return {
+      // Only blue means on, whatever the kind of device.
+      color: 'primary',
+      entity,
+      features: [{ type: 'light-brightness' }],
+      ...(chosenIcon && { icon: chosenIcon }),
+      // Home Assistant's card knows no name per language.
+      ...(name && { name: formatName(this.hass, this.hass.states[entity], name, entity) }),
+      type: 'tile',
+    }
+  }
+
+  #renderDial(): TemplateResult {
+    const { entity, name } = this.config
+
+    // Kept until the options change, so that the dial does not forget which mode it shows.
+    if (this.#dial?.dataset.config !== JSON.stringify([entity, name])) {
+      this.#dial = document.createElement('porcelain-dial')
+      this.#dial.dataset.config = JSON.stringify([entity, name])
+      this.#dial.setConfig({ entity, ...(name && { name }) })
+    }
+
+    this.#dial.hass = this.hass
+
+    return html`${this.#dial}`
   }
 
   /**
@@ -94,6 +159,18 @@ export class Tile extends Card<TileConfig> {
   }
 
   protected override render(): TemplateResult {
+    if (this.#view === ViewId.Dial) {
+      return this.#renderDial()
+    }
+
+    const slider = this.#view === ViewId.Slider ? this.#slider.value : undefined
+
+    if (slider) {
+      slider.hass = this.hass
+
+      return html`${slider}`
+    }
+
     const { entity: entityId, humidity_limit: limit, name: chosenName } = this.config
     const entity = this.hass.states[entityId]
     const name = formatName(this.hass, entity, chosenName, entityId)

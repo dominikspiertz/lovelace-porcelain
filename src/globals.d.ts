@@ -11,6 +11,16 @@ interface CardPickerEntry extends PickerEntry {
   preview: boolean
 }
 
+/**
+ * Creates Home Assistant's own cards inside another one.
+ */
+interface CardHelpers {
+  createCardElement: (config: {
+    [option: string]: unknown
+    type: string
+  }) => HTMLElement & { hass?: import('./shared/utils/hass.types').Hass }
+}
+
 interface StrategyPickerEntry extends PickerEntry {
   strategyType: 'dashboard'
 }
@@ -23,6 +33,7 @@ interface CustomIconSet {
 declare var customCards: CardPickerEntry[] | undefined
 declare var customIcons: Record<string, CustomIconSet> | undefined
 declare var customStrategies: StrategyPickerEntry[] | undefined
+declare var loadCardHelpers: (() => Promise<CardHelpers>) | undefined
 
 // biome-ignore lint/style/useNamingConvention: The name comes from custom-card-helpers.
 interface HASSDomEvents {

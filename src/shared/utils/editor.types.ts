@@ -7,7 +7,15 @@ export interface Field {
   context?: Record<string, string>
   name: string
   required?: boolean
-  selector: Record<string, unknown>
+  /**
+   * Missing for a field that only says something: Home Assistant would take it for an input.
+   */
+  selector?: Record<string, unknown>
+  /**
+   * The text of a field that only says something.
+   */
+  title?: string
+  type?: 'constant'
 }
 
 export interface ConfigForm {
