@@ -1,3 +1,4 @@
+import { suggestTiles } from './control/utils/suggest'
 import type { CardTexts } from './main.types'
 import { t } from './shared/i18n/i18n'
 import { iconSet } from './shared/icons/icon-set'
@@ -52,6 +53,7 @@ globalThis.customCards.push(
     },
     preview: hasPreview,
     type: `porcelain-${type}`,
+    ...(type === 'tile' && { getEntitySuggestion: suggestTiles }),
   }))
 )
 

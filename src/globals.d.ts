@@ -7,7 +7,19 @@ interface PickerEntry {
   type: string
 }
 
+interface CardSuggestion {
+  config: { [option: string]: unknown; type: string }
+  label?: string
+}
+
 interface CardPickerEntry extends PickerEntry {
+  /**
+   * From Home Assistant 2026.6 on, older versions ignore it.
+   */
+  getEntitySuggestion?: (
+    hass: import('./shared/utils/hass.types').Hass,
+    entityId: string
+  ) => CardSuggestion | CardSuggestion[] | null
   preview: boolean
 }
 
