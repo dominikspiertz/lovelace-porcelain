@@ -42,7 +42,8 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     await use(new CardPicker(page))
   },
   dashboard: async ({ homeAssistant, page }, use, { testId, repeatEachIndex }) => {
-    const path = `${testPrefix}${testId}-${repeatEachIndex}`
+    // The number stands first: a path that begins like another one would be deleted with it.
+    const path = `${testPrefix}${repeatEachIndex}-${testId}`
     await use(new Dashboard(page, homeAssistant, path))
     await homeAssistant.deleteDashboard(path)
   },

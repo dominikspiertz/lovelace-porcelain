@@ -128,6 +128,10 @@ const isForReaders = ({ holders }: MeasuredText): boolean =>
  * gives its devices and rooms, and the tiles of Home Assistant, which shorten a long state themselves.
  */
 export const findMisfits = async (page: Page): Promise<string[]> => {
+  // Until its font has arrived, a text has another width.
+  await page.evaluate(async () => {
+    await document.fonts.ready
+  })
   const names = await listNames(page)
   const texts = await page.evaluate(measureTexts)
 
