@@ -26,7 +26,9 @@
 
   /* Below this width, or with large text, they stand one below the other and keep their units. */
   @container (inline-size >= 17rem) {
+    /* A label may need two lines, the figures still stand on one. */
     &__stat {
+      align-content: end;
       display: block;
       flex: 1;
       padding-inline: var(--space-xs);
