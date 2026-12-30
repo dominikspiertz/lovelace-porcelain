@@ -109,6 +109,46 @@ describe('<porcelain-tile-editor>', () => {
     )
   })
 
+  it('keeps the view of a lamp that is not there yet', async () => {
+    const user = userEvent.setup()
+    const onConfigChanged = mock()
+    document.body.addEventListener('config-changed', onConfigChanged, { once: true })
+    const editor = new TileEditor()
+    editor.hass = createHome()
+    editor.setConfig({ entity: 'light.new', view: 'dial' })
+    document.body.append(editor)
+
+    await user.type(await screen.findByShadowRole('textbox', { name: 'name' }), 'Desk{Enter}')
+    await user.tab()
+
+    expect(onConfigChanged).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        detail: { config: { entity: 'light.new', name: 'Desk', view: 'dial' } },
+      })
+    )
+  })
+
+  it('stays usable after the entity is cleared', async () => {
+    const user = userEvent.setup()
+    const editor = new TileEditor()
+    // Home Assistant hands every change back to the editor.
+    const onConfigChanged = mock(({ detail }) => editor.setConfig(detail.config))
+    document.body.addEventListener('config-changed', onConfigChanged, { once: true })
+    editor.hass = createHome()
+    editor.setConfig({ entity: 'light.desk', name: 'Desk' })
+    document.body.append(editor)
+    const entity = await screen.findByShadowRole('textbox', { name: 'entity' })
+
+    await user.tripleClick(entity)
+    await user.keyboard('{Backspace}')
+    await user.tab()
+    await editor.updateComplete
+    const view = screen.queryByShadowRole('combobox', { name: 'View' })
+
+    expect(view).not.toBeInTheDocument()
+  })
+
   it('leaves one name per language to the YAML editor', () => {
     const editor = new TileEditor()
 

@@ -1,5 +1,5 @@
 import { fireEvent } from 'custom-card-helpers'
-import { isNil, omitBy } from 'es-toolkit'
+import { isNil, omit, omitBy, uniq } from 'es-toolkit'
 import type { TemplateResult } from 'lit'
 import { html, LitElement, nothing } from 'lit'
 import { customElement, property, state } from 'lit/decorators.js'
@@ -42,13 +42,22 @@ export class TileEditor extends LitElement {
     this.config = config
   }
 
-  #findSchema({ entity = '', view }: Partial<TileConfig>): Field[] {
+  /**
+   * An entity that is not there yet says nothing about its views, so the choice stays.
+   */
+  #findView({ entity: entityId = '', view = ViewId.Auto }: Partial<TileConfig>): ViewId {
+    const entity = this.hass?.states[entityId]
+
+    return entity ? resolveView(entityId, entity, view) : view
+  }
+
+  #findSchema({ entity = '' }: Partial<TileConfig>, view: ViewId): Field[] {
     const views = findViews(entity, this.hass?.states[entity])
-    const isDial = resolveView(entity, this.hass?.states[entity], view) === ViewId.Dial
+    const isDial = view === ViewId.Dial
 
     return [
       { name: 'entity', required: true, selector: { entity: {} } },
-      ...(views.length > 0 ? [createViewField('view', [ViewId.Auto, ...views])] : []),
+      ...(views.length > 0 ? [createViewField('view', uniq([ViewId.Auto, ...views, view]))] : []),
       nameField,
       // A dial has no place for an icon or a humidity limit.
       ...(isDial
@@ -66,15 +75,13 @@ export class TileEditor extends LitElement {
 
   #onChange(event: CustomEvent<{ value: TileConfig }>): void {
     event.stopPropagation()
-    const { view, ...config } = event.detail.value
-    const entity = this.hass?.states[config.entity]
-    // An entity that is not there yet says nothing about its views, so the choice stays.
-    const isFitting = !entity || resolveView(config.entity, entity, view) === view
+    const config = omit(event.detail.value, ['view'])
+    const view = this.#findView(event.detail.value)
 
     fireEvent(this, 'config-changed', {
       config: {
         ...omitBy(config, value => isNil(value) || value === ''),
-        ...(view && view !== ViewId.Auto && isFitting && { view }),
+        ...(view !== ViewId.Auto && { view }),
       },
     })
   }
@@ -84,15 +91,14 @@ export class TileEditor extends LitElement {
       return nothing
     }
 
-    const { entity, view } = this.config
-    const shownView = resolveView(entity, this.hass?.states[entity], view)
+    const view = this.#findView(this.config)
 
     return html`
       <ha-form
         .computeLabel=${this.#computeLabel}
-        .data=${{ ...this.config, view: shownView }}
+        .data=${{ ...this.config, view }}
         .hass=${this.hass}
-        .schema=${this.#findSchema(this.config)}
+        .schema=${this.#findSchema(this.config, view)}
         @value-changed=${this.#onChange}
       ></ha-form>
     `
