@@ -78,9 +78,9 @@ export class HomeEditor extends LitElement {
     const { device_views: previous = [], lamp } = this.config
     const isOfLamp = ({ entity }: DeviceView) => entity === lamp
     const row = rows.find(isOfLamp)
-    const keepsLamp = previous.some(isOfLamp) || row?.view === ViewId.Dial
-    const listed =
-      keepsLamp && !previous.some(isOfLamp) ? rows.filter(other => !isOfLamp(other)) : rows
+    const wasListed = previous.some(isOfLamp)
+    const keepsLamp = !!row && (wasListed || row.view === ViewId.Dial)
+    const listed = keepsLamp && !wasListed ? rows.filter(other => !isOfLamp(other)) : rows
 
     return { device_views: listed, lamp: keepsLamp ? lamp : undefined }
   }

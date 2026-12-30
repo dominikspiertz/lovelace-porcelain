@@ -77,6 +77,29 @@ describe('<porcelain-home-editor>', () => {
     )
   })
 
+  it('drops the older lamp option together with its row in the list', async () => {
+    const user = userEvent.setup()
+    const onConfigChanged = mock()
+    document.body.addEventListener('config-changed', onConfigChanged, { once: true })
+    const editor = new HomeEditor()
+    editor.hass = lamps()
+    editor.setConfig({
+      device_views: [{ entity: 'light.desk', view: 'slider' }],
+      lamp: 'light.desk',
+    })
+    document.body.append(editor)
+
+    const list = await screen.findByShadowRole('textbox', { name: 'Devices with another view' })
+    await user.tripleClick(list)
+    await user.keyboard('{Backspace}')
+    await user.tab()
+
+    expect(onConfigChanged).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ detail: { config: {} } })
+    )
+  })
+
   it('names the devices that cannot show their view', async () => {
     const editor = new HomeEditor()
     editor.hass = lamps()
