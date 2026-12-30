@@ -3,11 +3,12 @@ import { clsx } from 'clsx'
 import { isSameDay, subDays } from 'date-fns'
 import type { HassEntityState } from 'home-assistant-js-websocket'
 import type { TemplateResult } from 'lit'
-import { html } from 'lit'
+import { html, nothing } from 'lit'
 import { customElement } from 'lit/decorators.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import { Card } from '../../../shared/components/Card/Card'
 import type { GridOptions } from '../../../shared/components/Card/Card.types'
+import { findPlaceholderShare, renderSkeleton } from '../../../shared/components/Skeleton/Skeleton'
 import type { Stat } from '../../../shared/components/Stats/Stats.types'
 import { Refresh } from '../../../shared/controllers/refresh'
 import { joinTexts, labelText, t } from '../../../shared/i18n/i18n'
@@ -145,6 +146,10 @@ export class Energy extends Card<EnergyConfig> {
     })
   }
 
+  #isLoading(): boolean {
+    return !this.#usage.value && this.#usage.status !== TaskStatus.ERROR
+  }
+
   #renderDay({ date, lastWeek, thisWeek }: WeekDay, peak: number): TemplateResult {
     const { hass } = this
     const isToday = isSameDay(date, toZonedDate(hass, Date.now()))
@@ -159,13 +164,23 @@ export class Energy extends Card<EnergyConfig> {
     return html`
       <li class=${css.energyDay}>
         <span class=${css.energyPair} aria-hidden="true">
-          ${renderBar(lastWeek, peak)}
-          ${renderBar(thisWeek, peak, css.energyBarCurrent)}
+          ${
+            this.#isLoading()
+              ? [date.getDay() + 1, date.getDay()].map(
+                  seed => html`
+                    <span
+                      class=${clsx(base.skeleton, css.energyPlaceholder)}
+                      style=${styleMap({ blockSize: `${findPlaceholderShare(seed)}%` })}
+                    ></span>
+                  `
+                )
+              : [renderBar(lastWeek, peak), renderBar(thisWeek, peak, css.energyBarCurrent)]
+          }
         </span>
         <small class=${clsx(isToday && css.energyToday)} aria-hidden="true">
           ${formatDate(hass, date, { weekday: 'short' })}
         </small>
-        <span class=${base.visuallyHidden}>${text}</span>
+        <span class=${base.visuallyHidden}>${this.#isLoading() ? '' : text}</span>
       </li>
     `
   }
@@ -181,21 +196,30 @@ export class Energy extends Card<EnergyConfig> {
     const hasTotal = thisWeekTotal !== undefined
     const peak = Math.max(0, ...days.flatMap(day => [day.lastWeek ?? 0, day.thisWeek ?? 0]))
 
+    const isLoading = this.#isLoading()
+    const formatStat = (use: number | undefined): TemplateResult | string =>
+      isLoading ? renderSkeleton(7) : formatEnergy(hass, use)
     const stats: Stat[] = [
-      { label: t('today'), value: formatEnergy(hass, today) },
-      { label: t('yesterday'), value: formatEnergy(hass, yesterday) },
-      { label: t('lastWeek'), value: formatEnergy(hass, lastWeekTotal) },
+      { label: t('today'), value: formatStat(today) },
+      { label: t('yesterday'), value: formatStat(yesterday) },
+      { label: t('lastWeek'), value: formatStat(lastWeekTotal) },
     ]
 
     return html`
-      <ha-card>
+      <ha-card aria-busy=${isLoading ? 'true' : nothing}>
         <porcelain-figure
           .label=${title}
-          .note=${this.#describeTime()}
+          .note=${this.#describeTime() || (isLoading ? renderSkeleton(10) : '')}
           .unit=${hasTotal ? energyUnit : ''}
-          .value=${hasTotal ? formatEnergy(hass, thisWeekTotal).replace(energyUnit, '').trim() : ''}
+          .value=${
+            hasTotal
+              ? formatEnergy(hass, thisWeekTotal).replace(energyUnit, '').trim()
+              : isLoading
+                ? renderSkeleton(4)
+                : ''
+          }
         ></porcelain-figure>
-        <div class=${css.energyComparison}>${value ? this.#compareWeeks(value) : ''}</div>
+        <div class=${css.energyComparison}>${value ? this.#compareWeeks(value) : isLoading ? renderSkeleton(24) : ''}</div>
         <ul class=${css.energyDays}>
           ${days.map(day => this.#renderDay(day, peak))}
         </ul>

@@ -4,11 +4,12 @@ import type { HassEntityState } from 'home-assistant-js-websocket'
 import type { TemplateResult } from 'lit'
 import { html, LitElement, nothing, svg } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
+import { renderSkeleton, renderSkeletonBlock } from '../../../shared/components/Skeleton/Skeleton'
 import { t } from '../../../shared/i18n/i18n'
 import base, { styles as baseStyles } from '../../../shared/theme/base.css'
 import type { Hass } from '../../../shared/utils/hass.types'
 import { findConditionIcon } from '../../utils/conditions'
-import { isHourly } from '../../utils/forecast'
+import { hoursAhead, isHourly } from '../../utils/forecast'
 import type { Hour } from '../../utils/forecast.types'
 import { formatAmount, formatCondition, formatDegrees, formatHour } from '../../utils/format'
 import css, { styles } from './Hours.css'
@@ -64,6 +65,8 @@ export class Hours extends LitElement {
   @property({ attribute: false }) entity?: HassEntityState
   @property({ attribute: false }) hass?: Hass
   @property({ attribute: false }) hours: Hour[] = []
+  /** The forecast has not arrived yet. */
+  @property({ type: Boolean }) isLoading = false
 
   /**
    * Where each temperature stands in the height of the curve, from 0 at its top to 1.
@@ -187,7 +190,38 @@ export class Hours extends LitElement {
           `
   }
 
+  /**
+   * Now and the hours to come, each as high as with its temperature, sign and amount.
+   */
+  #renderPlaceholder(): TemplateResult {
+    const count = hoursAhead + 1
+
+    return html`
+      <div class=${css.hours} aria-hidden="true">
+        <ul class=${css.hoursList} style="--pc-count: ${count}">
+          ${Array.from(
+            { length: count },
+            (_, index) => html`
+              <li class=${css.hoursColumn} style="--pc-column: ${index + 1}">
+                <span class=${css.hoursHigh}>
+                  <span class=${css.hoursDegrees} style="--pc-depth: 0.5">${renderSkeleton(2)}</span>
+                </span>
+                <span class=${css.hoursSign}>${renderSkeletonBlock()}</span>
+                <span class=${css.hoursRain}></span>
+                <small class=${css.hoursTime}>${renderSkeleton(2)}</small>
+              </li>
+            `
+          )}
+        </ul>
+      </div>
+    `
+  }
+
   protected override render(): TemplateResult | typeof nothing {
+    if (this.isLoading) {
+      return this.#renderPlaceholder()
+    }
+
     const { entity, hass, hours } = this
 
     if (!(entity && hass)) {

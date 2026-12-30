@@ -1,17 +1,18 @@
 import { clsx } from 'clsx'
 import type { TemplateResult } from 'lit'
-import { html, LitElement } from 'lit'
+import { html, LitElement, nothing } from 'lit'
 import { customElement, property, state } from 'lit/decorators.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import type { ScrubEvent } from '../../../shared/components/Scrub/Scrub.types'
+import { findPlaceholderShare } from '../../../shared/components/Skeleton/Skeleton'
 import { joinTexts, labelText, t } from '../../../shared/i18n/i18n'
 import type { TextKey } from '../../../shared/i18n/i18n.types'
-import { styles as base } from '../../../shared/theme/base.css'
+import base, { styles as baseStyles } from '../../../shared/theme/base.css'
 import { formatDate } from '../../../shared/utils/dates'
 import type { Hass } from '../../../shared/utils/hass.types'
 import { PeriodUnit } from '../../../shared/utils/period.types'
 import { formatUse } from '../../utils/format'
-import { findSlotTime } from '../../utils/report'
+import { countSlots, findSlotTime } from '../../utils/report'
 import type { ChartSlot } from '../../utils/report.types'
 import css, { styles } from './PeriodChart.css'
 import '../../../shared/components/Scrub/Scrub'
@@ -49,7 +50,7 @@ declare global {
  */
 @customElement('porcelain-period-chart')
 export class PeriodChart extends LitElement {
-  static override styles = [base, styles]
+  static override styles = [baseStyles, styles]
 
   @property({ attribute: false }) hass!: Hass
   @property({ attribute: false }) slots: ChartSlot[] = []
@@ -57,6 +58,8 @@ export class PeriodChart extends LitElement {
   @property() unit: PeriodUnit = PeriodUnit.Week
   @property() current: TextKey = 'thisWeek'
   @property() previous: TextKey = 'lastWeek'
+  /** Draws the names of the slots already, and grey bars in place of the figures. */
+  @property({ type: Boolean }) isLoading = false
   @state() private index?: number
 
   #describe(slot: number): string {
@@ -73,6 +76,19 @@ export class PeriodChart extends LitElement {
     )
   }
 
+  #renderPlaceholders(slot: number): TemplateResult[] {
+    const isDense = this.unit === PeriodUnit.Day || this.unit === PeriodUnit.Month
+
+    return (isDense ? [slot] : [slot + 1, slot]).map(
+      seed => html`
+        <span
+          class=${clsx(base.skeleton, css.periodChartPlaceholder)}
+          style=${styleMap({ blockSize: `${findPlaceholderShare(seed)}%` })}
+        ></span>
+      `
+    )
+  }
+
   #renderSlot({ before, now }: ChartSlot, slot: number, peak: number): TemplateResult {
     const { hass, unit } = this
     const { every, tick } = axes[unit]
@@ -83,11 +99,14 @@ export class PeriodChart extends LitElement {
     return html`
       <li class=${css.periodChartSlot}>
         <span class=${css.periodChartPlot}>
+          ${this.isLoading ? this.#renderPlaceholders(slot) : nothing}
           <span
+            ?hidden=${this.isLoading}
             class=${clsx(css.periodChartBefore, before === undefined && css.periodChartMissing)}
             style=${styleMap({ '--pc-share': `${toShare(before)}` })}
           ></span>
           <span
+            ?hidden=${this.isLoading}
             class=${clsx(css.periodChartNow, now === undefined && css.periodChartMissing)}
             style=${styleMap({ '--pc-share': `${toShare(now)}` })}
           ></span>
@@ -98,7 +117,11 @@ export class PeriodChart extends LitElement {
   }
 
   protected override render(): TemplateResult {
-    const { index, slots, unit } = this
+    const { isLoading, unit } = this
+    const index = isLoading ? undefined : this.index
+    const slots: ChartSlot[] = isLoading
+      ? Array.from({ length: countSlots(unit, this.start) }, () => ({}))
+      : this.slots
     const peak = Math.max(0, ...slots.flatMap(({ before = 0, now = 0 }) => [before, now]))
     const isDense = unit === PeriodUnit.Day || unit === PeriodUnit.Month
 
@@ -108,7 +131,10 @@ export class PeriodChart extends LitElement {
           <ul class=${css.periodChartSlots} aria-hidden="true">
             ${slots.map((slot, position) => this.#renderSlot(slot, position, peak))}
           </ul>
-          <porcelain-scrub
+          ${
+            isLoading
+              ? nothing
+              : html`<porcelain-scrub
             class=${css.periodChartScrub}
             .count=${slots.length}
             .index=${index}
@@ -117,7 +143,8 @@ export class PeriodChart extends LitElement {
             @scrub=${({ detail }: ScrubEvent) => {
               this.index = detail.index
             }}
-          ></porcelain-scrub>
+          ></porcelain-scrub>`
+          }
         </div>
         ${
           index === undefined

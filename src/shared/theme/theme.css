@@ -152,6 +152,8 @@
 
   /* Motion and feedback */
   --duration: 200ms;
+  --delay-skeleton: 150ms;
+  --duration-shimmer: 1600ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --opacity-faded: 0.4;
   --opacity-pressed: 0.6;

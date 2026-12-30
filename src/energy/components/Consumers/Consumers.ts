@@ -2,11 +2,12 @@ import { Task, TaskStatus } from '@lit/task'
 import { fireEvent } from 'custom-card-helpers'
 import { subDays } from 'date-fns'
 import type { TemplateResult } from 'lit'
-import { html } from 'lit'
+import { html, nothing } from 'lit'
 import { customElement, state } from 'lit/decorators.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import { Card } from '../../../shared/components/Card/Card'
 import type { SegmentEvent } from '../../../shared/components/Segments/Segments.types'
+import { renderSkeleton, renderSkeletonBlock } from '../../../shared/components/Skeleton/Skeleton'
 import { Refresh } from '../../../shared/controllers/refresh'
 import { t } from '../../../shared/i18n/i18n'
 import { createConfigForm } from '../../../shared/utils/editor'
@@ -120,12 +121,35 @@ export class Consumers extends Card<ConsumersConfig> {
     `
   }
 
+  #renderPlaceholder(): TemplateResult {
+    // Who the devices are is not known yet, so a handful stands for them.
+    const length = Math.min(this.config.max, 5)
+
+    return html`
+      <ul class=${css.consumersList} aria-hidden="true">
+        ${Array.from(
+          { length },
+          () => html`
+            <li>
+              <div class=${css.consumersRow}>
+                <strong>${renderSkeleton(14)}</strong>
+                <span class=${css.consumersValue}>${renderSkeleton(8)}</span>
+                <span class=${css.consumersTrack}>${renderSkeletonBlock()}</span>
+              </div>
+            </li>
+          `
+        )}
+      </ul>
+    `
+  }
+
   protected override render(): TemplateResult {
-    const { value } = this.#usage
+    const { status, value } = this.#usage
+    const isLoading = !value && status !== TaskStatus.ERROR
     const uses = value ? this.#findUses(value) : []
 
     return html`
-      <ha-card>
+      <ha-card aria-busy=${isLoading ? 'true' : nothing}>
         <porcelain-segments
           .options=${periods}
           .selected=${this.period}
@@ -140,7 +164,9 @@ export class Consumers extends Card<ConsumersConfig> {
                 ${uses.map(use => this.#renderUse(use, uses[0]?.use ?? 0))}
               </ul>
             `
-            : html`<p class=${css.consumersMessage}>${this.#describeEmpty()}</p>`
+            : isLoading
+              ? this.#renderPlaceholder()
+              : html`<p class=${css.consumersMessage}>${this.#describeEmpty()}</p>`
         }
       </ha-card>
     `

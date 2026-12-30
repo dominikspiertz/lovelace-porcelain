@@ -19,9 +19,9 @@ export class Figure extends LitElement {
   static override styles = [base, styles]
 
   @property() label = ''
-  @property() note = ''
+  @property({ attribute: false }) note: TemplateResult | string = ''
   @property() unit = ''
-  @property() value?: string
+  @property({ attribute: false }) value?: TemplateResult | string
 
   protected override render(): TemplateResult {
     const { label, note, unit, value } = this

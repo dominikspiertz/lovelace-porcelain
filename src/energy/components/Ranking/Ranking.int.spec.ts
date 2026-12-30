@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { range } from 'es-toolkit'
 import { screen } from 'shadow-dom-testing-library'
 import type { Statistics } from '../../../shared/utils/statistics.types'
+import { isBusy } from '../../../shared/utils/testing/busy'
 import { answerEnergy, createTestRows } from '../../../shared/utils/testing/energy.fixtures'
 import { createTestEntity, createTestHass } from '../../../shared/utils/testing/hass.fixtures'
 import { renderCard } from '../../../shared/utils/testing/render-card'
@@ -198,5 +199,28 @@ describe('<porcelain-ranking>', () => {
     const result = Ranking.getConfigForm().schema.map(({ name }) => name)
 
     expect(result).toEqual(['by'])
+  })
+
+  it('says that it is loading until the answer is there', async () => {
+    const hass = createTestHass()
+    spyOn(hass, 'callWS').mockImplementation(async () => await new Promise<never>(() => undefined))
+
+    await renderCard(new Ranking(), { by: 'device' }, hass)
+    const result = isBusy()
+
+    expect(result).toBe(true)
+  })
+
+  it('stops loading when Home Assistant cannot answer', async () => {
+    const hass = createTestHass()
+    spyOn(hass, 'callWS').mockRejectedValue(new Error('broken'))
+    const card = new Ranking()
+
+    await renderCard(card, { by: 'device' }, hass)
+    await new Promise(resolve => setTimeout(resolve))
+    await card.updateComplete
+    const result = isBusy()
+
+    expect(result).toBe(false)
   })
 })

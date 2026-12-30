@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { fireEvent } from 'custom-card-helpers'
 import { hoursToMilliseconds } from 'date-fns'
 import { screen } from 'shadow-dom-testing-library'
+import { isBusy } from '../../../shared/utils/testing/busy'
 import { createTestEntity, createTestHass } from '../../../shared/utils/testing/hass.fixtures'
 import { renderCard } from '../../../shared/utils/testing/render-card'
 import { Climate } from './Climate'
@@ -214,5 +215,28 @@ describe('<porcelain-climate>', () => {
     const message = screen.getByShadowText(/^Choose a temperature or humidity sensor/u)
 
     expect(message).toBeInTheDocument()
+  })
+
+  it('says that it is loading until the answer is there', async () => {
+    const hass = createTestHass(home)
+    spyOn(hass, 'callWS').mockImplementation(async () => await new Promise<never>(() => undefined))
+
+    await renderCard(new Climate(), {}, hass)
+    const result = isBusy()
+
+    expect(result).toBe(true)
+  })
+
+  it('stops loading when Home Assistant cannot answer', async () => {
+    const hass = createTestHass(home)
+    spyOn(hass, 'callWS').mockRejectedValue(new Error('broken'))
+    const card = new Climate()
+
+    await renderCard(card, {}, hass)
+    await new Promise(resolve => setTimeout(resolve))
+    await card.updateComplete
+    const result = isBusy()
+
+    expect(result).toBe(false)
   })
 })

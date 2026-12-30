@@ -45,6 +45,18 @@
     margin-block-start: var(--space-xxs);
   }
 
+  /* As high as a curve, with a quiet line where it will run. */
+  &__placeholder {
+    align-content: center;
+    block-size: var(--size-chart-sm);
+    display: grid;
+  }
+
+  &__line {
+    block-size: var(--line-bold);
+    border-radius: var(--radius-full);
+  }
+
   &__scrub {
     inset: 0;
     position: absolute;

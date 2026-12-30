@@ -7,6 +7,7 @@ import { html, nothing } from 'lit'
 import { customElement, state } from 'lit/decorators.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import { Card } from '../../../shared/components/Card/Card'
+import { renderSkeleton, renderSkeletonBlock } from '../../../shared/components/Skeleton/Skeleton'
 import { SharedPeriod } from '../../../shared/controllers/period'
 import { Refresh } from '../../../shared/controllers/refresh'
 import { t } from '../../../shared/i18n/i18n'
@@ -17,7 +18,7 @@ import { formatMoney } from '../../../shared/utils/numbers'
 import type { PeriodUnit } from '../../../shared/utils/period.types'
 import { judgeChange, renderChange } from '../../utils/change'
 import { formatUse } from '../../utils/format'
-import { loadReport } from '../../utils/load'
+import { findReport, loadReport } from '../../utils/load'
 import { findMeterArea, nameMeter } from '../../utils/names'
 import { sumAll } from '../../utils/report'
 import type { Report } from '../../utils/report.types'
@@ -48,6 +49,8 @@ export class Ranking extends Card<RankingConfig> {
   protected override readonly cardSize = 7
   @state() private isAll = false
 
+  /** How many rows were drawn last, so that the placeholders take the same room. */
+  #drawn = { hasMore: false, rows: shortList }
   readonly #period = new SharedPeriod(this)
   readonly #report = new Task(this, {
     args: (): [PeriodUnit, number] => {
@@ -180,6 +183,40 @@ export class Ranking extends Card<RankingConfig> {
     `
   }
 
+  #renderPlaceholder(): TemplateResult {
+    const { hasMore, rows } = this.#drawn
+
+    return html`
+      <ha-card aria-busy="true">
+        <ul class=${css.ranking}>
+          ${Array.from(
+            { length: rows },
+            () => html`
+              <li aria-hidden="true">
+                <div class=${css.rankingRow}>
+                  <span class=${css.rankingLine}>
+                    <strong>${renderSkeleton(14)}</strong>
+                    <span class=${css.rankingUse}>${renderSkeleton(8)}</span>
+                  </span>
+                  <span class=${clsx(css.rankingLine, css.rankingFacts)}>
+                    <small>${renderSkeleton(8)}</small>
+                    <span class=${css.rankingMoney}><small>${renderSkeleton(10)}</small></span>
+                  </span>
+                  <span class=${css.rankingTrack}>${renderSkeletonBlock()}</span>
+                </div>
+              </li>
+            `
+          )}
+        </ul>
+        ${
+          hasMore
+            ? html`<div class=${css.rankingMore} aria-hidden="true">${renderSkeleton(10)}</div>`
+            : nothing
+        }
+      </ha-card>
+    `
+  }
+
   #describeEmpty(): string {
     const { status, value } = this.#report
 
@@ -192,11 +229,13 @@ export class Ranking extends Card<RankingConfig> {
 
   protected override render(): TemplateResult {
     const choice = this.#period.read(this.hass)
-    const { value } = this.#report
-    const report =
-      value?.choice.unit === choice.unit && value.choice.offset === choice.offset
-        ? value
-        : undefined
+    const { status, value } = this.#report
+    const report = findReport(this.hass, choice, value)
+
+    if (!report && status !== TaskStatus.ERROR) {
+      return this.#renderPlaceholder()
+    }
+
     const rows = report ? this.#findRows(report) : []
     const rest = report?.rest
 
@@ -210,6 +249,7 @@ export class Ranking extends Card<RankingConfig> {
         : []
     const shown = [...(this.isAll ? rows : rows.slice(0, shortList)), ...restRow]
     const peak = Math.max(...shown.map(({ now }) => now))
+    this.#drawn = { hasMore: rows.length > shortList, rows: shown.length }
 
     return html`
       <ha-card>

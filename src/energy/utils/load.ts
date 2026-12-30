@@ -44,6 +44,31 @@ const fetchYear = async (hass: Hass, query: StatisticsQuery): Promise<Statistics
   )
 }
 
+/**
+ * What has arrived before, so that going back shows it at once while it is asked for again.
+ */
+const reports = new WeakMap<Hass['connection'], Map<string, Report>>()
+
+const toKey = ({ offset, unit }: PeriodChoice): string => `${unit}:${offset}`
+
+/**
+ * The figures of the chosen period, from the running question or from an earlier one. Never those of
+ * another period: after midnight, yesterday is not today.
+ */
+export const findReport = (
+  hass: Hass,
+  choice: PeriodChoice,
+  latest?: Report
+): Report | undefined => {
+  const start = Number(findInterval(hass, choice).start)
+  const found = [latest, reports.get(hass.connection)?.get(toKey(choice))]
+
+  return found.find(
+    report =>
+      report && toKey(report.choice) === toKey(choice) && Number(report.interval.start) === start
+  )
+}
+
 const load = async (hass: Hass, choice: PeriodChoice): Promise<Report> => {
   const setup = await fetchSetup(hass)
   const interval = findInterval(hass, choice)
@@ -65,7 +90,9 @@ const load = async (hass: Hass, choice: PeriodChoice): Promise<Report> => {
 }
 
 export const loadReport = async (hass: Hass, choice: PeriodChoice): Promise<Report> => {
-  const key = `${choice.unit}:${choice.offset}`
+  const key = toKey(choice)
+  const kept = reports.get(hass.connection) ?? new Map<string, Report>()
+  reports.set(hass.connection, kept)
   const shared = loads.get(hass.connection) ?? new Map()
   loads.set(hass.connection, shared)
   const found = shared.get(key)
@@ -77,7 +104,12 @@ export const loadReport = async (hass: Hass, choice: PeriodChoice): Promise<Repo
   const data = load(hass, choice)
   shared.set(key, { at: Date.now(), data })
   // A failure is asked for again.
-  data.catch(() => shared.delete(key))
+  data
+    .then(report => kept.set(key, report))
+    .catch(() => {
+      shared.delete(key)
+      kept.delete(key)
+    })
 
   return await data
 }

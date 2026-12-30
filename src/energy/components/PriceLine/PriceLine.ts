@@ -3,6 +3,7 @@ import { groupBy, uniq } from 'es-toolkit'
 import type { TemplateResult } from 'lit'
 import { html, LitElement, nothing } from 'lit'
 import { customElement, property, state } from 'lit/decorators.js'
+import { renderSkeleton } from '../../../shared/components/Skeleton/Skeleton'
 import { t } from '../../../shared/i18n/i18n'
 import type { TextKey } from '../../../shared/i18n/i18n.types'
 import { styles as base } from '../../../shared/theme/base.css'
@@ -51,6 +52,10 @@ export class PriceLine extends LitElement {
    */
   @property({ type: Number }) average?: number
   @property({ attribute: false }) choice!: PeriodChoice
+  /**
+   * The figures of the period are still on their way, and on the first load the meters too.
+   */
+  @property({ type: Boolean }) isLoading = false
   @state() private isOpen = false
 
   get #isAdmin(): boolean {
@@ -198,7 +203,7 @@ export class PriceLine extends LitElement {
   /**
    * A row without a set price to show: a price sensor, or a cost that another sensor records.
    */
-  #renderUnset(label: string, value: string, note?: string): TemplateResult {
+  #renderUnset(label: string, value: TemplateResult | string, note?: string): TemplateResult {
     const action = this.#isAdmin ? this.#toggle : undefined
 
     return html`${this.#renderRow({ action, isOpen: action && this.isOpen, label, note, value })}
@@ -250,7 +255,8 @@ export class PriceLine extends LitElement {
     }
 
     if (kinds.includes('sensor')) {
-      const value = average === undefined ? emptyValue : formatPrice(hass, average)
+      const missing = this.isLoading ? renderSkeleton(8) : emptyValue
+      const value = average === undefined ? missing : formatPrice(hass, average)
 
       return this.#renderUnset(t('changingPrice'), value, this.#averageLabel())
     }
@@ -261,6 +267,14 @@ export class PriceLine extends LitElement {
   }
 
   protected override render(): TemplateResult {
+    if (this.isLoading && this.meters.length === 0) {
+      return this.#renderRow({
+        label: renderSkeleton(6),
+        note: renderSkeleton(20),
+        value: renderSkeleton(8),
+      })
+    }
+
     return html`${this.#renderContent()}`
   }
 }

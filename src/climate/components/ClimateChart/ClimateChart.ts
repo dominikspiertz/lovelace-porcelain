@@ -2,6 +2,7 @@ import { fireEvent } from 'custom-card-helpers'
 import type { TemplateResult } from 'lit'
 import { html, LitElement, nothing } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
+import { renderSkeleton, renderSkeletonBlock } from '../../../shared/components/Skeleton/Skeleton'
 import { joinTexts, labelText, t } from '../../../shared/i18n/i18n'
 import { styles as base } from '../../../shared/theme/base.css'
 import { styles as card } from '../../../shared/theme/card.css'
@@ -44,6 +45,7 @@ export class ClimateChart extends LitElement {
   @property({ attribute: false }) history?: ClimateReadings
   @property({ attribute: false }) hass!: Hass
   @property({ type: Number }) index?: number
+  @property({ type: Boolean }) isLoading = false
   @property() kind: ClimateKind = ClimateKind.Temperature
   @property({ attribute: false }) limits: HumidityLimits = []
   @property({ attribute: false }) rooms: Room[] = []
@@ -97,7 +99,13 @@ export class ClimateChart extends LitElement {
         <button type="button" class=${css.chartRoom} @click=${() => fireEvent(this, 'hass-more-info', { entityId })}>
           <strong>${name}</strong>
           <span class=${css.chartValue} data-level=${isEmpty ? 'muted' : nothing}>
-            ${isEmpty ? t('noData') : this.#formatValue(trace, index)}
+            ${
+              this.isLoading
+                ? renderSkeleton(9)
+                : isEmpty
+                  ? t('noData')
+                  : this.#formatValue(trace, index)
+            }
           </span>
           ${
             run.stage
@@ -112,13 +120,17 @@ export class ClimateChart extends LitElement {
               : nothing
           }
         </button>
-        <porcelain-trace
+        ${
+          this.isLoading
+            ? html`<span class=${css.chartPlaceholder}>${renderSkeletonBlock(css.chartLine)}</span>`
+            : html`<porcelain-trace
           .isDaily=${history?.slots.unit === SlotUnit.Day}
           .isLimitShown=${run.wasAbove}
           .limit=${limit}
           .readings=${readings}
           .span=${span}
-        ></porcelain-trace>
+        ></porcelain-trace>`
+        }
       </div>
     `
   }
@@ -157,7 +169,10 @@ export class ClimateChart extends LitElement {
     const hasLongName = traces.some(({ name }) => hasLongWord(name))
 
     return html`
-      <ha-card class=${hasLongName ? css.chartCardLong : nothing}>
+      <ha-card
+        class=${hasLongName ? css.chartCardLong : nothing}
+        aria-busy=${this.isLoading ? 'true' : nothing}
+      >
         <div class=${css.chartHeader}>
           <h3>${title}</h3>
           <small>${time}</small>

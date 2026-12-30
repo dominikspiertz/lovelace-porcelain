@@ -4,6 +4,7 @@ import { fireEvent } from 'custom-card-helpers'
 import { range } from 'es-toolkit'
 import { screen } from 'shadow-dom-testing-library'
 import type { Hass } from '../../../shared/utils/hass.types'
+import { isBusy } from '../../../shared/utils/testing/busy'
 import { createTestEntity, createTestHass } from '../../../shared/utils/testing/hass.fixtures'
 import { renderCard } from '../../../shared/utils/testing/render-card'
 import type { Forecast, ForecastMessage } from '../../../shared/utils/weather.types'
@@ -254,5 +255,33 @@ describe('<porcelain-weather>', () => {
     await card.updateComplete
 
     expect(screen.getByShadowText('No rain until 05:00')).toBeInTheDocument()
+  })
+
+  it('says that it is loading until the forecast is there', async () => {
+    await show(undefined, createHome({}, {}))
+
+    const result = isBusy()
+
+    expect(result).toBe(true)
+  })
+
+  it('holds the room of the days until they arrive', async () => {
+    await show('week', createHome({}, {}))
+
+    const result = screen.getByShadowText('Now and the next days')
+
+    expect(result).toBeInTheDocument()
+  })
+
+  it('stops loading when the forecast is refused', async () => {
+    const hass = createHome()
+    spyOn(hass.connection, 'subscribeMessage').mockRejectedValue(new Error('not found'))
+    const card = await show(undefined, hass)
+
+    await new Promise(resolve => setTimeout(resolve))
+    await card.updateComplete
+    const result = isBusy()
+
+    expect(result).toBe(false)
   })
 })

@@ -8,12 +8,12 @@ import type { Day, Hour, RainOutlook, Range } from './forecast.types'
 /**
  * As many hours after now as fit beside each other on a phone.
  */
-const hoursAhead = 8
+export const hoursAhead = 8
 
 /**
  * A week.
  */
-const maxDays = 7
+export const maxDays = 7
 
 const oneHour = hoursToMilliseconds(1)
 

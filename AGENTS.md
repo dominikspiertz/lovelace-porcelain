@@ -159,6 +159,11 @@ may depend on one particular home.
 - The font is served from the Home Assistant instance, never from a third party.
 - Every text a card shows comes from `src/shared/i18n/`, with every language complete, see
   `docs/languages.md`.
+- Every new feature answers one question: does it load or compute? If so, it has a loading state:
+  `renderSkeleton` in the place and size of what will come, so that nothing moves, `aria-busy` on the
+  card, controls still usable, and after a failure or an empty answer the usual text, never an endless
+  placeholder. What arrived before shows again at once, only under its own name. What draws straight
+  from a state or a registry has none.
 - Every state is designed: loading, on, off, not reachable, missing entity, failed history. A card
   never shows an old or assumed value as the current one; without a value it shows `–`.
 - Color marks what needs attention. A normal value has no color of its own. Blue means now, on or

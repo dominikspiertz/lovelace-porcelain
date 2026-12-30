@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { fireEvent } from 'custom-card-helpers'
 import { millisecondsToSeconds } from 'date-fns'
 import { screen } from 'shadow-dom-testing-library'
+import { isBusy } from '../../../shared/utils/testing/busy'
 import { createTestEntity, createTestHass } from '../../../shared/utils/testing/hass.fixtures'
 import { renderCard } from '../../../shared/utils/testing/render-card'
 import { Power } from './Power'
@@ -218,5 +219,28 @@ describe('<porcelain-power>', () => {
       1,
       expect.objectContaining({ detail: { entityId: 'sensor.power' } })
     )
+  })
+
+  it('says that it is loading until the answer is there', async () => {
+    const hass = createTestHass({ states })
+    spyOn(hass, 'callWS').mockImplementation(async () => await new Promise<never>(() => undefined))
+
+    await renderCard(new Power(), config, hass)
+    const result = isBusy()
+
+    expect(result).toBe(true)
+  })
+
+  it('stops loading when Home Assistant cannot answer', async () => {
+    const hass = createTestHass({ states })
+    spyOn(hass, 'callWS').mockRejectedValue(new Error('broken'))
+    const card = new Power()
+
+    await renderCard(card, config, hass)
+    await new Promise(resolve => setTimeout(resolve))
+    await card.updateComplete
+    const result = isBusy()
+
+    expect(result).toBe(false)
   })
 })

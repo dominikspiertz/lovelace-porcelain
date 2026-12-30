@@ -3,12 +3,13 @@ import type { HassEntityState } from 'home-assistant-js-websocket'
 import type { TemplateResult } from 'lit'
 import { html, LitElement, nothing } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
+import { renderSkeleton } from '../../../shared/components/Skeleton/Skeleton'
 import { t } from '../../../shared/i18n/i18n'
 import base, { styles as baseStyles } from '../../../shared/theme/base.css'
 import { formatDate } from '../../../shared/utils/dates'
 import type { Hass } from '../../../shared/utils/hass.types'
 import { findConditionIcon } from '../../utils/conditions'
-import { findRange, readValue } from '../../utils/forecast'
+import { findRange, maxDays, readValue } from '../../utils/forecast'
 import type { Day, Range } from '../../utils/forecast.types'
 import { formatAmount, formatCondition, formatDegrees } from '../../utils/format'
 import css, { styles } from './Days.css'
@@ -36,6 +37,8 @@ export class Days extends LitElement {
   @property({ attribute: false }) days: Day[] = []
   @property({ attribute: false }) entity?: HassEntityState
   @property({ attribute: false }) hass?: Hass
+  /** The forecast has not arrived yet. */
+  @property({ type: Boolean }) isLoading = false
 
   #renderTrack({ high, isToday, low }: Day, range: Range): TemplateResult {
     const current = readValue(this.entity?.attributes.temperature)
@@ -61,7 +64,31 @@ export class Days extends LitElement {
     `
   }
 
+  #renderPlaceholder(): TemplateResult {
+    return html`
+      <ul class=${css.days} aria-hidden="true">
+        ${Array.from(
+          { length: maxDays },
+          () => html`
+            <li class=${css.daysRow}>
+              <strong>${renderSkeleton(3)}</strong>
+              <span class=${css.daysSign}></span>
+              <small></small>
+              <span class=${css.daysLow}>${renderSkeleton(2)}</span>
+              <span class=${css.daysTrack}></span>
+              <span class=${css.daysNumber}>${renderSkeleton(2)}</span>
+            </li>
+          `
+        )}
+      </ul>
+    `
+  }
+
   protected override render(): TemplateResult | typeof nothing {
+    if (this.isLoading) {
+      return this.#renderPlaceholder()
+    }
+
     const { days, entity, hass } = this
 
     if (!(entity && hass)) {

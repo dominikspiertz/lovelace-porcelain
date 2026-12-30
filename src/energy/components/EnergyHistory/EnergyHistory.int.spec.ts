@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, mock, setSystemTime, spyOn
 import { fireEvent } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { screen } from 'shadow-dom-testing-library'
+import { isBusy } from '../../../shared/utils/testing/busy'
 import { createTestEntity, createTestHass } from '../../../shared/utils/testing/hass.fixtures'
 import { renderCard } from '../../../shared/utils/testing/render-card'
 import { createTestMeterRows } from '../../../shared/utils/testing/statistics.fixtures'
@@ -198,5 +199,28 @@ describe('<porcelain-energy-history>', () => {
       1,
       expect.objectContaining({ detail: { entityId: 'sensor.meter' } })
     )
+  })
+
+  it('says that it is loading until the answer is there', async () => {
+    const hass = createTestHass({ states })
+    spyOn(hass, 'callWS').mockImplementation(async () => await new Promise<never>(() => undefined))
+
+    await renderCard(new EnergyHistory(), config, hass)
+    const result = isBusy()
+
+    expect(result).toBe(true)
+  })
+
+  it('stops loading when Home Assistant cannot answer', async () => {
+    const hass = createTestHass({ states })
+    spyOn(hass, 'callWS').mockRejectedValue(new Error('broken'))
+    const card = new EnergyHistory()
+
+    await renderCard(card, config, hass)
+    await new Promise(resolve => setTimeout(resolve))
+    await card.updateComplete
+    const result = isBusy()
+
+    expect(result).toBe(false)
   })
 })

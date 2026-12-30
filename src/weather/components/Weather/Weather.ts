@@ -4,6 +4,7 @@ import type { TemplateResult } from 'lit'
 import { html, nothing } from 'lit'
 import { customElement } from 'lit/decorators.js'
 import { Card } from '../../../shared/components/Card/Card'
+import { renderSkeleton } from '../../../shared/components/Skeleton/Skeleton'
 import { Refresh } from '../../../shared/controllers/refresh'
 import { t } from '../../../shared/i18n/i18n'
 import type { TextKey } from '../../../shared/i18n/i18n.types'
@@ -25,6 +26,16 @@ import type { WeatherConfig } from './Weather.types'
 import '../../../shared/components/Icon/Icon'
 import '../Days/Days'
 import '../Hours/Hours'
+
+/**
+ * The parts of a forecast that have not arrived.
+ */
+interface AwaitedParts {
+  day: boolean
+  hours: boolean
+  outlook: boolean
+  week: boolean
+}
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -104,7 +115,11 @@ export class Weather extends Card<WeatherConfig> {
     `
   }
 
-  #renderCurrent(entity: HassEntityState | undefined, today?: Day): TemplateResult {
+  #renderCurrent(
+    entity: HassEntityState | undefined,
+    today?: Day,
+    isDayLoading = false
+  ): TemplateResult {
     const temperature = isReachable(entity) ? readValue(entity.attributes.temperature) : undefined
 
     const icon = findConditionIcon(entity?.state)
@@ -117,6 +132,7 @@ export class Weather extends Card<WeatherConfig> {
           </div>
           <div class=${css.weatherCondition}>${formatState(this.hass, entity)}</div>
           ${today && entity ? this.#renderDetails(today, entity.attributes.precipitation_unit) : nothing}
+          ${isDayLoading ? html`<small>${renderSkeleton(20)}</small>` : nothing}
         </div>
         ${
           icon
@@ -141,6 +157,43 @@ export class Weather extends Card<WeatherConfig> {
     })
   }
 
+  /**
+   * What of the forecast is still on its way. It takes its room already.
+   */
+  #findAwaited(known: HassEntityState | undefined): AwaitedParts {
+    const { view } = this.config
+    const { awaitsDaily, awaitsHourly } = this.#forecasts
+    const isWeek = !!known && view === 'week' && awaitsDaily
+
+    return {
+      day: !!known && view !== 'week' && awaitsDaily,
+      hours: !!known && !isWeek && awaitsHourly,
+      outlook: !!known && awaitsHourly,
+      week: isWeek,
+    }
+  }
+
+  #renderForecast(
+    known: HassEntityState,
+    { days, hours, isWeek }: { days: Day[]; hours: Hour[]; isWeek: boolean }
+  ): TemplateResult | typeof nothing {
+    if (isWeek) {
+      return html`<porcelain-days .days=${days} .entity=${known} .hass=${this.hass}></porcelain-days>`
+    }
+
+    return hours.length > 0
+      ? html`<porcelain-hours .entity=${known} .hass=${this.hass} .hours=${hours}></porcelain-hours>`
+      : nothing
+  }
+
+  #renderAwaited({ hours, outlook, week }: AwaitedParts): TemplateResult {
+    return html`
+      ${outlook ? html`<p class=${css.weatherOutlook}>${renderSkeleton(24)}</p>` : nothing}
+      ${week ? html`<porcelain-days .isLoading=${true}></porcelain-days>` : nothing}
+      ${hours ? html`<porcelain-hours .isLoading=${true}></porcelain-hours>` : nothing}
+    `
+  }
+
   protected override render(): TemplateResult {
     const { entity: entityId, name: chosenName, view = 'auto' } = this.config
     const entity = this.hass.states[entityId]
@@ -151,35 +204,29 @@ export class Weather extends Card<WeatherConfig> {
     const days = known ? findDays(this.hass, this.#forecasts.daily, now) : []
 
     const hours = this.#findHours(known, now)
+    const awaited = this.#findAwaited(known)
 
     const isWeek = view === 'week' && days.length > 0
-    const isToday = !isWeek && (days.length > 0 || hours.length > 0)
+    const isToday = !isWeek && (days.length > 0 || hours.length > 0 || awaited.day)
+    const isWeekShown = isWeek || awaited.week
     const nowText: TextKey = isToday ? 'today' : 'nowTitle'
     // Biome takes the key for a secret.
     // biome-ignore lint/security/noSecrets: The key of a text.
     const weekText: TextKey = 'nowAndNextDays'
-    const today = isWeek ? undefined : days.find(day => day.isToday)
+    const today = isWeekShown ? undefined : days.find(day => day.isToday)
 
     return html`
-      <ha-card>
+      <ha-card aria-busy=${Object.values(awaited).includes(true) ? 'true' : nothing}>
         <div class=${css.weather}>
           <div class=${css.weatherContent}>
             <div>
               <strong>${name}</strong>
-              <small>${t(isWeek ? weekText : nowText)}</small>
+              <small>${t(isWeekShown ? weekText : nowText)}</small>
             </div>
-            ${this.#renderCurrent(entity, today)}
+            ${this.#renderCurrent(entity, today, awaited.day)}
             ${known ? this.#renderOutlook(known) : nothing}
-            ${
-              isWeek && known
-                ? html`<porcelain-days .days=${days} .entity=${known} .hass=${this.hass}></porcelain-days>`
-                : nothing
-            }
-            ${
-              !isWeek && known && hours.length > 0
-                ? html`<porcelain-hours .entity=${known} .hass=${this.hass} .hours=${hours}></porcelain-hours>`
-                : nothing
-            }
+            ${this.#renderAwaited(awaited)}
+            ${known ? this.#renderForecast(known, { days, hours, isWeek }) : nothing}
           </div>
           <button
             type="button"

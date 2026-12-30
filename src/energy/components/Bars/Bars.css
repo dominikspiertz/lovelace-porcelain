@@ -12,6 +12,12 @@
     position: absolute;
   }
 
+  &__placeholder {
+    inline-size: var(--bar-width, var(--share-bar));
+    max-inline-size: var(--size-bar-lg);
+    overflow: hidden;
+  }
+
   &__bar {
     background: var(--color-mark);
     border-radius: var(--radius);

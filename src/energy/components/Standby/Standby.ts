@@ -3,6 +3,7 @@ import type { TemplateResult } from 'lit'
 import { html, nothing } from 'lit'
 import { customElement } from 'lit/decorators.js'
 import { Card } from '../../../shared/components/Card/Card'
+import { renderSkeleton } from '../../../shared/components/Skeleton/Skeleton'
 import { Refresh } from '../../../shared/controllers/refresh'
 import { t } from '../../../shared/i18n/i18n'
 import { createEntity, emptyValue } from '../../../shared/utils/format'
@@ -68,11 +69,15 @@ export class Standby extends Card {
   protected override render(): TemplateResult {
     const { hass } = this
     const standby = this.#standby.value?.standby
+    const isLoading = !this.#standby.value && this.#standby.status !== TaskStatus.ERROR
     const parts = standby
       ? hass.formatEntityStateToParts(createEntity(standby.watts.toFixed(0), 'W'))
       : []
     const findPart = (type: string): string => parts.find(part => part.type === type)?.value ?? ''
 
+    const loadingRows = isLoading
+      ? [t('aDay'), t('aYear'), t('costYear')].map(label => [label, renderSkeleton(7)] as const)
+      : []
     const rows = standby
       ? [
           [t('aDay'), formatUse(hass, standby.perDay)],
@@ -80,32 +85,34 @@ export class Standby extends Card {
           ...(standby.costPerYear === undefined
             ? []
             : [[t('costYear'), formatWholeMoney(hass, standby.costPerYear)]]),
-        ]
-      : []
+        ].map(([label, value]) => [label, `${about}${value}`] as const)
+      : loadingRows
 
     return html`
-      <ha-card>
+      <ha-card aria-busy=${isLoading ? 'true' : nothing}>
         <porcelain-figure
           .label=${t('estimate')}
           .note=${t('lastDays', { days: standbyDays })}
           .unit=${findPart('unit')}
-          .value=${standby ? `${about}${findPart('value')}` : emptyValue}
+          .value=${
+            standby ? `${about}${findPart('value')}` : isLoading ? renderSkeleton(5) : emptyValue
+          }
         ></porcelain-figure>
         ${
-          standby
+          rows.length > 0
             ? html`<dl class=${css.standbyList}>
                 ${rows.map(
                   ([label, value]) => html`
                     <div class=${css.standbyRow}>
                       <dt class=${css.standbyLabel}>${label}</dt>
-                      <dd class=${css.standbyValue}>${about}${value}</dd>
+                      <dd class=${css.standbyValue}>${value}</dd>
                     </div>
                   `
                 )}
               </dl>`
             : nothing
         }
-        ${standby ? nothing : html`<p class=${css.standbyMessage}>${this.#describeEmpty()}</p>`}
+        ${standby || isLoading ? nothing : html`<p class=${css.standbyMessage}>${this.#describeEmpty()}</p>`}
       </ha-card>
     `
   }

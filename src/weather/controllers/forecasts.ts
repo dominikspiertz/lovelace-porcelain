@@ -11,6 +11,7 @@ export class Forecasts implements ReactiveController {
   readonly #readTarget: () => ForecastTarget | undefined
   #data: Partial<Record<ForecastType, Forecast[]>> = {}
   #key = ''
+  #types: ForecastType[] = []
   #stops: Promise<() => Promise<void>>[] = []
 
   constructor(host: LitElement, readTarget: () => ForecastTarget | undefined) {
@@ -27,11 +28,19 @@ export class Forecasts implements ReactiveController {
    * Days are asked for and Home Assistant has not answered yet.
    */
   get awaitsDaily(): boolean {
-    return this.#key.includes('daily') && !this.#data.daily
+    return this.#isAwaited('daily')
+  }
+
+  get awaitsHourly(): boolean {
+    return this.#isAwaited('hourly')
   }
 
   get hourly(): Forecast[] {
     return this.#data.hourly ?? []
+  }
+
+  #isAwaited(type: ForecastType): boolean {
+    return this.#types.includes(type) && !this.#data[type]
   }
 
   hostConnected(): void {
@@ -53,6 +62,7 @@ export class Forecasts implements ReactiveController {
 
     this.#stop()
     this.#key = key
+    this.#types = target?.types ?? []
 
     for (const type of target?.types ?? []) {
       this.#subscribe(target as ForecastTarget, type)
@@ -68,6 +78,7 @@ export class Forecasts implements ReactiveController {
     this.#stops = []
     this.#data = {}
     this.#key = ''
+    this.#types = []
   }
 
   #subscribe({ connection, entity }: ForecastTarget, type: ForecastType): void {
@@ -85,7 +96,13 @@ export class Forecasts implements ReactiveController {
     )
 
     this.#stops.push(stop)
-    // The card shows the current weather without a forecast, so a refusal needs no message.
-    stop.catch(() => undefined)
+    // The card shows the current weather without a forecast, so a refusal needs no message. It
+    // only must not be waited for.
+    stop.catch(() => {
+      if (key === this.#key) {
+        this.#data = { ...this.#data, [type]: [] }
+        this.#host.requestUpdate()
+      }
+    })
   }
 }

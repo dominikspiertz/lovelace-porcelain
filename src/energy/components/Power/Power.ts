@@ -4,9 +4,10 @@ import { secondsToMilliseconds, subHours } from 'date-fns'
 import { sumBy } from 'es-toolkit'
 import type { HassEntityState } from 'home-assistant-js-websocket'
 import type { TemplateResult } from 'lit'
-import { html } from 'lit'
+import { html, nothing } from 'lit'
 import { customElement } from 'lit/decorators.js'
 import { Card } from '../../../shared/components/Card/Card'
+import { renderSkeleton } from '../../../shared/components/Skeleton/Skeleton'
 import type { Stat } from '../../../shared/components/Stats/Stats.types'
 import { Refresh } from '../../../shared/controllers/refresh'
 import { t } from '../../../shared/i18n/i18n'
@@ -195,6 +196,10 @@ export class Power extends Card<PowerConfig> {
    * What the bars say in figures. The state is newer than the history, so it may already be the
    * lowest or highest.
    */
+  #isLoading(): boolean {
+    return !this.#history.value && this.#history.status !== TaskStatus.ERROR
+  }
+
   #createStats(): Stat[] {
     const { hass } = this
     const entity = this.#findReading()
@@ -207,6 +212,13 @@ export class Power extends Card<PowerConfig> {
       figure === undefined || readings.length === 0
         ? emptyValue
         : formatReading(hass, figure, unit, unit === 'kW' ? 2 : 0)
+
+    if (this.#isLoading()) {
+      return [t('lowest'), t('average'), t('highest')].map(label => ({
+        label,
+        value: renderSkeleton(5),
+      }))
+    }
 
     return [
       { label: t('lowest'), value: format(Math.min(...allReadings)) },
@@ -224,7 +236,7 @@ export class Power extends Card<PowerConfig> {
     const { show_figures: isOpen } = config
 
     return html`
-      <ha-card class=${css.power}>
+      <ha-card class=${css.power} aria-busy=${this.#isLoading() ? 'true' : nothing}>
         <button
           type="button"
           class=${css.powerBody}
@@ -242,6 +254,7 @@ export class Power extends Card<PowerConfig> {
               <porcelain-bars
                 class=${clsx(css.powerBars, isOpen && css.powerBarsOpen)}
                 recent="4"
+                .isLoading=${this.#isLoading()}
                 .values=${this.#history.value?.bars ?? emptyBars}
               ></porcelain-bars>
               <porcelain-stats

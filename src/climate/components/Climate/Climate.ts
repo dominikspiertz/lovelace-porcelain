@@ -58,17 +58,26 @@ export class Climate extends Card<ClimateConfig> {
   @state() private range: ClimateRange = ClimateRange.Day
   #rooms: Room[] = []
 
+  /** What has arrived before, so that going back to a range shows it at once. */
+  readonly #loaded = new Map<string, ClimateHistory>()
+
   readonly #history = new Task(this, {
     args: (): [ClimateRange, ...string[]] => [this.range, ...listSensors(this.#rooms)],
     task: async ([range, ...ids]): Promise<ClimateHistory> => {
       const { count, unit } = ranges[range]
       const slots = createSlots(this.hass, unit, count)
 
-      return {
-        range,
-        slots,
-        statistics: await fetchReadings(this.hass, { ids, start: slots.start }),
-      }
+      const key = `${range} ${ids.join()}`
+      const statistics = await fetchReadings(this.hass, { ids, start: slots.start }).catch(
+        (error: unknown) => {
+          this.#loaded.delete(key)
+          throw error
+        }
+      )
+      const history = { range, slots, statistics }
+      this.#loaded.set(key, history)
+
+      return history
     },
   })
   protected readonly refresh = new Refresh(this, () => this.#history.run())
@@ -86,8 +95,26 @@ export class Climate extends Card<ClimateConfig> {
     this.index = undefined
   }
 
+  /**
+   * The answer for the chosen range, or an earlier one unless its hours or days have moved on.
+   */
+  #findHistory(): ClimateHistory | undefined {
+    const { value } = this.#history
+
+    if (value?.range === this.range) {
+      return value
+    }
+
+    const { count, unit } = ranges[this.range]
+    const found = this.#loaded.get(`${this.range} ${listSensors(this.#rooms).join()}`)
+    const { start } = createSlots(this.hass, unit, count)
+
+    return Number(found?.slots.start) === Number(start) ? found : undefined
+  }
+
   #renderCharts(): TemplateResult | TemplateResult[] {
-    const { status, value } = this.#history
+    const { status } = this.#history
+    const history = this.#findHistory()
 
     if (status === TaskStatus.ERROR) {
       return html`
@@ -101,9 +128,10 @@ export class Climate extends Card<ClimateConfig> {
         kind => html`
           <porcelain-climate-chart
             class=${css.climateChart}
-            .history=${value?.range === this.range ? value : undefined}
+            .history=${history}
             .hass=${this.hass}
             .index=${this.index}
+            .isLoading=${!history}
             .kind=${kind}
             .limits=${this.config.humidity_limits}
             .rooms=${this.#rooms}

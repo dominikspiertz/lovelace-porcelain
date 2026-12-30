@@ -3,7 +3,8 @@ import type { TemplateResult } from 'lit'
 import { html, LitElement, nothing } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
 import { styleMap } from 'lit/directives/style-map.js'
-import { styles as base } from '../../../shared/theme/base.css'
+import { findPlaceholderShare } from '../../../shared/components/Skeleton/Skeleton'
+import base, { styles as baseStyles } from '../../../shared/theme/base.css'
 import css, { styles } from './Bars.css'
 
 declare global {
@@ -17,7 +18,7 @@ declare global {
  */
 @customElement('porcelain-bars')
 export class Bars extends LitElement {
-  static override styles = [base, styles]
+  static override styles = [baseStyles, styles]
 
   /**
    * Drawn as a line across the bars.
@@ -31,6 +32,8 @@ export class Bars extends LitElement {
    * How many of the newest bars stand out.
    */
   @property({ type: Number }) recent = 1
+  /** Grey bars, one for each value that is on its way. */
+  @property({ type: Boolean }) isLoading = false
   @property({ attribute: false }) values: (number | undefined)[] = []
 
   #findClass(value: number | undefined, index: number): string | undefined {
@@ -52,6 +55,21 @@ export class Bars extends LitElement {
 
     const toShare = (value: number): string =>
       `${peak > 0 ? (Math.max(0, value) / peak) * 100 : 0}%`
+
+    if (this.isLoading) {
+      return html`
+        <div class=${css.bars} aria-hidden="true">
+          ${values.map(
+            (_, index) => html`
+              <span
+                class=${clsx(base.skeleton, css.barsPlaceholder)}
+                style=${styleMap({ blockSize: `${findPlaceholderShare(index)}%` })}
+              ></span>
+            `
+          )}
+        </div>
+      `
+    }
 
     return html`
       <div class=${css.bars} aria-hidden="true">

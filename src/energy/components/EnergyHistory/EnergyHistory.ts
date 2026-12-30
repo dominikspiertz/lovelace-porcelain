@@ -6,6 +6,7 @@ import { customElement, state } from 'lit/decorators.js'
 import { Card } from '../../../shared/components/Card/Card'
 import type { ScrubEvent } from '../../../shared/components/Scrub/Scrub.types'
 import type { SegmentEvent } from '../../../shared/components/Segments/Segments.types'
+import { renderSkeleton } from '../../../shared/components/Skeleton/Skeleton'
 import { Refresh } from '../../../shared/controllers/refresh'
 import { labelText, t } from '../../../shared/i18n/i18n'
 import { createConfigForm, createSensorField } from '../../../shared/utils/editor'
@@ -52,19 +53,30 @@ export class EnergyHistory extends Card<EnergyHistoryConfig> {
   @state() private index?: number
   @state() private range: EnergyRange = EnergyRange.Month
 
+  /** What has arrived before, so that going back to a range shows it at once. */
+  readonly #loaded = new Map<string, EnergyHistoryData>()
+
   readonly #history = new Task(this, {
     args: (): [string, EnergyRange] => [this.config.entity, this.range],
     task: async ([entity, range]): Promise<EnergyHistoryData> => {
       const { count, unit } = ranges[range]
       const slots = createSlots(this.hass, unit, count)
 
+      const key = `${entity} ${range}`
+      // A failure ends what was kept: the next look asks anew.
       const statistics = await fetchEnergy(this.hass, {
         ids: [entity],
         period: unit === SlotUnit.Month ? 'month' : 'hour',
         start: slots.start,
+      }).catch((error: unknown) => {
+        this.#loaded.delete(key)
+        throw error
       })
 
-      return { ...toUsageHistory(statistics[entity] ?? [], slots), range, slots }
+      const data = { ...toUsageHistory(statistics[entity] ?? [], slots), range, slots }
+      this.#loaded.set(key, data)
+
+      return data
     },
   })
   protected readonly refresh = new Refresh(this, () => this.#history.run())
@@ -94,6 +106,7 @@ export class EnergyHistory extends Card<EnergyHistoryConfig> {
     const { config, hass, index } = this
 
     // The first slot is 0.
+    const isLoading = !history
     const [label, use] =
       history && index !== undefined
         ? [history.slots.formatSlot(index), history.uses[index]]
@@ -108,11 +121,15 @@ export class EnergyHistory extends Card<EnergyHistoryConfig> {
       >
         <span>
           <small>${label}</small>
-          <span class=${css.historyUse}>${this.#formatUse(use)}</span>
+          <span class=${css.historyUse}
+            >${isLoading ? renderSkeleton(6) : this.#formatUse(use)}</span
+          >
         </span>
         <span class=${css.historyTotal}>
           <small>${t('total')}</small>
-          <span class=${css.historySum}>${this.#formatUse(history?.total)}</span>
+          <span class=${css.historySum}
+            >${isLoading ? renderSkeleton(7) : this.#formatUse(history?.total)}</span
+          >
         </span>
       </button>
     `
@@ -142,13 +159,44 @@ export class EnergyHistory extends Card<EnergyHistoryConfig> {
     `
   }
 
+  #createSlots() {
+    const { count, unit } = ranges[this.range]
+
+    return createSlots(this.hass, unit, count)
+  }
+
+  /**
+   * An earlier answer for this range, unless its hours or days have moved on since.
+   */
+  #findLoaded(): EnergyHistoryData | undefined {
+    const found = this.#loaded.get(`${this.config.entity} ${this.range}`)
+
+    return Number(found?.slots.start) === Number(this.#createSlots().start) ? found : undefined
+  }
+
+  #renderPlaceholder(): TemplateResult {
+    return html`
+      <porcelain-bars
+        class=${css.historyBars}
+        .isLoading=${true}
+        .values=${Array.from<undefined>({ length: ranges[this.range].count })}
+      ></porcelain-bars>
+    `
+  }
+
+  #isLoading(): boolean {
+    const { status, value } = this.#history
+
+    return status !== TaskStatus.ERROR && value?.range !== this.range && !this.#findLoaded()
+  }
+
   #renderHistory(): TemplateResult {
     const { hass } = this
     const { status, value } = this.#history
     const entity = hass.states[this.config.entity]
     const averageText = t(ranges[this.range].average)
     // While the next range is on its way, the old one must not stand under its name.
-    const history = value?.range === this.range ? value : undefined
+    const history = value?.range === this.range ? value : this.#findLoaded()
 
     if (status === TaskStatus.ERROR) {
       return html`
@@ -165,9 +213,11 @@ export class EnergyHistory extends Card<EnergyHistoryConfig> {
 
     return html`
       ${this.#renderSummary(history, averageText)}
-      <div class=${css.historyPlot}>${history ? this.#renderPlot(history, averageText) : nothing}</div>
+      <div class=${css.historyPlot}>
+        ${history ? this.#renderPlot(history, averageText) : this.#renderPlaceholder()}
+      </div>
       <footer class=${css.historyAxis}>
-        <small>${history?.slots.formatSlot(0)}</small>
+        <small>${(history?.slots ?? this.#createSlots()).formatSlot(0)}</small>
         <small>${t('now')}</small>
       </footer>
     `
@@ -175,7 +225,7 @@ export class EnergyHistory extends Card<EnergyHistoryConfig> {
 
   protected override render(): TemplateResult {
     return html`
-      <ha-card class=${css.history}>
+      <ha-card class=${css.history} aria-busy=${this.#isLoading() ? 'true' : nothing}>
         <porcelain-segments
           .options=${rangeOptions}
           .selected=${this.range}

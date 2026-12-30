@@ -67,6 +67,7 @@
   }
 
   &__track {
+    overflow: hidden;
     background: var(--color-well);
     block-size: var(--line-bold);
     border-radius: var(--radius-full);

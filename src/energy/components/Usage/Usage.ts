@@ -5,6 +5,7 @@ import { customElement } from 'lit/decorators.js'
 import { Card } from '../../../shared/components/Card/Card'
 import type { GridOptions } from '../../../shared/components/Card/Card.types'
 import type { SegmentEvent } from '../../../shared/components/Segments/Segments.types'
+import { renderSkeleton } from '../../../shared/components/Skeleton/Skeleton'
 import { SharedPeriod } from '../../../shared/controllers/period'
 import { Refresh } from '../../../shared/controllers/refresh'
 import { t } from '../../../shared/i18n/i18n'
@@ -13,14 +14,14 @@ import { formatDate } from '../../../shared/utils/dates'
 import { isReachable } from '../../../shared/utils/entities'
 import { emptyValue } from '../../../shared/utils/format'
 import { formatMoney } from '../../../shared/utils/numbers'
-import { describePeriod } from '../../../shared/utils/period'
+import { describePeriod, findInterval } from '../../../shared/utils/period'
 import type { PeriodChoice } from '../../../shared/utils/period.types'
 import { PeriodUnit } from '../../../shared/utils/period.types'
 import { energyUnit } from '../../../shared/utils/statistics'
 import { renderComparison } from '../../utils/change'
 import { styles as changeStyles } from '../../utils/change.css'
 import { formatUse } from '../../utils/format'
-import { loadReport } from '../../utils/load'
+import { findReport, loadReport } from '../../utils/load'
 import { toChartSlots } from '../../utils/report'
 import type { Report } from '../../utils/report.types'
 import css, { styles } from './Usage.css'
@@ -111,15 +112,16 @@ export class Usage extends Card {
   /**
    * Until when the figures reach, and how many meters they add up.
    */
-  #renderSource(report: Report | undefined): TemplateResult {
+  #renderSource(report: Report | undefined, isLoading: boolean): TemplateResult {
     const { hass } = this
+    const { offset } = this.#period.read(hass)
 
     if (this.#report.status === TaskStatus.ERROR) {
       return html`<small>${hass.localize('ui.components.history_charts.error')}</small>`
     }
 
     const until = report?.choice.offset === 0 ? report.until : undefined
-    const grid = report?.setup.grid ?? []
+    const grid = (report ?? this.#report.value)?.setup.grid ?? []
     const reachable = grid.filter(({ id }) => !hass.states[id] || isReachable(hass.states[id]))
     const count =
       reachable.length < grid.length
@@ -130,7 +132,9 @@ export class Usage extends Card {
       <small
         >${
           until === undefined
-            ? ''
+            ? isLoading && offset === 0
+              ? renderSkeleton(10)
+              : ''
             : t('until', {
                 time: formatDate(hass, until, { hour: 'numeric', minute: '2-digit' }),
               })
@@ -167,22 +171,129 @@ export class Usage extends Card {
     return html`<p class=${css.usageGap}>${text}</p>`
   }
 
-  protected override render(): TemplateResult {
+  #renderStepper(choice: PeriodChoice): TemplateResult {
+    const { range, title } = describePeriod(this.hass, choice)
+
+    return html`
+      <div class=${css.usageStepper}>
+        <button
+          type="button"
+          class=${css.usageStep}
+          aria-label=${t('previousPeriod')}
+          @click=${() => this.#choose({ ...choice, offset: choice.offset - 1 })}
+        >
+          <ha-icon icon="mdi:chevron-left"></ha-icon>
+        </button>
+        <div>
+          <strong>${title}</strong>
+          <small>${range}</small>
+        </div>
+        <button
+          type="button"
+          class=${css.usageStep}
+          aria-label=${t('nextPeriod')}
+          ?disabled=${choice.offset === 0}
+          @click=${() => this.#choose({ ...choice, offset: choice.offset + 1 })}
+        >
+          <ha-icon icon="mdi:chevron-right"></ha-icon>
+        </button>
+      </div>
+    `
+  }
+
+  /**
+   * The energy with its cost, and how it compares.
+   */
+  #renderHead(report: Report | undefined, isLoading: boolean): TemplateResult {
+    if (isLoading) {
+      // Money has a place unless it is known that no meter has a price.
+      const meters = this.#report.value?.setup.grid
+      const hasMoney = !meters || meters.some(({ price }) => price.kind !== 'none')
+
+      return html`
+        <div class=${css.usageHead}>
+          <output class=${css.usageValue}>${renderSkeleton(4)}</output>
+          ${hasMoney ? html`<span class=${css.usageCost}>${renderSkeleton(6)}</span>` : nothing}
+        </div>
+        <p class=${css.usageComparison}>${renderSkeleton(24)}</p>
+      `
+    }
+
     const { hass } = this
-    const choice = this.#period.read(hass)
-    const { range, title } = describePeriod(hass, choice)
-    const { value } = this.#report
-    // Figures of another period are not shown as if they were these.
-    const report =
-      value?.choice.unit === choice.unit && value.choice.offset === choice.offset
-        ? value
-        : undefined
     const { cost, now } = report?.total ?? {}
     const figure =
       now === undefined ? emptyValue : formatUse(hass, now).replace(energyUnit, '').trim()
 
     return html`
-      <ha-card>
+      <div class=${css.usageHead}>
+        <output class=${css.usageValue}
+          >${figure}<sup class=${css.usageUnit}>${now === undefined ? '' : energyUnit}</sup></output
+        >
+        ${
+          cost === undefined
+            ? nothing
+            : html`<span class=${css.usageCost}>${formatMoney(hass, cost)}</span>`
+        }
+      </div>
+      <p class=${css.usageComparison}>${report ? this.#renderComparison(report) : ''}</p>
+    `
+  }
+
+  #renderPrice(
+    report: Report | undefined,
+    choice: PeriodChoice,
+    isLoading: boolean
+  ): TemplateResult | typeof nothing {
+    // The meters and their prices are the same in every period.
+    const setup = (report ?? this.#report.value)?.setup
+
+    // Without a grid meter there is no price, once the setup is known.
+    if (!(report || isLoading) || setup?.grid.length === 0) {
+      return nothing
+    }
+
+    return html`<porcelain-price-line
+      class=${css.usagePrice}
+      .average=${report?.average}
+      .choice=${choice}
+      .hass=${this.hass}
+      .isLoading=${isLoading}
+      .meters=${setup?.grid ?? []}
+    ></porcelain-price-line>`
+  }
+
+  #renderChart(
+    report: Report | undefined,
+    { offset, unit }: PeriodChoice,
+    isLoading: boolean
+  ): TemplateResult | typeof nothing {
+    if (!(report || isLoading)) {
+      return nothing
+    }
+
+    const { hass } = this
+
+    return html`<porcelain-period-chart
+      class=${css.usageChart}
+      .current=${texts[unit].current}
+      .hass=${hass}
+      .isLoading=${isLoading}
+      .previous=${texts[unit].previous}
+      .slots=${report ? toChartSlots(hass, report) : []}
+      .start=${report?.interval.start ?? findInterval(hass, { offset, unit }).start}
+      .unit=${unit}
+    ></porcelain-period-chart>`
+  }
+
+  protected override render(): TemplateResult {
+    const choice = this.#period.read(this.hass)
+    const { status, value } = this.#report
+    // Figures of another period are not shown as if they were these.
+    const report = findReport(this.hass, choice, value)
+    const isLoading = !report && status !== TaskStatus.ERROR
+
+    return html`
+      <ha-card aria-busy=${isLoading ? 'true' : nothing}>
         <div class=${css.usage}>
           <div class=${css.usageFigures}>
             <porcelain-segments
@@ -191,69 +302,13 @@ export class Usage extends Card {
               @segment=${({ detail }: SegmentEvent<PeriodUnit>) =>
                 this.#choose({ offset: 0, unit: detail })}
             ></porcelain-segments>
-            <div class=${css.usageStepper}>
-              <button
-                type="button"
-                class=${css.usageStep}
-                aria-label=${t('previousPeriod')}
-                @click=${() => this.#choose({ ...choice, offset: choice.offset - 1 })}
-              >
-                <ha-icon icon="mdi:chevron-left"></ha-icon>
-              </button>
-              <div>
-                <strong>${title}</strong>
-                <small>${range}</small>
-              </div>
-              <button
-                type="button"
-                class=${css.usageStep}
-                aria-label=${t('nextPeriod')}
-                ?disabled=${choice.offset === 0}
-                @click=${() => this.#choose({ ...choice, offset: choice.offset + 1 })}
-              >
-                <ha-icon icon="mdi:chevron-right"></ha-icon>
-              </button>
-            </div>
-            <div class=${css.usageSource}>${this.#renderSource(report)}</div>
-            <div class=${css.usageHead}>
-              <output class=${css.usageValue}
-                >${figure}<sup class=${css.usageUnit}
-                  >${now === undefined ? '' : energyUnit}</sup
-                ></output
-              >
-              ${
-                cost === undefined
-                  ? nothing
-                  : html`<span class=${css.usageCost}>${formatMoney(hass, cost)}</span>`
-              }
-            </div>
-            <p class=${css.usageComparison}>${report ? this.#renderComparison(report) : ''}</p>
+            ${this.#renderStepper(choice)}
+            <div class=${css.usageSource}>${this.#renderSource(report, isLoading)}</div>
+            ${this.#renderHead(report, isLoading)}
             ${this.#renderCostGap(report)}
-            ${
-              report
-                ? html`<porcelain-price-line
-                    class=${css.usagePrice}
-                    .average=${report.average}
-                    .choice=${choice}
-                    .hass=${hass}
-                    .meters=${report.setup.grid}
-                  ></porcelain-price-line>`
-                : nothing
-            }
+            ${this.#renderPrice(report, choice, isLoading)}
           </div>
-          ${
-            report
-              ? html`<porcelain-period-chart
-                  class=${css.usageChart}
-                  .current=${texts[choice.unit].current}
-                  .hass=${hass}
-                  .previous=${texts[choice.unit].previous}
-                  .slots=${toChartSlots(hass, report)}
-                  .start=${report.interval.start}
-                  .unit=${choice.unit}
-                ></porcelain-period-chart>`
-              : nothing
-          }
+          ${this.#renderChart(report, choice, isLoading)}
         </div>
       </ha-card>
     `

@@ -117,3 +117,51 @@ small {
   position: absolute;
   white-space: nowrap;
 }
+
+/*
+ * What is still on its way. It appears only after a moment, so that a fast answer does not flash,
+ * and takes its room from the start.
+ */
+.skeleton {
+  animation:
+    skeleton-appear 1ms var(--delay-skeleton) backwards,
+    skeleton-shimmer var(--duration-shimmer) linear infinite;
+  background-color: var(--color-well);
+  background-image: linear-gradient(90deg, transparent 30%, var(--color-well), transparent 70%);
+  background-size: 200% 100%;
+  border-radius: var(--radius);
+  display: inline-block;
+  inline-size: calc(var(--length, 4) * 1ch);
+  max-inline-size: 100%;
+
+  &::before {
+    content: "\00a0";
+  }
+
+  &--block {
+    block-size: 100%;
+    display: block;
+    inline-size: 100%;
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: skeleton-appear 1ms var(--delay-skeleton) backwards;
+  }
+}
+
+@keyframes skeleton-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}

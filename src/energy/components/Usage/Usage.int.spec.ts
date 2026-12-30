@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, setSystemTime, spyOn } from 'bun:test'
 import userEvent from '@testing-library/user-event'
 import { screen } from 'shadow-dom-testing-library'
+import type { Hass } from '../../../shared/utils/hass.types'
+import { isBusy } from '../../../shared/utils/testing/busy'
 import { answerEnergy, createTestRows } from '../../../shared/utils/testing/energy.fixtures'
 import { createTestEntity, createTestHass } from '../../../shared/utils/testing/hass.fixtures'
 import { renderCard } from '../../../shared/utils/testing/render-card'
@@ -192,5 +194,81 @@ describe('<porcelain-usage>', () => {
     const result = await screen.findByShadowText('Unable to load history')
 
     expect(result).toBeInTheDocument()
+  })
+
+  it('says that it is loading until the answer is there', async () => {
+    const hass = createTestHass()
+    spyOn(hass, 'callWS').mockImplementation(async () => await new Promise<never>(() => undefined))
+
+    await renderCard(new Usage(), {}, hass)
+    const result = isBusy()
+
+    expect(result).toBe(true)
+  })
+
+  it('stops loading when Home Assistant cannot answer', async () => {
+    const hass = createTestHass()
+    spyOn(hass, 'callWS').mockRejectedValue(new Error('broken'))
+    const card = new Usage()
+
+    await renderCard(card, {}, hass)
+    await new Promise(resolve => setTimeout(resolve))
+    await card.updateComplete
+    const result = isBusy()
+
+    expect(result).toBe(false)
+  })
+
+  it('keeps the period switch and the stepper in use while it loads', async () => {
+    const user = userEvent.setup()
+    const hass = createTestHass()
+    spyOn(hass, 'callWS').mockImplementation(async () => await new Promise<never>(() => undefined))
+    await renderCard(new Usage(), {}, hass)
+
+    await user.click(screen.getByShadowRole('button', { name: 'Earlier period' }))
+    const result = screen.getByShadowText('Last week', { selector: 'strong' })
+
+    expect(result).toBeInTheDocument()
+  })
+
+  it('shows a period it has loaded before at once', async () => {
+    const user = userEvent.setup()
+    await show()
+    await user.click(screen.getByShadowRole('button', { name: 'Month' }))
+    await screen.findByShadowText(/vs\. last month by then/u)
+
+    await user.click(screen.getByShadowRole('button', { name: 'Week' }))
+    const result = isBusy()
+
+    expect(result).toBe(false)
+  })
+
+  it('leaves out the answer for a period that has been left', async () => {
+    const user = userEvent.setup()
+    const hass = createTestHass()
+    const answers = answerEnergy(hass, { energy_sources: [grid] }, info, statistics)
+    const answer = answers.getMockImplementation() as Hass['callWS']
+    const held = Promise.withResolvers<void>()
+    // The figures of the week arrive only after those of the month.
+    answers.mockImplementation(async message => {
+      const { start_time: start } = message as { start_time?: string }
+
+      if (start?.startsWith('2026-12-20')) {
+        await held.promise
+      }
+
+      return await answer(message)
+    })
+    const usage = new Usage()
+    await renderCard(usage, {}, hass)
+    await user.click(screen.getByShadowRole('button', { name: 'Month' }))
+    await screen.findByShadowText(/vs\. last month by then/u)
+
+    held.resolve()
+    await new Promise(resolve => setTimeout(resolve))
+    await usage.updateComplete
+    const result = screen.getByShadowText(/by then/u)
+
+    expect(result).toHaveTextContent('vs. last month by then')
   })
 })

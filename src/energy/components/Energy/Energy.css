@@ -64,6 +64,12 @@
     gap: var(--space-xs);
   }
 
+  &__placeholder {
+    border-radius: var(--radius-full);
+    inline-size: var(--size-bar);
+    overflow: hidden;
+  }
+
   &__stats {
     margin-block-start: var(--space-lg);
   }

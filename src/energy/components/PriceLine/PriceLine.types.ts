@@ -9,7 +9,7 @@ export interface PriceRow {
    * Set on a row that opens something below itself.
    */
   isOpen?: boolean
-  label: string
-  note?: string
+  label: string | TemplateResult
+  note?: string | TemplateResult
   value: string | TemplateResult
 }
