@@ -8,6 +8,10 @@ include:
     inputs:
       test_command: bun run e2e:ci && bunx --bun playwright test
 
+# The check of the commit history needs all of it, not the last 20 commits.
+variables:
+  GIT_DEPTH: 0
+
 # The browser tests use Bun and take what install:dependencies installed, so nothing is installed twice.
 .playwright:
   before_script:
