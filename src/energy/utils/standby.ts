@@ -23,6 +23,12 @@ const sumStatistic = (rows: Statistics[string]): number | undefined => {
 }
 
 /**
+ * A meter correction is not use, and its hour would look quieter than it was.
+ */
+const isUse = (change: number | null | undefined): change is number =>
+  typeof change === 'number' && change >= 0
+
+/**
  * Money per kWh of these days, when every meter records its cost.
  */
 const findAveragePrice = (meters: EnergyMeter[], statistics: Statistics): number | undefined => {
@@ -51,7 +57,7 @@ export const toStandby = (
 
   for (const { id } of meters) {
     for (const { change, start } of statistics[id] ?? []) {
-      if (typeof change === 'number') {
+      if (isUse(change)) {
         hours.set(start, [...(hours.get(start) ?? []), change])
       }
     }

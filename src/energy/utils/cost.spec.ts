@@ -57,6 +57,28 @@ describe('findCost', () => {
     expect(result).toEqual({ cost: 9 })
   })
 
+  it('takes the money of a meter correction back', () => {
+    const costs = [row(9, 82.92), row(10, -16.265), row(11, 56.57)]
+
+    const result = findCost([row(9, 254.9), row(10, -50), row(11, 173.9)], costs, price)
+
+    expect(result.cost).toBeCloseTo(123.225)
+  })
+
+  it('has no total where a large correction has no cost', () => {
+    const costs = [row(9, 82.92), row(11, 56.57)]
+
+    const result = findCost([row(9, 254.9), row(10, -50), row(11, 173.9)], costs, price)
+
+    expect(result).toEqual({ gap: { since: undefined } })
+  })
+
+  it('keeps money paid back by a price below nothing', () => {
+    const result = findCost([row(9, -10)], [row(9, 1)], { kind: 'fixed', value: -0.1 })
+
+    expect(result).toEqual({ cost: 1 })
+  })
+
   it('has nothing without readings', () => {
     const result = findCost([], [row(9, 1)], price)
 

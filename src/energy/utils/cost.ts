@@ -9,22 +9,25 @@ import type { Price } from './setup.types'
 const toleratedShare = 0.01
 
 /**
- * The recorded cost of the use. A cost statistic can hold rows without energy, even negative ones
- * after a reset of its sum, and can begin long after the readings.
+ * The recorded cost of the use. A meter correction is use below zero and takes its money back. A
+ * cost statistic can also hold rows without energy, even negative ones after a reset of its sum, and
+ * can begin long after the readings.
  */
 export const findCost = (uses: StatisticRow[], costs: StatisticRow[], price: Price): Cost => {
   if (uses.length === 0) {
     return {}
   }
 
-  const charged = uses.filter(({ change }) => (change ?? 0) > 0)
-  const chargedStarts = new Set(charged.map(({ start }) => start))
+  const moved = uses.filter(({ change }) => (change ?? 0) !== 0)
+  const energy = new Map(moved.map(({ change, start }) => [start, change ?? 0]))
   const isFixed = price.kind === 'fixed'
-  // A fixed price of 0 or more never takes money back.
-  const canBeNegative = !isFixed || price.value < 0
-  const counted = costs.filter(
-    ({ change, start }) => chargedStarts.has(start) && (canBeNegative || (change ?? 0) >= 0)
-  )
+  // With a price below 0, or one that changes, money may run against the energy.
+  const isAnySign = !isFixed || price.value < 0
+  const counted = costs.filter(({ change, start }) => {
+    const use = energy.get(start)
+
+    return use !== undefined && (isAnySign || (change ?? 0) * Math.sign(use) >= 0)
+  })
 
   // Rows of nothing before the first amount are no record, unless the price can be nothing.
   const canBeZero = price.kind === 'sensor' || (isFixed && price.value === 0)
@@ -33,10 +36,12 @@ export const findCost = (uses: StatisticRow[], costs: StatisticRow[], price: Pri
     counted.flatMap(({ start }) => (first !== undefined && start >= first ? [start] : []))
   )
 
-  const missing = charged.filter(({ start }) => !recorded.has(start))
-  const tolerated = sumBy(charged, ({ change }) => change ?? 0) * toleratedShare
-  const isTooMuch = (rows: StatisticRow[]): boolean =>
-    sumBy(rows, ({ change }) => change ?? 0) > tolerated
+  const missing = moved.filter(({ start }) => !recorded.has(start))
+  // Missing money is as wrong for use taken back as for use.
+  const sumMoved = (rows: StatisticRow[]): number =>
+    sumBy(rows, ({ change }) => Math.abs(change ?? 0))
+  const tolerated = sumMoved(moved) * toleratedShare
+  const isTooMuch = (rows: StatisticRow[]): boolean => sumMoved(rows) > tolerated
 
   if (!isTooMuch(missing)) {
     return { cost: sumBy(counted, ({ change }) => change ?? 0) }

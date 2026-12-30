@@ -45,6 +45,21 @@ describe('report', () => {
     expect(total).toEqual({ before: 336, cost: 168, now: 336 })
   })
 
+  it('lets the money follow the energy that a correction takes back', async () => {
+    const hass = createTestHass()
+    const correct = (change: number, rows: ReturnType<typeof createTestRows> = []) =>
+      rows.map(row => (row.start === Date.parse('2026-12-28T10:00:00Z') ? { ...row, change } : row))
+    answerEnergy(hass, preferences, info, {
+      ...statistics,
+      'sensor.cost': correct(-20, statistics['sensor.cost']),
+      'sensor.grid': correct(-40, statistics['sensor.grid']),
+    })
+
+    const { total } = await loadReport(hass, week)
+
+    expect([total.now, total.cost]).toEqual([292, 146])
+  })
+
   it('counts a device inside another once and prices it with the average', async () => {
     const hass = createTestHass()
     answerEnergy(hass, preferences, info, statistics)

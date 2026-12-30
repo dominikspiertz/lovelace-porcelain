@@ -158,7 +158,7 @@ export class Ranking extends Card<RankingConfig> {
       <span class=${css.rankingTrack}>
         <span
           class=${clsx(css.rankingBar, isRest && css.rankingBarRest)}
-          style=${styleMap({ inlineSize: `${peak > 0 ? (now / peak) * 100 : 0}%` })}
+          style=${styleMap({ inlineSize: `${peak > 0 ? (Math.max(0, now) / peak) * 100 : 0}%` })}
         ></span>
       </span>
     `

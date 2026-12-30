@@ -32,6 +32,16 @@ describe('toStandby', () => {
     expect(result?.costPerYear).toBeUndefined()
   })
 
+  it('does not take a meter correction for a quiet hour', () => {
+    const rows = (createTestRows(from, to, 0.25) ?? []).map((row, index) =>
+      index % 24 === 0 ? { ...row, change: -20 } : row
+    )
+
+    const result = toStandby(hass, setup, { 'sensor.grid': rows })
+
+    expect(result?.watts).toBe(250)
+  })
+
   it('needs three full days', () => {
     const rows = createTestRows(from, '2026-12-03T23:00:00Z', 0.2)
 
