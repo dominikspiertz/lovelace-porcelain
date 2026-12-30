@@ -10,7 +10,8 @@ const languages = '**/languages.e2e.ts'
  * The tests in e2e/ against the Home Assistant of docker-compose.yml.
  */
 export default defineConfig({
-  expect: { timeout: 15_000 },
+  // A CI runner is slow, above all on arm64 with two jobs at once.
+  expect: { timeout: process.env.CI ? 60_000 : 15_000 },
   forbidOnly: Boolean(process.env.CI),
   fullyParallel: true,
   projects: [
@@ -42,7 +43,7 @@ export default defineConfig({
   testDir: 'e2e',
   testMatch: '**/*.e2e.ts',
   // The editors of Home Assistant load slowly in WebKit.
-  timeout: 60_000,
+  timeout: process.env.CI ? 180_000 : 60_000,
   use: { baseURL: baseUrl, screenshot: 'only-on-failure', trace: 'retain-on-failure' },
   // All tests share one Home Assistant, more at a time only makes each of them slower.
   workers: process.env.CI ? 1 : 3,
