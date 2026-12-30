@@ -86,6 +86,79 @@ describe('<porcelain-attention>', () => {
     expect(attention).not.toBeVisible()
   })
 
+  // Its battery is no control, so the second sensor gives the remote its kind.
+  const sensorHome = {
+    ...remoteHome,
+    entities: {
+      ...remoteHome.entities,
+      'sensor.signal': { device_id: 'remote', entity_id: 'sensor.signal' },
+    },
+    states: {
+      ...remoteHome.states,
+      'sensor.signal': createTestEntity({ entity_id: 'sensor.signal', state: '-60' }),
+    },
+  }
+
+  it.each([
+    ['an ignored device', { ignored_devices: ['remote'] }],
+    ['a device of an ignored kind', { ignored_domains: ['sensor'] }],
+  ])('leaves %s out', async (_, config) => {
+    const attention = new Attention()
+
+    await renderCard(attention, config, createTestHass(sensorHome))
+
+    expect(attention).not.toBeVisible()
+  })
+
+  it('takes the kind of a device from its main control', async () => {
+    const hass = createTestHass({
+      ...sensorHome,
+      entities: {
+        ...sensorHome.entities,
+        'switch.remote': { device_id: 'remote', entity_id: 'switch.remote' },
+      },
+      states: {
+        ...sensorHome.states,
+        'switch.remote': createTestEntity({ entity_id: 'switch.remote', state: 'off' }),
+      },
+    })
+
+    const attention = new Attention()
+
+    await renderCard(attention, { ignored_domains: ['sensor'] }, hass)
+
+    expect(attention).toBeVisible()
+  })
+
+  it('counts only what is not ignored', async () => {
+    await renderCard(new Attention(), { ignored_devices: ['bell'] }, createTestHass(fullHome))
+    const list = within(screen.getByShadowRole('list'))
+    const names = list.getAllByShadowRole('strong').map(({ textContent }) => textContent)
+
+    expect(names).toEqual(['Contact', 'Remote', 'Valve'])
+  })
+
+  it('still sounds the alarm of an ignored device and kind', async () => {
+    const hass = createTestHass({
+      devices: { smoke: { id: 'smoke', name: 'Smoke' } },
+      entities: { 'binary_sensor.smoke': { device_id: 'smoke', entity_id: 'binary_sensor.smoke' } },
+      states: {
+        'binary_sensor.smoke': createTestEntity({
+          attributes: { device_class: 'smoke', friendly_name: 'Smoke' },
+          entity_id: 'binary_sensor.smoke',
+          state: 'on',
+        }),
+      },
+    })
+
+    const config = { ignored_devices: ['smoke'], ignored_domains: ['binary_sensor'] }
+
+    await renderCard(new Attention(), config, hass)
+    const alarm = screen.getByShadowText('Smoke')
+
+    expect(alarm).toBeVisible()
+  })
+
   it('leaves the page when the battery was changed', async () => {
     const attention = new Attention()
     const hass = createTestHass(remoteHome)

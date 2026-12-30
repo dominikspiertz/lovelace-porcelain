@@ -87,10 +87,14 @@ describe('concerns', () => {
     ])(
       'lists what needs attention, $situation',
       ({ batteryLevel = 20, expected, hidden = [], limit = 60 }) => {
-        const result = findConcerns(hass, findWatched(hass, hidden), {
-          batteryLevel,
-          humidityLimits: [{ area: 'bath', limit }],
-        })
+        const result = findConcerns(
+          hass,
+          findWatched(hass, { hiddenDevices: hidden, ignoredDevices: [], ignoredDomains: [] }),
+          {
+            batteryLevel,
+            humidityLimits: [{ area: 'bath', limit }],
+          }
+        )
 
         const names = result.map(({ name }) => name)
 
@@ -99,10 +103,14 @@ describe('concerns', () => {
     )
 
     it('leads to the battery and says the place', () => {
-      const [, concern] = findConcerns(hass, findWatched(hass, []), {
-        batteryLevel: 20,
-        humidityLimits: [],
-      })
+      const [, concern] = findConcerns(
+        hass,
+        findWatched(hass, { hiddenDevices: [], ignoredDevices: [], ignoredDomains: [] }),
+        {
+          batteryLevel: 20,
+          humidityLimits: [],
+        }
+      )
 
       expect(concern).toMatchObject({
         entityId: 'sensor.contact',
@@ -124,10 +132,14 @@ describe('concerns', () => {
 
       const home = { ...hass, states }
 
-      const result = findConcerns(home, findWatched(home, []), {
-        batteryLevel: 20,
-        humidityLimits: [],
-      })
+      const result = findConcerns(
+        home,
+        findWatched(home, { hiddenDevices: [], ignoredDevices: [], ignoredDomains: [] }),
+        {
+          batteryLevel: 20,
+          humidityLimits: [],
+        }
+      )
 
       expect(result).toEqual([])
     })

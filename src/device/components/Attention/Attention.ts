@@ -9,7 +9,9 @@ import {
   batteryLevelField,
   createConfigForm,
   createHumidityLimitsField,
+  createIgnoredDomainsField,
   hiddenDevicesField,
+  ignoredDevicesField,
 } from '../../../shared/utils/editor'
 import type { ConfigForm } from '../../../shared/utils/editor.types'
 import { findConcerns, findWatched } from '../../utils/concerns'
@@ -52,7 +54,13 @@ export class Attention extends Card<AttentionConfig> {
   #watched: Watched = { alarms: [], devices: [], rooms: [] }
 
   static getConfigForm(): ConfigForm {
-    return createConfigForm(batteryLevelField, hiddenDevicesField, createHumidityLimitsField())
+    return createConfigForm(
+      batteryLevelField,
+      hiddenDevicesField,
+      ignoredDevicesField,
+      createIgnoredDomainsField(),
+      createHumidityLimitsField()
+    )
   }
 
   override connectedCallback(): void {
@@ -80,7 +88,13 @@ export class Attention extends Card<AttentionConfig> {
   }
 
   protected override readRegistry(): void {
-    this.#watched = findWatched(this.hass, this.config.hidden_devices)
+    const {
+      hidden_devices: hiddenDevices,
+      ignored_devices: ignoredDevices,
+      ignored_domains: ignoredDomains,
+    } = this.config
+
+    this.#watched = findWatched(this.hass, { hiddenDevices, ignoredDevices, ignoredDomains })
   }
 
   protected override willUpdate(changed: CardChanges<AttentionConfig>): void {

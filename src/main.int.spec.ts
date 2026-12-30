@@ -112,7 +112,17 @@ describe('main', () => {
 
   // A field without a label of its own shows its key here, Home Assistant names it itself.
   it.each([
-    ['attention', Attention, ['Low battery from', 'Hidden devices', 'Humidity limits per room']],
+    [
+      'attention',
+      Attention,
+      [
+        'Low battery from',
+        'Hidden devices',
+        'Devices not in Needs attention',
+        'Kinds not in Needs attention',
+        'Humidity limits per room',
+      ],
+    ],
     ['climate', Climate, ['Rooms', 'Humidity limits per room']],
     ['consumers', Consumers, ['Energy sensors', 'Number of devices']],
     ['devices', Devices, ['Low battery from', 'Hidden devices']],

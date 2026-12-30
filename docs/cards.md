@@ -3,20 +3,20 @@
 All cards are in the card picker and have a visual editor, except for `stats` and a `name` per
 language, which are written in YAML.
 
-| Card                              | Options                                                           | Shows                                                                                             |
-| --------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `custom:porcelain-attention`      | `battery_level` (default 20), `hidden_devices`, `humidity_limits` | Alarms, weak batteries, silent devices and very humid or dry rooms. Hidden while there is nothing |
-| `custom:porcelain-climate`        | `areas`, `humidity_limits`                                        | Temperature and humidity of every room over 24 h, a week or a month                               |
-| `custom:porcelain-consumers`      | `entities`, `max` (default 8)                                     | The devices that used the most energy                                                             |
-| `custom:porcelain-devices`        | `battery_level` (default 20), `hidden_devices`                    | All devices by room, first those that need attention                                              |
-| `custom:porcelain-dial`           | `entity`, `name`, `stats`                                         | A lamp: color or warmth, and glow, as far as it supports them                                     |
-| `custom:porcelain-energy`         | `entity`, `name`                                                  | Energy this week against last week                                                                |
-| `custom:porcelain-energy-history` | `entity`                                                          | Energy over 24 h, 30 days or 12 months, with the average                                          |
-| `custom:porcelain-greeting`       | none                                                              | Day and greeting                                                                                  |
-| `custom:porcelain-heading`        | `name`                                                            | A section heading                                                                                 |
-| `custom:porcelain-power`          | `entity`, `name`, `hours_to_show` (default 6)                     | Power now and its recent history                                                                  |
-| `custom:porcelain-rooms`          | `areas`, `humidity_limits`                                        | Temperature and humidity of every room now                                                        |
-| `custom:porcelain-tile`           | `entity`, `name`, `icon`, `humidity_limit`                        | A state or reading. Tap for details                                                               |
+| Card                              | Options                                                                                                 | Shows                                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `custom:porcelain-attention`      | `battery_level` (default 20), `hidden_devices`, `ignored_devices`, `ignored_domains`, `humidity_limits` | Alarms, weak batteries, silent devices and very humid or dry rooms. Hidden while there is nothing |
+| `custom:porcelain-climate`        | `areas`, `humidity_limits`                                                                              | Temperature and humidity of every room over 24 h, a week or a month                               |
+| `custom:porcelain-consumers`      | `entities`, `max` (default 8)                                                                           | The devices that used the most energy                                                             |
+| `custom:porcelain-devices`        | `battery_level` (default 20), `hidden_devices`                                                          | All devices by room, first those that need attention                                              |
+| `custom:porcelain-dial`           | `entity`, `name`, `stats`                                                                               | A lamp: color or warmth, and glow, as far as it supports them                                     |
+| `custom:porcelain-energy`         | `entity`, `name`                                                                                        | Energy this week against last week                                                                |
+| `custom:porcelain-energy-history` | `entity`                                                                                                | Energy over 24 h, 30 days or 12 months, with the average                                          |
+| `custom:porcelain-greeting`       | none                                                                                                    | Day and greeting                                                                                  |
+| `custom:porcelain-heading`        | `name`                                                                                                  | A section heading                                                                                 |
+| `custom:porcelain-power`          | `entity`, `name`, `hours_to_show` (default 6)                                                           | Power now and its recent history                                                                  |
+| `custom:porcelain-rooms`          | `areas`, `humidity_limits`                                                                              | Temperature and humidity of every room now                                                        |
+| `custom:porcelain-tile`           | `entity`, `name`, `icon`, `humidity_limit`                                                              | A state or reading. Tap for details                                                               |
 
 ```yaml
 entity: light.office_desk
@@ -28,7 +28,17 @@ type: custom:porcelain-dial
 ```
 
 - **Attention:** alarms are smoke, gas, carbon monoxide and moisture sensors that are on. The three most
-  urgent entries are shown first, the others after a tap.
+  urgent entries are shown first, the others after a tap. A device in `hidden_devices` is left out
+  altogether. A device in `ignored_devices`, or of a kind in `ignored_domains`, no longer reports a weak
+  battery or silence, but its alarms still show, and so do humid and dry rooms. The kind of a device is
+  the domain of its main control: a plug that also measures power is a `switch`, a bulb a `light`.
+
+```yaml
+ignored_domains:
+  - light
+type: custom:porcelain-attention
+```
+
 - **Dial:** on a touch screen, drag or tap the ring. The knob in the middle scrolls the page, so the
   lamp does not change by accident. Arrow keys work too. The switch turns the lamp on and off, and
   the name opens all its settings. A lamp with warmth shows on its ring the color of each Kelvin it

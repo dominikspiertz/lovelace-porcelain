@@ -172,6 +172,22 @@ describe('home', () => {
       expect(holes).toBe(0)
     })
 
+    it('goes without what needs attention when that is switched off', () => {
+      const config = { show_attention: false }
+      const { views } = buildHome(createTestHass(), config, { favorites: [], meters: {} })
+      const sections = views[0]?.sections
+
+      expect(sections).toMatchObject([{ cards: [{ type: 'markdown' }] }])
+    })
+
+    it('tells the card what not to report', () => {
+      const config = { ignored_devices: ['remote'], ignored_domains: ['light'] }
+      const { views } = buildHome(createTestHass(), config, { favorites: [], meters: {} })
+      const section = views[0]?.sections[0]
+
+      expect(section).toMatchObject({ cards: [config] })
+    })
+
     it('says what is missing in an empty home', () => {
       const { views } = buildHome(createTestHass(), {}, { favorites: [], meters: {} })
       const sections = views[0]?.sections

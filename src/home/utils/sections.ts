@@ -98,7 +98,13 @@ export const createClimateCard = (
 })
 
 export const createAttentionSection = ({ config }: HomeContent): Section => {
-  const { battery_level: level, hidden_devices: hiddenDevices, humidity_limits: limits } = config
+  const {
+    battery_level: level,
+    hidden_devices: hiddenDevices,
+    humidity_limits: limits,
+    ignored_devices: ignoredDevices,
+    ignored_domains: ignoredDomains,
+  } = config
 
   return {
     cards: [
@@ -106,6 +112,8 @@ export const createAttentionSection = ({ config }: HomeContent): Section => {
         ...(level && { battery_level: level }),
         ...(hiddenDevices?.length && { hidden_devices: hiddenDevices }),
         ...(limits && { humidity_limits: limits }),
+        ...(ignoredDevices?.length && { ignored_devices: ignoredDevices }),
+        ...(ignoredDomains?.length && { ignored_domains: ignoredDomains }),
         type: 'custom:porcelain-attention',
       },
     ],

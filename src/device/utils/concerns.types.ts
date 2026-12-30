@@ -15,6 +15,16 @@ export interface Watched {
   rooms: Room[]
 }
 
+/**
+ * Hidden devices are gone altogether. Ignored devices and domains only report no weak battery and no
+ * silence: their alarms still ring.
+ */
+export interface LeftOut {
+  hiddenDevices: string[]
+  ignoredDevices: string[]
+  ignoredDomains: string[]
+}
+
 export interface ConcernLimits {
   batteryLevel: number
   humidityLimits: HumidityLimits

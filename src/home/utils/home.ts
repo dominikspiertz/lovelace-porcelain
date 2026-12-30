@@ -20,7 +20,7 @@ import {
 const airDomains = new Set(['climate', 'fan', 'humidifier'])
 
 const createHomeView = (content: HomeContent): View => {
-  const { favorites, hass, meters, rooms } = content
+  const { config, favorites, hass, meters, rooms } = content
   const favoriteSections = favorites.length > 0 ? [createFavoritesSection(content)] : []
 
   const emptySection: Section = {
@@ -46,7 +46,7 @@ const createHomeView = (content: HomeContent): View => {
     max_columns: pageColumns,
     path: 'home',
     sections: [
-      createAttentionSection(content),
+      ...(config.show_attention === false ? [] : [createAttentionSection(content)]),
       ...favoriteSections,
       ...(rooms.length > 0 ? createRoomSections(content, favoriteSections) : [emptySection]),
       ...createFiguresSections(content),

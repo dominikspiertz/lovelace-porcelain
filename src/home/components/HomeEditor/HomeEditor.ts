@@ -6,9 +6,11 @@ import { customElement, property, state } from 'lit/decorators.js'
 import {
   batteryLevelField,
   createHumidityLimitsField,
+  createIgnoredDomainsField,
   createSensorField,
   findFieldLabel,
   hiddenDevicesField,
+  ignoredDevicesField,
 } from '../../../shared/utils/editor'
 import type { Hass } from '../../../shared/utils/hass.types'
 import type { HomeConfig } from '../../utils/home.types'
@@ -37,6 +39,9 @@ export class HomeEditor extends LitElement {
     hiddenDevicesField,
     createSensorField('power_entity', 'power', false),
     createSensorField('energy_entity', 'energy', false),
+    { name: 'show_attention', selector: { boolean: {} } },
+    createIgnoredDomainsField(),
+    ignoredDevicesField,
     batteryLevelField,
     createHumidityLimitsField(),
   ]
@@ -47,15 +52,20 @@ export class HomeEditor extends LitElement {
 
   #onChange(event: CustomEvent<{ value: Partial<HomeConfig> }>): void {
     event.stopPropagation()
-    // An emptied field goes back to what Home finds by itself.
-    fireEvent(this, 'config-changed', { config: omitBy(event.detail.value, isEmpty) })
+    // An emptied field goes back to what Home finds by itself, and a switch left on says nothing.
+    const config = omitBy(
+      event.detail.value,
+      (value, key) => isEmpty(value) || (key === 'show_attention' && value === true)
+    )
+
+    fireEvent(this, 'config-changed', { config })
   }
 
   protected override render(): TemplateResult {
     return html`
       <ha-form
         .computeLabel=${findFieldLabel}
-        .data=${this.config}
+        .data=${{ show_attention: true, ...this.config }}
         .hass=${this.hass}
         .schema=${this.#fields}
         @value-changed=${this.#onChange}

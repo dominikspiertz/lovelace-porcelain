@@ -17,10 +17,40 @@ const labels: Record<string, TextKey> = {
   hidden_devices: 'hiddenDevices',
   humidity_limit: 'humidityLimit',
   humidity_limits: 'humidityLimits',
+  ignored_devices: 'ignoredDevices',
+  ignored_domains: 'ignoredDomains',
   lamp: 'dialLamp',
   max: 'maxDevices',
   meters: 'meters',
   power_entity: 'powerSensor',
+  show_attention: 'showAttention',
+}
+
+/**
+ * The domains that the main control of a device can have.
+ */
+const deviceDomains: Record<string, TextKey> = {
+  alarm_control_panel: 'domainAlarmControlPanel',
+  binary_sensor: 'domainBinarySensor',
+  button: 'domainButton',
+  camera: 'domainCamera',
+  climate: 'domainClimate',
+  cover: 'domainCover',
+  device_tracker: 'domainDeviceTracker',
+  event: 'domainEvent',
+  fan: 'domainFan',
+  humidifier: 'domainHumidifier',
+  lawn_mower: 'domainLawnMower',
+  light: 'domainLight',
+  lock: 'domainLock',
+  media_player: 'domainMediaPlayer',
+  remote: 'domainRemote',
+  sensor: 'domainSensor',
+  siren: 'domainSiren',
+  switch: 'domainSwitch',
+  vacuum: 'domainVacuum',
+  valve: 'domainValve',
+  water_heater: 'domainWaterHeater',
 }
 
 export const findFieldLabel = ({ name }: Field): string | undefined => {
@@ -51,6 +81,22 @@ export const hiddenDevicesField: Field = {
   name: 'hidden_devices',
   selector: { device: { multiple: true } },
 }
+
+export const ignoredDevicesField: Field = {
+  name: 'ignored_devices',
+  selector: { device: { multiple: true } },
+}
+
+export const createIgnoredDomainsField = (): Field => ({
+  name: 'ignored_domains',
+  selector: {
+    select: {
+      multiple: true,
+      options: Object.entries(deviceDomains).map(([value, key]) => ({ label: t(key), value })),
+      sort: true,
+    },
+  },
+})
 
 export const nameField: Field = {
   context: { entity: 'entity' },

@@ -36,6 +36,11 @@ export const entityId = (domain = '\\w+') =>
 
 export const hiddenDevices = z._default(z.array(z.string()), [])
 
+/**
+ * Device ids or entity domains that a card does not report.
+ */
+export const ignored = z._default(z.array(z.string()), [])
+
 export const humidityLimit = z.number().check(z.minimum(driestLimit), z.maximum(100))
 
 export const humidityLimits = z._default(

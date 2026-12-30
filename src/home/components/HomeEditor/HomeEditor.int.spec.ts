@@ -26,6 +26,9 @@ describe('<porcelain-home-editor>', () => {
     'Energy sensor of the home',
     'Low battery from',
     'Humidity limits per room',
+    'Show Needs attention',
+    'Kinds not in Needs attention',
+    'Devices not in Needs attention',
   ])('offers the option %s', async name => {
     const editor = new HomeEditor()
     editor.hass = createTestHass()

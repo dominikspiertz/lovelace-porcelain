@@ -5,6 +5,7 @@ import {
   entityId,
   hiddenDevices,
   humidityLimits,
+  ignored,
 } from '../../shared/utils/schemas'
 
 export const homeSchema = z.object({
@@ -14,6 +15,9 @@ export const homeSchema = z.object({
   hidden_areas: areaIds,
   hidden_devices: z.optional(hiddenDevices),
   humidity_limits: z.optional(humidityLimits),
+  ignored_devices: z.optional(ignored),
+  ignored_domains: z.optional(ignored),
   lamp: z.optional(entityId('light')),
   power_entity: z.optional(entityId('sensor')),
+  show_attention: z.optional(z.boolean()),
 })

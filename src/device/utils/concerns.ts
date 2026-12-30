@@ -1,3 +1,4 @@
+import { computeDomain } from 'custom-card-helpers'
 import { t } from '../../shared/i18n/i18n'
 import { isReachable, readNumber } from '../../shared/utils/entities'
 import { formatName, formatState } from '../../shared/utils/format'
@@ -7,7 +8,7 @@ import { Level } from '../../shared/utils/level.types'
 import { findAreaId, findClimateRooms } from '../../shared/utils/rooms'
 import type { Room } from '../../shared/utils/rooms.types'
 import type { HumidityLimits } from '../../shared/utils/schemas.types'
-import type { Concern, ConcernLimits, Watched } from './concerns.types'
+import type { Concern, ConcernLimits, LeftOut, Watched } from './concerns.types'
 import { createDeviceEntry, findHomeDevices, readDeviceHealth } from './devices'
 import type { HomeDevice } from './devices.types'
 
@@ -71,15 +72,26 @@ const findWeakDevices = (hass: Hass, devices: HomeDevice[], batteryLevel: number
     })
     .filter(({ urgency }) => urgency > 0)
 
-export const findWatched = (hass: Hass, hiddenDevices: string[]): Watched => ({
+/**
+ * The kind of a device is that of its main control: a plug that also measures power is a switch.
+ */
+const isIgnored = (
+  { id, mainId }: HomeDevice,
+  { ignoredDevices, ignoredDomains }: LeftOut
+): boolean =>
+  ignoredDevices.includes(id) || (!!mainId && ignoredDomains.includes(computeDomain(mainId)))
+
+export const findWatched = (hass: Hass, leftOut: LeftOut): Watched => ({
   alarms: Object.values(hass.entities).filter(
     ({ device_id: deviceId, entity_id: id, hidden }) =>
       id.startsWith('binary_sensor.') &&
       alarmClasses.has(hass.states[id]?.attributes.device_class ?? '') &&
       !hidden &&
-      !hiddenDevices.includes(deviceId ?? '')
+      !leftOut.hiddenDevices.includes(deviceId ?? '')
   ),
-  devices: findHomeDevices(hass).filter(({ id }) => !hiddenDevices.includes(id)),
+  devices: findHomeDevices(hass).filter(
+    device => !(leftOut.hiddenDevices.includes(device.id) || isIgnored(device, leftOut))
+  ),
   rooms: findClimateRooms(hass),
 })
 

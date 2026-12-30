@@ -14,8 +14,15 @@ The pencil opens these options. All of them are optional.
 | `hidden_areas`    | All rooms are shown                                                          |
 | `hidden_devices`  | All devices are shown                                                        |
 | `humidity_limits` | 60 % in every room                                                           |
+| `ignored_devices` | Needs attention reports all devices                                          |
+| `ignored_domains` | Needs attention reports all kinds of devices                                 |
 | `lamp`            | The first favorite or lamp that can change its color or warmth gets the dial |
 | `power_entity`    | The power sensor that belongs to the energy meter                            |
+| `show_attention`  | Needs attention is shown                                                     |
+
+`hidden_devices` removes a device from Home altogether. `ignored_devices` and `ignored_domains`
+only leave it out of Needs attention: its tile stays, and its alarms still show
+([details](cards.md)).
 
 To move, add or remove single cards, open the pencil, then the menu (⋮) and **Take control**. Home
 becomes a normal dashboard with sections and cards that you edit like any other.
