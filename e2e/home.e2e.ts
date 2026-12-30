@@ -11,6 +11,15 @@ test.describe('Home in the test home', () => {
     await expect(dial).toHaveAttribute('aria-valuetext', /^\d+ Kelvin$/u)
   })
 
+  test('colors the warmth scale from cold to warm', async ({ page }) => {
+    // A tick has no role and no name, so it is found by its element.
+    const ticks = page.getByRole('slider', { name: 'Warmth' }).locator('line')
+
+    // The made-up lamps reach from 2200 to 4000 Kelvin.
+    await expect(ticks.first()).toHaveCSS('stroke', 'rgb(255, 206, 166)')
+    await expect(ticks.last()).toHaveCSS('stroke', 'rgb(255, 146, 39)')
+  })
+
   // The browsers share one kettle.
   test('switches a device', { lock: 'kettle' }, async ({ page }) => {
     const kettle = page.getByRole('switch', { name: 'Kettle' })

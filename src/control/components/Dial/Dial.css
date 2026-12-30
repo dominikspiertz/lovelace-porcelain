@@ -87,6 +87,10 @@
 
       stroke: var(--dial-hue-color);
     }
+
+    &--kelvin {
+      stroke: var(--kelvin-color);
+    }
   }
 
   &__knob {

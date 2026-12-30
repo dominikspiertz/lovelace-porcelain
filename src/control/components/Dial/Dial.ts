@@ -17,9 +17,10 @@ import { findExample, isReachable } from '../../../shared/utils/entities'
 import { emptyValue, formatName, formatState } from '../../../shared/utils/format'
 import type { Hass } from '../../../shared/utils/hass.types'
 import { findLightModes } from '../../../shared/utils/light-modes'
-import type { LightMode } from '../../../shared/utils/light-modes.types'
+import type { LightMode, Range } from '../../../shared/utils/light-modes.types'
 import { LightModeId, LightUnit } from '../../../shared/utils/light-modes.types'
 import { moveByKey } from '../../../shared/utils/slider'
+import { kelvinToRgb } from '../../utils/kelvin'
 import { followDrag, pointToRatio, toPoint, toRatio, toValue } from '../../utils/scale'
 import css, { styles } from './Dial.css'
 import { dialSchema } from './Dial.schema'
@@ -37,6 +38,9 @@ const fullTurn = 360
  * The stylesheet makes the color of a hue from this variable.
  */
 const toHueStyle = (hue: number) => styleMap({ '--pc-hue': String(hue) })
+
+const toKelvinStyle = (at: number, scale: Range) =>
+  styleMap({ '--pc-kelvin-color': `rgb(${kelvinToRgb(toValue(at, scale)).join(' ')})` })
 
 /**
  * How far from the middle the ticks begin and end, and where the dot moves, in units of the drawing.
@@ -193,20 +197,22 @@ export class Dial extends Card<DialConfig> {
     return pointToRatio(clientX - left - width / 2, clientY - top - height / 2)
   }
 
-  #renderTicks(): SVGTemplateResult[] {
-    // The color scale shows every hue at its place, the others fill up to the value.
-    const isHue = this.#mode?.id === LightModeId.Color
-    const lit = isHue ? -1 : (this.#ratio ?? -1)
+  #renderTicks({ id, range: scale }: LightMode): SVGTemplateResult[] {
+    // The scales of color and warmth show each value at its place, the others fill up to the value.
+    const isHue = id === LightModeId.Color
+    const isKelvin = id === LightModeId.Warmth
+    const lit = isHue || isKelvin ? -1 : (this.#ratio ?? -1)
 
     return range(tickCount).map(index => {
       const at = index / (tickCount - 1)
       const from = toPoint(at, at <= lit ? radius.tickLit : radius.tick)
       const to = toPoint(at, radius.tickEnd)
+      const tone = isHue ? toHueStyle(at * fullTurn) : isKelvin && toKelvinStyle(at, scale)
 
       return svg`
         <line
-          class=${clsx(css.dialTick, at <= lit && css.dialTickLit, isHue && css.dialTickHue)}
-          style=${isHue ? toHueStyle(at * fullTurn) : nothing}
+          class=${clsx(css.dialTick, at <= lit && css.dialTickLit, isHue && css.dialTickHue, isKelvin && css.dialTickKelvin)}
+          style=${tone || nothing}
           x1=${from.x} y1=${from.y} x2=${to.x} y2=${to.y}
         />
       `
@@ -284,7 +290,7 @@ export class Dial extends Card<DialConfig> {
         @pointerup=${this.#commit}
       >
         <svg class=${css.dialRing} viewBox="-135 -135 270 270" aria-hidden="true">
-          ${this.#renderTicks()}
+          ${this.#renderTicks(mode)}
           ${isKnown ? svg`<circle cx=${dot.x} cy=${dot.y} r="4" />` : nothing}
         </svg>
         ${this.#renderKnob(id, unitText, tone)}
