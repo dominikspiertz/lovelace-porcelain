@@ -45,7 +45,7 @@ test:e2e:
   variables:
     HOME_ASSISTANT_URL: http://127.0.0.1:8123
   # One worker needs far more than the 20 minutes of the component. GitLab has no "no limit".
-  timeout: 3 hours
+  timeout: 1 hour
 
 # A newer commit stops the browser tests of the older one.
 workflow:
