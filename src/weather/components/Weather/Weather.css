@@ -35,6 +35,15 @@
     padding-block-start: var(--space-xs);
   }
 
+  /* A line breaks between two details, never inside one, and the dot stays with the one before. */
+  &__detail {
+    display: inline-block;
+
+    &:not(:last-child)::after {
+      content: "\00a0·";
+    }
+  }
+
   &__sign {
     --icon-size: var(--size-icon-hero);
     --line: var(--line-hero);

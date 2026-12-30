@@ -82,7 +82,11 @@ export class Weather extends Card<WeatherConfig> {
         : t('amountToday', { value: formatAmount(this.hass, precipitation, unit) }),
     ]
 
-    return html`<small data-date=${forecast.datetime}>${parts.filter(Boolean).join(' · ')}</small>`
+    return html`
+      <small data-date=${forecast.datetime}>
+        ${parts.filter(Boolean).map(part => html`<span class=${css.weatherDetail}>${part}</span> `)}
+      </small>
+    `
   }
 
   #renderOutlook(entity: HassEntityState): TemplateResult | typeof nothing {
