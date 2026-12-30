@@ -27,6 +27,15 @@ export class EntryList extends LitElement {
 
   @property({ attribute: false }) entries: Entry[] = []
 
+  /**
+   * How many columns the width makes room for, also those that no entry stands in.
+   */
+  countColumns(): number {
+    const list = this.renderRoot?.querySelector('ul')
+
+    return list ? getComputedStyle(list).gridTemplateColumns.split(' ').length : 1
+  }
+
   protected override render(): TemplateResult {
     return html`
       <ul class=${css.entriesList}>

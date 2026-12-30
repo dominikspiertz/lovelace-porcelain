@@ -14,15 +14,11 @@ import {
 import type { ConfigForm } from '../../../shared/utils/editor.types'
 import { findConcerns, findWatched } from '../../utils/concerns'
 import type { Concern, Watched } from '../../utils/concerns.types'
+import { countShown } from '../../utils/shown'
 import css, { styles } from './Attention.css'
 import { attentionSchema } from './Attention.schema'
 import type { AttentionConfig } from './Attention.types'
 import '../EntryList/EntryList'
-
-/**
- * One row on a wide screen, and on a phone little enough to keep the controls in sight.
- */
-const shownAtFirst = 3
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -48,6 +44,10 @@ export class Attention extends Card<AttentionConfig> {
     rows: 'auto',
   }
   @state() private isExpanded = false
+  @state() private columns = 1
+  readonly #observer = new ResizeObserver(() => {
+    this.columns = this.renderRoot.querySelector('porcelain-entry-list')?.countColumns() ?? 1
+  })
   #concerns: Concern[] = []
   #watched: Watched = { alarms: [], devices: [], rooms: [] }
 
@@ -55,8 +55,18 @@ export class Attention extends Card<AttentionConfig> {
     return createConfigForm(batteryLevelField, hiddenDevicesField, createHumidityLimitsField())
   }
 
+  override connectedCallback(): void {
+    super.connectedCallback()
+    this.#observer.observe(this)
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback()
+    this.#observer.disconnect()
+  }
+
   override getCardSize(): number {
-    return 1 + Math.min(this.#concerns.length, shownAtFirst)
+    return 1 + Math.min(this.#concerns.length, countShown(1))
   }
 
   protected override get entityIds(): string[] {
@@ -92,7 +102,8 @@ export class Attention extends Card<AttentionConfig> {
   protected override render(): TemplateResult {
     const { isExpanded } = this
     const count = this.#concerns.length
-    const entries = isExpanded ? this.#concerns : this.#concerns.slice(0, shownAtFirst)
+    const shown = countShown(this.columns)
+    const entries = isExpanded ? this.#concerns : this.#concerns.slice(0, shown)
 
     return html`
       <h2 class=${css.attentionHeading}>${t('attention')}</h2>
@@ -108,7 +119,7 @@ export class Attention extends Card<AttentionConfig> {
             : html`<p class=${css.attentionMessage}>${t('nothingToDo')}</p>`
         }
         ${
-          count > shownAtFirst
+          count > shown
             ? html`
               <button
                 type="button"
