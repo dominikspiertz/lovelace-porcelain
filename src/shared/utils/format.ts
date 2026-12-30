@@ -14,14 +14,25 @@ const createEntity = (state: string, unit: string): HassEntityState => ({
 
 export const emptyValue = '–'
 
-export const formatState = (hass: Hass, entity: HassEntityState | undefined): string =>
-  entity ? hass.formatEntityState(entity) : hass.localize('ui.card.common.entity_not_found')
-
 /**
  * Writes a calculated number the way Home Assistant writes the state of a sensor.
  */
 export const formatReading = (hass: Hass, reading: number, unit: string, digits = 0): string =>
   hass.formatEntityState(createEntity(reading.toFixed(digits), unit))
+
+export const formatState = (hass: Hass, entity: HassEntityState | undefined): string => {
+  if (!entity) {
+    return hass.localize('ui.card.common.entity_not_found')
+  }
+
+  const { device_class: deviceClass, unit_of_measurement: unit = '' } = entity.attributes
+  const humidity = deviceClass === 'humidity' ? Number.parseFloat(entity.state) : Number.NaN
+  // Tenths of a percent of humidity are noise. A precision set in Home Assistant still counts.
+  const isRounded =
+    Number.isFinite(humidity) && hass.entities[entity.entity_id]?.display_precision === undefined
+
+  return isRounded ? formatReading(hass, humidity, unit) : hass.formatEntityState(entity)
+}
 
 /**
  * The lowest and the highest reading with one unit, or a single one when both read the same.

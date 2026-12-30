@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { formatName, formatSpan } from './format'
+import { formatName, formatSpan, formatState } from './format'
 import type { Name } from './schemas.types'
 import { createTestEntity, createTestHass } from './testing/hass.fixtures'
 
@@ -30,6 +30,28 @@ describe('format', () => {
       const result = formatName(createTestHass(), lamp, { type: 'device' })
 
       expect(result).toBe('Desk lamp')
+    })
+  })
+
+  describe('formatState', () => {
+    const humidity = createTestEntity({
+      attributes: { device_class: 'humidity', unit_of_measurement: '%' },
+      entity_id: 'sensor.a',
+      state: '72.03',
+    })
+
+    it('writes humidity without decimals', () => {
+      const result = formatState(createTestHass(), humidity)
+
+      expect(result).toBe('72%')
+    })
+
+    it('keeps the precision chosen in Home Assistant', () => {
+      const entities = { 'sensor.a': { display_precision: 2, entity_id: 'sensor.a' } }
+
+      const result = formatState(createTestHass({ entities }), humidity)
+
+      expect(result).toContain('72.03')
     })
   })
 

@@ -23,7 +23,13 @@ export interface HassDevice
  */
 export type HassRegistryEntity = Pick<
   EntityRegistryDisplayEntry,
-  'area_id' | 'device_id' | 'entity_category' | 'entity_id' | 'hidden' | 'icon'
+  | 'area_id'
+  | 'device_id'
+  | 'display_precision'
+  | 'entity_category'
+  | 'entity_id'
+  | 'hidden'
+  | 'icon'
 >
 
 /**
