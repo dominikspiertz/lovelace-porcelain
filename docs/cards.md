@@ -48,7 +48,9 @@ type: custom:porcelain-attention
 - **Rooms and climate:** without `areas` they show every room with a reading. If a room has no chosen
   sensor but exactly one that fits, that one is used.
 - **Climate:** all rooms are drawn to the same scale, each around its own middle, so a restless curve is
-  a restless room. A month shows the lowest to the highest reading of each day.
+  a restless room. A month shows the lowest to the highest reading of each day. While a room is above
+  its humidity limit, its name says for how many hours in a row, counted from the hourly readings in
+  the range shown. A missing hour starts the count again.
 - **Climate and energy history:** move along a chart with the mouse, a finger or the arrow keys to read
   any point in time. The page still scrolls up and down under the finger.
 - **Energy history:** the average leaves out the running day or month and the one in which the readings

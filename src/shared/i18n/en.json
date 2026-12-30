@@ -75,7 +75,7 @@
   "history": "History",
   "home": "Home",
   "homeDescription": "Your rooms, what needs attention, energy and climate",
-  "hoursAbove": "above {{limit}}",
+  "hoursAbove": "above {{limit}} in a row",
   "humid": "Humid",
   "humidityLimit": "Humid above",
   "humidityLimits": "Humidity limits per room",

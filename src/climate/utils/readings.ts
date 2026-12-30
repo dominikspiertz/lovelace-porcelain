@@ -1,8 +1,9 @@
+import { hoursToMilliseconds } from 'date-fns'
 import { mean } from 'es-toolkit'
 import type { Extremes } from '../../shared/utils/format.types'
 import type { Slots } from '../../shared/utils/slots.types'
 import type { StatisticRow } from '../../shared/utils/statistics.types'
-import type { HoursAbove, SlotReading, SlotReadings } from './readings.types'
+import type { RunAbove, SlotReading, SlotReadings } from './readings.types'
 
 export const findExtremes = (readings: (Extremes | undefined)[]): Extremes | undefined => {
   const knownReadings = readings.filter(reading => !!reading)
@@ -33,15 +34,36 @@ export const readSlots = (rows: StatisticRow[], { count, findSlot }: Slots): Slo
 }
 
 /**
- * How many hours were above the limit, and the most humid of them.
+ * The newest hour appears a few minutes after it is over. A later row is missing.
  */
-export const findHoursAbove = (
+const newestAge = hoursToMilliseconds(2)
+
+/**
+ * For how many hours without a break the room is above the limit, and the most humid of them. And
+ * whether it was above at any time that the chart shows.
+ */
+export const findRunAbove = (
   rows: StatisticRow[],
   { findSlot }: Slots,
   limit: number
-): HoursAbove => {
-  const means = rows.filter(row => findSlot(row) >= 0).map(row => row.mean ?? 0)
-  const meansAbove = means.filter(average => average > limit)
+): RunAbove => {
+  const shownRows = rows.filter(row => findSlot(row) >= 0)
+  const run: number[] = []
+  let next = Date.now() - newestAge
 
-  return { count: meansAbove.length, peak: Math.max(...meansAbove) }
+  // From the newest hour back to where the humidity rose above the limit, or a row is missing.
+  for (const { end, mean: average, start } of shownRows.toReversed()) {
+    if (end < next || typeof average !== 'number' || average <= limit) {
+      break
+    }
+
+    run.push(average)
+    next = start
+  }
+
+  return {
+    count: run.length,
+    peak: Math.max(...run),
+    wasAbove: shownRows.some(row => (row.mean ?? 0) > limit),
+  }
 }

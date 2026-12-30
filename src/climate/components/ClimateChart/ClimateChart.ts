@@ -14,7 +14,7 @@ import type { HumidityLimits } from '../../../shared/utils/schemas.types'
 import type { Slots } from '../../../shared/utils/slots.types'
 import { SlotUnit } from '../../../shared/utils/slots.types'
 import { hasLongWord } from '../../utils/names'
-import { findExtremes, findHoursAbove, readSlots } from '../../utils/readings'
+import { findExtremes, findRunAbove, readSlots } from '../../utils/readings'
 import css, { styles } from './ClimateChart.css'
 import type { ClimateKindOptions, ClimateReadings, RoomTrace } from './ClimateChart.types'
 import '../../../shared/components/Scrub/Scrub'
@@ -87,8 +87,10 @@ export class ClimateChart extends LitElement {
     const { entityId, limit, name, readings, rows } = trace
     const isEmpty = history && !findExtremes(readings)
 
-    const hours =
-      history && limit ? findHoursAbove(rows, history.slots, limit) : { count: 0, peak: 0 }
+    const run =
+      history && limit
+        ? findRunAbove(rows, history.slots, limit)
+        : { count: 0, peak: 0, wasAbove: false }
 
     return html`
       <div class=${css.chartRow}>
@@ -98,11 +100,11 @@ export class ClimateChart extends LitElement {
             ${isEmpty ? t('noData') : this.#formatValue(trace, index)}
           </span>
           ${
-            hours.count > 0
+            run.count > 0
               ? html`
                 <small>
-                  <span data-level=${findHumidityLevel(hours.peak, limit)?.level ?? nothing}
-                    >${formatReading(hass, hours.count, 'h')}</span
+                  <span data-level=${findHumidityLevel(run.peak, limit)?.level ?? nothing}
+                    >${formatReading(hass, run.count, 'h')}</span
                   >
                   ${t('hoursAbove', { limit: formatReading(hass, limit ?? 0, '%') })}
                 </small>
@@ -112,7 +114,7 @@ export class ClimateChart extends LitElement {
         </button>
         <porcelain-trace
           .isDaily=${history?.slots.unit === SlotUnit.Day}
-          .isLimitShown=${hours.count > 0}
+          .isLimitShown=${run.wasAbove}
           .limit=${limit}
           .readings=${readings}
           .span=${span}

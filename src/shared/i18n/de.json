@@ -75,7 +75,7 @@
   "history": "Verlauf",
   "home": "Zuhause",
   "homeDescription": "Deine Räume, was Aufmerksamkeit braucht, Energie und Klima",
-  "hoursAbove": "über {{limit}}",
+  "hoursAbove": "am Stück über {{limit}}",
   "humid": "Feucht",
   "humidityLimit": "Feucht über",
   "humidityLimits": "Feuchtegrenze pro Raum",

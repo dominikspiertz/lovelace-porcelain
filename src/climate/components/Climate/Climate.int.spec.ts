@@ -65,12 +65,12 @@ describe('<porcelain-climate>', () => {
     expect(room).toBeEnabled()
   })
 
-  it('counts the hours in which the room was humid', async () => {
+  it('says for how long the room has been humid', async () => {
     const hass = createTestHass(home)
     spyOn(hass, 'callWS').mockResolvedValueOnce(statistics)
 
     await renderCard(new Climate(), {}, hass)
-    const room = await screen.findByShadowRole('button', { name: /1 h above 60%$/u })
+    const room = await screen.findByShadowRole('button', { name: /1 h above 60% in a row$/u })
 
     expect(room).toBeEnabled()
   })

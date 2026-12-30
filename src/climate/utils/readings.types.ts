@@ -9,7 +9,8 @@ export interface SlotReading extends Extremes {
  */
 export type SlotReadings = (SlotReading | undefined)[]
 
-export interface HoursAbove {
+export interface RunAbove {
   count: number
   peak: number
+  wasAbove: boolean
 }
