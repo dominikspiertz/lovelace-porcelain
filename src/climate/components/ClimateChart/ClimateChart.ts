@@ -7,7 +7,7 @@ import { styles as base } from '../../../shared/theme/base.css'
 import { styles as card } from '../../../shared/theme/card.css'
 import { emptyValue, formatReading, formatSpan } from '../../../shared/utils/format'
 import type { Hass } from '../../../shared/utils/hass.types'
-import { findHumidityLevel, findHumidityLimit } from '../../../shared/utils/humidity'
+import { findHumidityLimit } from '../../../shared/utils/humidity'
 import type { Room } from '../../../shared/utils/rooms.types'
 import { ClimateKind } from '../../../shared/utils/rooms.types'
 import type { HumidityLimits } from '../../../shared/utils/schemas.types'
@@ -90,7 +90,7 @@ export class ClimateChart extends LitElement {
     const run =
       history && limit
         ? findRunAbove(rows, history.slots, limit)
-        : { count: 0, peak: 0, wasAbove: false }
+        : { count: 0, stage: undefined, wasAbove: false }
 
     return html`
       <div class=${css.chartRow}>
@@ -100,13 +100,13 @@ export class ClimateChart extends LitElement {
             ${isEmpty ? t('noData') : this.#formatValue(trace, index)}
           </span>
           ${
-            run.count > 0
+            run.stage
               ? html`
                 <small>
-                  <span data-level=${findHumidityLevel(run.peak, limit)?.level ?? nothing}
+                  <span data-level=${run.stage.level}
                     >${formatReading(hass, run.count, 'h')}</span
                   >
-                  ${t('hoursAbove', { limit: formatReading(hass, limit ?? 0, '%') })}
+                  ${t('hoursAbove', { limit: formatReading(hass, run.stage.threshold, '%') })}
                 </small>
               `
               : nothing

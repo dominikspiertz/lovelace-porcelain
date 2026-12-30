@@ -1,9 +1,11 @@
 import { hoursToMilliseconds } from 'date-fns'
 import { mean } from 'es-toolkit'
 import type { Extremes } from '../../shared/utils/format.types'
+import { findHumidityBorders } from '../../shared/utils/humidity'
+import { Level } from '../../shared/utils/level.types'
 import type { Slots } from '../../shared/utils/slots.types'
 import type { StatisticRow } from '../../shared/utils/statistics.types'
-import type { RunAbove, SlotReading, SlotReadings } from './readings.types'
+import type { RunAbove, RunStage, SlotReading, SlotReadings } from './readings.types'
 
 export const findExtremes = (readings: (Extremes | undefined)[]): Extremes | undefined => {
   const knownReadings = readings.filter(reading => !!reading)
@@ -39,8 +41,21 @@ export const readSlots = (rows: StatisticRow[], { count, findSlot }: Slots): Slo
 const newestAge = hoursToMilliseconds(2)
 
 /**
- * For how many hours without a break the room is above the limit, and the most humid of them. And
- * whether it was above at any time that the chart shows.
+ * Humid or too humid, undefined up to the limit.
+ */
+const findStage = (percent: number, limit: number): RunStage | undefined => {
+  const [severelyHumid] = findHumidityBorders(limit)
+
+  if (percent > severelyHumid) {
+    return { level: Level.Danger, threshold: severelyHumid }
+  }
+
+  return percent > limit ? { level: Level.Warning, threshold: limit } : undefined
+}
+
+/**
+ * For how many hours without a break the room has been as humid as it is now: above the limit, or
+ * far above it. And whether it was above the limit at any time that the chart shows.
  */
 export const findRunAbove = (
   rows: StatisticRow[],
@@ -48,22 +63,22 @@ export const findRunAbove = (
   limit: number
 ): RunAbove => {
   const shownRows = rows.filter(row => findSlot(row) >= 0)
-  const run: number[] = []
+  let stage: RunStage | undefined
+  let count = 0
   let next = Date.now() - newestAge
 
-  // From the newest hour back to where the humidity rose above the limit, or a row is missing.
+  // From the newest hour back to where the stage changed, or a row is missing.
   for (const { end, mean: average, start } of shownRows.toReversed()) {
-    if (end < next || typeof average !== 'number' || average <= limit) {
+    const found = end >= next && typeof average === 'number' ? findStage(average, limit) : undefined
+
+    if (!found || (stage && found.level !== stage.level)) {
       break
     }
 
-    run.push(average)
+    stage = found
+    count += 1
     next = start
   }
 
-  return {
-    count: run.length,
-    peak: Math.max(...run),
-    wasAbove: shownRows.some(row => (row.mean ?? 0) > limit),
-  }
+  return { count, stage, wasAbove: shownRows.some(row => (row.mean ?? 0) > limit) }
 }

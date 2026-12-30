@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, setSystemTime } from 'bun:test'
 import { hoursToMilliseconds } from 'date-fns'
+import { Level } from '../../shared/utils/level.types'
 import { createSlots } from '../../shared/utils/slots'
 import { SlotUnit } from '../../shared/utils/slots.types'
 import { createTestHass } from '../../shared/utils/testing/hass.fixtures'
@@ -39,9 +40,9 @@ describe('readings', () => {
       setSystemTime()
     })
 
-    it('counts only the hours since the humidity last rose, and finds their most humid', () => {
+    it('counts only the hours since the humidity last rose', () => {
       const rows = [
-        { end: hourMs, mean: 80, start: 0 },
+        { end: hourMs, mean: 65, start: 0 },
         { end: 2 * hourMs, mean: 55, start: hourMs },
         { end: 3 * hourMs, mean: 65, start: 2 * hourMs },
         { end: 4 * hourMs, mean: 62, start: 3 * hourMs },
@@ -49,7 +50,32 @@ describe('readings', () => {
 
       const result = findRunAbove(rows, slots, 60)
 
-      expect(result).toEqual({ count: 2, peak: 65, wasAbove: true })
+      expect(result).toEqual({
+        count: 2,
+        stage: { level: Level.Warning, threshold: 60 },
+        wasAbove: true,
+      })
+    })
+
+    it.each([
+      ['far above the limit', [65, 75, 72], 2, { level: Level.Danger, threshold: 70 }],
+      [
+        'humid again after being far above',
+        [75, 65, 62],
+        2,
+        { level: Level.Warning, threshold: 60 },
+      ],
+      ['just at the threshold of too humid', [75, 70], 1, { level: Level.Warning, threshold: 60 }],
+    ])('counts the hours of the newest stage, %s', (_, means, count, stage) => {
+      const rows = means.map((mean, index) => {
+        const start = (4 - means.length + index) * hourMs
+
+        return { end: start + hourMs, mean, start }
+      })
+
+      const result = findRunAbove(rows, slots, 60)
+
+      expect(result).toMatchObject({ count, stage })
     })
 
     it('counts nothing once the room is at the limit again', () => {

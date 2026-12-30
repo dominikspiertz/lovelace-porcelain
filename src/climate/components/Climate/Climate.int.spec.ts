@@ -70,7 +70,7 @@ describe('<porcelain-climate>', () => {
     spyOn(hass, 'callWS').mockResolvedValueOnce(statistics)
 
     await renderCard(new Climate(), {}, hass)
-    const room = await screen.findByShadowRole('button', { name: /1 h above 60% in a row$/u })
+    const room = await screen.findByShadowRole('button', { name: /1 h above 70% in a row$/u })
 
     expect(room).toBeEnabled()
   })

@@ -49,8 +49,9 @@ type: custom:porcelain-attention
   sensor but exactly one that fits, that one is used.
 - **Climate:** all rooms are drawn to the same scale, each around its own middle, so a restless curve is
   a restless room. A month shows the lowest to the highest reading of each day. While a room is above
-  its humidity limit, its name says for how many hours in a row, counted from the hourly readings in
-  the range shown. A missing hour starts the count again.
+  its humidity limit, its name says for how many hours in a row: above the limit in amber, or, once it
+  is more than 10 % above it, above that in red. Only the hours of the stage it is in now count, from
+  the hourly readings in the range shown. Another stage or a missing hour starts the count again.
 - **Climate and energy history:** move along a chart with the mouse, a finger or the arrow keys to read
   any point in time. The page still scrolls up and down under the finger.
 - **Energy history:** the average leaves out the running day or month and the one in which the readings
