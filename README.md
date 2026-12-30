@@ -1,6 +1,6 @@
 # Porcelain
 
-A calm, white (and dark) theme for Home Assistant with thirteen optional cards and a Home dashboard
+A calm, white (and dark) theme for Home Assistant with sixteen optional cards and a Home dashboard
 that builds itself from your rooms.
 Built for Home Assistant 2026.12.3.
 
@@ -170,7 +170,7 @@ The options, and how to take control of single cards, are in [docs/home.md](docs
 
 ## The cards
 
-All thirteen are in the card picker, have a visual editor and also work in your own dashboards.
+All sixteen are in the card picker, have a visual editor and also work in your own dashboards.
 
 <table width="100%">
 <thead>
@@ -187,10 +187,13 @@ All thirteen are in the card picker, have a visual editor and also work in your 
 <tr><td><b>Dial</b></td><td>A lamp: color or warmth, and glow, as far as it supports them</td></tr>
 <tr><td><b>Energy</b></td><td>Energy this week against last week</td></tr>
 <tr><td><b>Energy history</b></td><td>Energy over 24 h, 30 days or 12 months, with the average</td></tr>
+<tr><td><b>Energy ranking</b></td><td>The rooms or devices that used the most in the chosen period</td></tr>
+<tr><td><b>Energy used</b></td><td>Energy and cost of a day, week, month or year, against the one before</td></tr>
 <tr><td><b>Greeting</b></td><td>Day and greeting</td></tr>
 <tr><td><b>Heading</b></td><td>A section heading</td></tr>
 <tr><td><b>Power</b></td><td>Power now and its recent history</td></tr>
 <tr><td><b>Rooms</b></td><td>Temperature and humidity of every room now</td></tr>
+<tr><td><b>Always running</b></td><td>An estimate of what runs all the time and what it costs</td></tr>
 <tr><td><b>Tile</b></td><td>A state or reading, or a device as a switch, slider or dial. Tap for details</td></tr>
 <tr><td><b>Weather</b></td><td>The weather now, the next hours and rain, or the week. Tap for details</td></tr>
 </tbody>

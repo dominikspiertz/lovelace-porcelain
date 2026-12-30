@@ -1,0 +1,64 @@
+.price-line {
+  &__add,
+  &__link {
+    color: var(--color-action);
+    font-weight: var(--font-weight-medium);
+  }
+
+  &__chevron {
+    --mdc-icon-size: var(--size-icon-sm);
+
+    flex: none;
+    inline-size: var(--size-icon-sm);
+  }
+
+  &__link {
+    align-items: center;
+    display: flex;
+    font-size: var(--font-size-sm);
+    inline-size: 100%;
+    justify-content: space-between;
+    min-block-size: var(--size-control);
+  }
+
+  &__label {
+    display: block;
+  }
+
+  &__name {
+    flex: 1 0 auto;
+    max-inline-size: 100%;
+  }
+
+  &__note {
+    border-block-start: var(--border);
+    padding-block: var(--space-sm);
+  }
+
+  /* The value moves below its name, still on the right, when both do not fit. */
+
+  /* A line above every row, also above the first one, sets the price apart. */
+  &__row {
+    align-items: center;
+    border-block-start: var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    gap: 0 var(--space);
+    inline-size: 100%;
+    justify-content: space-between;
+    min-block-size: var(--size-control);
+    padding-block: var(--space-sm);
+  }
+
+  &__value {
+    align-items: center;
+    display: flex;
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight);
+    gap: var(--space-xs);
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+}

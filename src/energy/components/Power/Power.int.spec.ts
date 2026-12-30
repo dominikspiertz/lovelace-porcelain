@@ -73,6 +73,18 @@ describe('<porcelain-power>', () => {
     expect(stat).toBeInTheDocument()
   })
 
+  it('leads where the card says', async () => {
+    const user = userEvent.setup()
+    const push = spyOn(globalThis.history, 'pushState')
+    const hass = createTestHass({ states })
+    spyOn(hass, 'callWS').mockResolvedValueOnce({})
+
+    await renderCard(new Power(), { ...config, navigation_path: '/porcelain/energy' }, hass)
+    await user.click(screen.getByShadowRole('button'))
+
+    expect(push.mock.lastCall?.[2]).toBe('/porcelain/energy')
+  })
+
   it('asks for as many hours as chosen', async () => {
     const hass = createTestHass({ states })
     const callWs = spyOn(hass, 'callWS').mockResolvedValueOnce(history)

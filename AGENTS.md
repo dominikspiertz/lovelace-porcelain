@@ -1,7 +1,8 @@
 # AGENTS.md
 
-Porcelain is a theme for Home Assistant with thirteen optional cards (attention, climate, consumers,
-devices, lamp dial, energy, energy history, greeting, heading, power, rooms, tile, weather) and a
+Porcelain is a theme for Home Assistant with sixteen optional cards (attention, climate, consumers,
+devices, lamp dial, energy, energy history, energy ranking, energy used, greeting, heading, power,
+rooms, standby, tile, weather) and a
 strategy that builds the Home dashboard. It is meant to be installed by anyone, so nothing in `themes/` or `src/`
 may depend on one particular home.
 
@@ -136,7 +137,7 @@ may depend on one particular home.
 
 ## Rules
 
-- Use built-in cards wherever they can do the job well. Custom code is limited to the thirteen cards and the weather badge of Home.
+- Use built-in cards wherever they can do the job well. Custom code is limited to the sixteen cards and the weather badge of Home.
   The two history cards replaced Home Assistant's graphs, whose legend, grid and overlapping curves
   could not be read on a phone. Do not bring those back.
 - Home is generated, never listed: it contains no entity id that does not come from the registries, the

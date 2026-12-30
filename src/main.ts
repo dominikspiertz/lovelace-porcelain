@@ -13,6 +13,9 @@ import './energy/components/Consumers/Consumers'
 import './energy/components/Energy/Energy'
 import './energy/components/EnergyHistory/EnergyHistory'
 import './energy/components/Power/Power'
+import './energy/components/Ranking/Ranking'
+import './energy/components/Standby/Standby'
+import './energy/components/Usage/Usage'
 import './header/components/Greeting/Greeting'
 import './header/components/Heading/Heading'
 import './home/components/HomeStrategy/HomeStrategy'
@@ -33,8 +36,11 @@ const cards: Record<string, CardTexts> = {
   greeting: { description: 'cardGreetingInfo', name: 'cardGreeting' },
   heading: { description: 'cardHeadingInfo', name: 'cardHeading' },
   power: { description: 'cardPowerInfo', name: 'cardPower' },
+  ranking: { description: 'cardRankingInfo', name: 'cardRanking' },
   rooms: { description: 'cardRoomsInfo', name: 'cardRooms' },
+  standby: { description: 'cardStandbyInfo', name: 'cardStandby' },
   tile: { description: 'cardTileInfo', name: 'cardTile' },
+  usage: { description: 'cardUsageInfo', hasPreview: false, name: 'cardUsage' },
   weather: { description: 'cardWeatherInfo', name: 'cardWeather' },
 }
 

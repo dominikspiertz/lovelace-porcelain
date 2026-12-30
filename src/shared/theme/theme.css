@@ -28,6 +28,10 @@
     --theme-danger,
     color-mix(in oklab, var(--error-color), var(--primary-text-color) 25%)
   );
+  --color-good: var(
+    --theme-good,
+    color-mix(in oklab, var(--success-color), var(--primary-text-color) 45%)
+  );
   --color-handle: var(--white);
   --color-mark: var(--theme-mark, var(--secondary-text-color));
   --color-raised: var(--theme-raised, var(--card-background-color));

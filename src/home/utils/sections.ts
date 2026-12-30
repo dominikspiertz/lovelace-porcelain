@@ -151,11 +151,12 @@ const pickMeters = (ids: string[]): { entity?: string; meters?: string[] } =>
  */
 export const createFiguresSections = (content: HomeContent): Section[] => {
   const { energy, power } = content.meters
+  const link = content.energyTab && { navigation_path: content.energyTab.path }
   const hasClimate = content.climateAreas.length > 0
 
   const cards = [
-    ...(power ? [{ ...pickMeters(power), type: 'custom:porcelain-power' }] : []),
-    ...(energy ? [{ ...pickMeters(energy), type: 'custom:porcelain-energy' }] : []),
+    ...(power ? [{ ...pickMeters(power), ...link, type: 'custom:porcelain-power' }] : []),
+    ...(energy ? [{ ...pickMeters(energy), ...link, type: 'custom:porcelain-energy' }] : []),
     ...(hasClimate ? [createClimateCard('custom:porcelain-rooms', content)] : []),
   ]
 
@@ -189,3 +190,33 @@ export const createAirSection = (hass: Hass, entities: HassRegistryEntity[]): Se
   ],
   type: 'grid',
 })
+
+/**
+ * The Energy view: power now, the chosen period, who used it and what always runs.
+ */
+export const createEnergySections = ({ energyTab, meters: { power } }: HomeContent): Section[] => {
+  const createSection = (
+    title: string,
+    card: LovelaceCardConfig,
+    options: Partial<Section> = {},
+    heading: Record<string, unknown> = {}
+  ): Section => ({
+    ...options,
+    cards: [{ name: title, plain: true, ...heading, type: 'custom:porcelain-heading' }, card],
+    type: 'grid',
+  })
+
+  const createRanking = (title: string, by: string): Section =>
+    createSection(title, { by, type: 'custom:porcelain-ranking' }, {}, { period: true })
+
+  return [
+    ...(power
+      ? [createSection(t('nowTitle'), { ...pickMeters(power), type: 'custom:porcelain-power' })]
+      : []),
+    createSection(t('used'), { type: 'custom:porcelain-usage' }, { column_span: 2 }),
+    ...(energyTab?.hasUsers
+      ? [createRanking(t('rooms'), 'room'), createRanking(t('biggestUsers'), 'device')]
+      : []),
+    createSection(t('alwaysRunning'), { type: 'custom:porcelain-standby' }),
+  ]
+}

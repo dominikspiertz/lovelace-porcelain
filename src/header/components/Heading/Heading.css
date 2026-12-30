@@ -1,7 +1,19 @@
 .heading {
+  align-items: baseline;
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: space-between;
   padding-block-start: var(--space-lg);
 
   &--following {
     padding-block-start: var(--space-xl);
+  }
+
+  &--plain {
+    padding-block-start: 0;
+  }
+
+  &__period {
+    padding-inline: var(--space-xs);
   }
 }

@@ -11,6 +11,7 @@ import {
   createAirSection,
   createAttentionSection,
   createClimateCard,
+  createEnergySections,
   createFavoritesSection,
   createFiguresSections,
   createHeading,
@@ -19,10 +20,12 @@ import {
 } from './sections'
 import { findDeviceViews } from './views'
 
+export const energyPath = 'energy'
+
 const airDomains = new Set(['climate', 'fan', 'humidifier'])
 
 const createHomeView = (content: HomeContent): View => {
-  const { config, favorites, hass, meters, rooms } = content
+  const { config, energyTab, favorites, hass, meters, rooms } = content
   const views = findDeviceViews(content)
   const favoriteSections = favorites.length > 0 ? [createFavoritesSection(content, views)] : []
 
@@ -38,6 +41,9 @@ const createHomeView = (content: HomeContent): View => {
 
   const powerBadge = {
     ...(!!hass.panels.energy && createNavigation('/energy')),
+    ...(energyTab && {
+      tap_action: { action: 'navigate', navigation_path: energyTab.path },
+    }),
     entity: badgeMeter,
     icon: `${iconPrefix}bolt`,
     type: 'entity',
@@ -97,6 +103,15 @@ const createClimateView = (content: HomeContent): View => {
   }
 }
 
+const createEnergyView = (content: HomeContent): View => ({
+  dense_section_placement: true,
+  max_columns: pageColumns,
+  path: energyPath,
+  sections: createEnergySections(content),
+  title: t('energy'),
+  type: 'sections',
+})
+
 /**
  * Builds a plain dashboard out of what the home has. Whoever takes control of it gets ordinary
  * sections and cards.
@@ -104,7 +119,7 @@ const createClimateView = (content: HomeContent): View => {
 export const buildHome = (
   hass: Hass,
   config: HomeConfig,
-  { favorites, meters }: HomeChoice
+  { energyTab, favorites, meters }: HomeChoice
 ): { views: View[] } => {
   const isShown = (areaId: string): boolean => !config.hidden_areas?.includes(areaId)
   const controls = groupControlsByArea(hass, config.hidden_devices)
@@ -114,6 +129,7 @@ export const buildHome = (
       .map(({ id }) => id)
       .filter(isShown),
     config,
+    energyTab,
     favorites: favorites.filter(id => hass.states[id]),
     hass,
     meters,
@@ -131,6 +147,7 @@ export const buildHome = (
     views: [
       createHomeView(content),
       ...(content.climateAreas.length > 0 ? [createClimateView(content)] : []),
+      ...(energyTab ? [createEnergyView(content)] : []),
     ],
   }
 }

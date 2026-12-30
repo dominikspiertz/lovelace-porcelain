@@ -121,6 +121,41 @@ describe('home', () => {
       })
     })
 
+    const energyTab = { hasUsers: true, path: '/porcelain/energy' }
+
+    it('gives energy a view with its five sections', () => {
+      const meters = { power: ['sensor.power'] }
+
+      const { views } = buildHome(hass, {}, { energyTab, favorites: [], meters })
+
+      expect(views.at(-1)?.sections.map(({ cards }) => cards[1])).toMatchObject([
+        { entity: 'sensor.power', type: 'custom:porcelain-power' },
+        { type: 'custom:porcelain-usage' },
+        { by: 'room', type: 'custom:porcelain-ranking' },
+        { by: 'device', type: 'custom:porcelain-ranking' },
+        { type: 'custom:porcelain-standby' },
+      ])
+    })
+
+    it('leaves out the users and the power that one meter cannot show', () => {
+      const tab = { ...energyTab, hasUsers: false }
+
+      const { views } = buildHome(hass, {}, { energyTab: tab, favorites: [], meters: {} })
+
+      expect(views.at(-1)?.sections).toHaveLength(2)
+    })
+
+    it('leads from the power on Home to the energy view', () => {
+      const meters = { power: ['sensor.power'] }
+
+      const { views } = buildHome(hass, {}, { energyTab, favorites: [], meters })
+
+      expect([views[0]?.badges, views[0]?.sections.at(-1)?.cards[1]]).toMatchObject([
+        [{ tap_action: { navigation_path: '/porcelain/energy' } }],
+        { navigation_path: '/porcelain/energy' },
+      ])
+    })
+
     it('puts what changes the air beside its history', () => {
       const thermostat = createTestEntity({
         attributes: { hvac_modes: ['off', 'heat'] },

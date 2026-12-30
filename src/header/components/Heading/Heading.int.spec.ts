@@ -15,6 +15,14 @@ describe('<porcelain-heading>', () => {
     expect(heading).toHaveTextContent(text)
   })
 
+  it('names the chosen period beside it', async () => {
+    await renderCard(new Heading(), { name: 'Rooms', period: true, plain: true }, createTestHass())
+
+    const result = screen.getByShadowText('This week')
+
+    expect(result).toBeInTheDocument()
+  })
+
   it('refuses to be without a text', () => {
     const chooseNothing = () => new Heading().setConfig({})
     expect(chooseNothing).toThrow('name')

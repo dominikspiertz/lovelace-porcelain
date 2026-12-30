@@ -229,7 +229,7 @@ export class Energy extends Card<EnergyConfig> {
           class=${css.energyOpen}
           aria-label=${title}
           ?disabled=${!entity}
-          @click=${() => openMeters(this, hass, listMeters(config))}
+          @click=${() => openMeters(this, hass, listMeters(config), config.navigation_path)}
         ></button>
       </ha-card>
     `

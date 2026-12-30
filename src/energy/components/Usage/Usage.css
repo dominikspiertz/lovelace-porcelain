@@ -1,0 +1,111 @@
+.usage {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: minmax(0, 1fr);
+
+  &__change {
+    color: var(--color-text);
+    font-weight: var(--font-weight-medium);
+    white-space: nowrap;
+
+    &[data-level="danger"] {
+      color: var(--color-danger);
+    }
+
+    &[data-level="good"] {
+      color: var(--color-good);
+    }
+
+    &[data-level="warning"] {
+      color: var(--color-warning);
+    }
+  }
+
+  &__chart {
+    align-self: end;
+  }
+
+  &__comparison {
+    margin-block-start: var(--space-sm);
+    min-block-size: calc(var(--font-size-sm) * var(--line-height));
+  }
+
+  &__cost {
+    font-size: var(--font-size-xl);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-light);
+    letter-spacing: var(--tracking-tight);
+    line-height: var(--line-height-tight);
+    white-space: nowrap;
+  }
+
+  &__count {
+    margin-inline-start: auto;
+  }
+
+  &__figures {
+    min-inline-size: 0;
+  }
+
+  /* The cost moves below only when both do not fit side by side. */
+  &__head {
+    align-items: baseline;
+    column-gap: var(--space);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  &__price {
+    margin-block-start: var(--space);
+  }
+
+  &__source {
+    display: flex;
+    gap: var(--space);
+    justify-content: space-between;
+    margin-block-start: var(--space);
+  }
+
+  &__step {
+    block-size: var(--size-control);
+    display: grid;
+    inline-size: var(--size-control);
+    place-items: center;
+
+    &:disabled {
+      opacity: var(--opacity-faded);
+    }
+  }
+
+  &__stepper {
+    align-items: center;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    margin-block-start: var(--space-sm);
+    text-align: center;
+  }
+
+  &__unit {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-light);
+    letter-spacing: 0;
+    line-height: 0;
+    margin-inline-start: var(--space-xs);
+    vertical-align: var(--raise-unit);
+  }
+
+  &__value {
+    font-size: min(var(--font-size-figure), 17cqi);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-thin);
+    letter-spacing: var(--tracking-figure);
+    line-height: var(--line-height-none);
+    white-space: nowrap;
+  }
+
+  @container (width >= 40rem) {
+    gap: var(--space-xl);
+    grid-template-columns: minmax(var(--size-column), 1fr) minmax(0, 1.3fr);
+  }
+}

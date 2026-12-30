@@ -12,7 +12,7 @@ const prefix = 'pc-'
 /**
  * Variables that belong to Home Assistant keep their name.
  */
-const foreignPattern = /^--(?:card|divider|error|ha|mdc|primary|secondary|warning)-/u
+const foreignPattern = /^--(?:card|divider|error|ha|mdc|primary|secondary|success|warning)-/u
 
 const stylesheetPattern = /\.css$/u
 

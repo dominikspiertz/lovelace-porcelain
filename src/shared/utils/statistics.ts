@@ -7,7 +7,7 @@ import type { Statistics, StatisticsQuery } from './statistics.types'
  */
 const fetchStatistics = async (
   hass: Hass,
-  { ids, period = 'hour', start }: StatisticsQuery,
+  { end, ids, period = 'hour', start }: StatisticsQuery,
   options: object
 ): Promise<Statistics> => {
   if (ids.length === 0) {
@@ -16,6 +16,7 @@ const fetchStatistics = async (
 
   return await hass.callWS<Statistics>({
     ...options,
+    ...(end !== undefined && { end_time: new Date(Number(end)).toISOString() }),
     period,
     start_time: new Date(Number(start)).toISOString(),
     statistic_ids: ids,

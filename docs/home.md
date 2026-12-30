@@ -39,6 +39,12 @@ to the others. Of a device with several kinds of controls only the main one is s
 a room is under **No room**, and a helper without a room is left out. Media players are left out as
 well.
 
+## Energy
+
+With a meter in your energy settings, Home has a second or third view, **Energy**: the power now, the
+energy and cost of a day, week, month or year, the rooms and biggest users, and what always runs.
+Rooms and users need individual devices or several meters. The power figure on Home leads there.
+
 ## Views
 
 Home builds itself, and you can still choose how devices look. In the options of the dashboard,

@@ -10,6 +10,10 @@ export const meterOptions = {
   entity: z.optional(entityId('sensor')),
   meters: z.optional(z.array(entityId('sensor')).check(z.minLength(1))),
   name: z.optional(name),
+  /**
+   * Where a tap leads instead, such as the Energy view of Home.
+   */
+  navigation_path: z.optional(z.string().check(z.startsWith('/'))),
 }
 
 export const hasMeter = z.refine<{ entity?: string; meters?: string[] }>(
@@ -28,8 +32,15 @@ export const listMeters = ({
 /**
  * One meter has its own details. Several have their page in the energy dashboard.
  */
-export const openMeters = (node: HTMLElement, hass: Hass, [first, ...others]: string[]): void => {
-  if (others.length === 0) {
+export const openMeters = (
+  node: HTMLElement,
+  hass: Hass,
+  [first, ...others]: string[],
+  path?: string
+): void => {
+  if (path) {
+    navigate(node, path)
+  } else if (others.length === 0) {
     fireEvent(node, 'hass-more-info', { entityId: first })
   } else if (hass.panels.energy) {
     navigate(node, '/energy')

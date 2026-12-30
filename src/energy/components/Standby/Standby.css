@@ -1,0 +1,32 @@
+.standby {
+  &__label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+  }
+
+  &__list {
+    border-block-start: var(--border);
+    margin-block: var(--space-lg) 0;
+  }
+
+  &__message {
+    margin-block-start: var(--space);
+  }
+
+  &__row {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space);
+    justify-content: space-between;
+    padding-block-start: var(--space);
+  }
+
+  &__value {
+    font-size: var(--font-size-lg);
+    font-variant-numeric: tabular-nums;
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+}

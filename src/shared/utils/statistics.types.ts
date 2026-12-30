@@ -14,6 +14,7 @@ export type Statistics = Record<string, StatisticRow[] | undefined>
 
 export interface StatisticsQuery {
   ids: string[]
-  period?: 'hour' | 'month'
+  end?: Date | number
+  period?: 'day' | 'hour' | 'month'
   start: Date | number
 }

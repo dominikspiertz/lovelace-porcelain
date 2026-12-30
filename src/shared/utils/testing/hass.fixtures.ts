@@ -41,7 +41,7 @@ export const createTestHass = (overrides: Partial<Hass> = {}): Hass => {
     callService: async () => await Promise.resolve(),
     // biome-ignore lint/style/useNamingConvention: The name comes from Home Assistant.
     callWS: async ({ type }) => await Promise.reject(new Error(`No answer for ${type}`)),
-    config: { state: 'RUNNING', time_zone: 'Europe/Berlin' },
+    config: { currency: 'EUR', state: 'RUNNING', time_zone: 'Europe/Berlin' },
     connection: {
       subscribeMessage: async () => await Promise.reject(new Error('No forecast')),
     },

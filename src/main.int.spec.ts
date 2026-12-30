@@ -9,6 +9,9 @@ import { Consumers } from './energy/components/Consumers/Consumers'
 import { Energy } from './energy/components/Energy/Energy'
 import { EnergyHistory } from './energy/components/EnergyHistory/EnergyHistory'
 import { Power } from './energy/components/Power/Power'
+import { Ranking } from './energy/components/Ranking/Ranking'
+import { Standby } from './energy/components/Standby/Standby'
+import { Usage } from './energy/components/Usage/Usage'
 import { Greeting } from './header/components/Greeting/Greeting'
 import { Heading } from './header/components/Heading/Heading'
 import { buildHome } from './home/utils/home'
@@ -33,8 +36,11 @@ describe('main', () => {
         ['porcelain-greeting', 'Porcelain Greeting'],
         ['porcelain-heading', 'Porcelain Heading'],
         ['porcelain-power', 'Porcelain Power'],
+        ['porcelain-ranking', 'Porcelain Energy ranking'],
         ['porcelain-rooms', 'Porcelain Rooms'],
+        ['porcelain-standby', 'Porcelain Always running'],
         ['porcelain-tile', 'Porcelain Tile'],
+        ['porcelain-usage', 'Porcelain Energy used'],
         ['porcelain-weather', 'Porcelain Weather'],
       ])
     })
@@ -57,6 +63,9 @@ describe('main', () => {
       ['greeting', Greeting],
       ['heading', Heading],
       ['power', Power],
+      ['ranking', Ranking],
+      ['standby', Standby],
+      ['usage', Usage],
       ['rooms', Rooms],
       ['tile', Tile],
       ['weather', Weather],

@@ -66,6 +66,7 @@ describe('the Home dashboard', () => {
           },
         ],
       },
+      { path: 'energy' },
     ])
   })
 
@@ -103,7 +104,7 @@ describe('the Home dashboard', () => {
     ])
   })
 
-  it('asks for nothing that the options already say', async () => {
+  it('asks only for the energy settings when the options say the rest', async () => {
     const hass = createTestHass(home)
     const callWs = spyOn(hass, 'callWS')
 
@@ -115,7 +116,7 @@ describe('the Home dashboard', () => {
 
     await HomeStrategy.generate(options, hass)
 
-    expect(callWs).not.toHaveBeenCalled()
+    expect(callWs.mock.calls).toEqual([[{ type: 'energy/get_prefs' }]])
   })
 
   it('refuses a dial for something that is not a light', async () => {
@@ -124,7 +125,11 @@ describe('the Home dashboard', () => {
   })
 
   it('waits while Home Assistant is still starting', async () => {
-    const config: Hass['config'] = { state: 'NOT_RUNNING', time_zone: 'Europe/Berlin' }
+    const config: Hass['config'] = {
+      currency: 'EUR',
+      state: 'NOT_RUNNING',
+      time_zone: 'Europe/Berlin',
+    }
 
     const { views } = await HomeStrategy.generate({}, createTestHass({ ...home, config }))
 

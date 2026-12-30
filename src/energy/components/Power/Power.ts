@@ -227,7 +227,7 @@ export class Power extends Card<PowerConfig> {
           type="button"
           class=${css.powerBody}
           ?disabled=${!entity}
-          @click=${() => openMeters(this, hass, listMeters(config))}
+          @click=${() => openMeters(this, hass, listMeters(config), config.navigation_path)}
         >
           <porcelain-figure
             .label=${formatName(hass, entity, config.name ?? t('powerNow'))}

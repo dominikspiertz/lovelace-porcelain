@@ -4,9 +4,9 @@ import type { EnergyPreferences } from '../../../shared/utils/energy-preferences
 import type { Hass } from '../../../shared/utils/hass.types'
 import { hasSameRegistry } from '../../../shared/utils/hass-changes'
 import { parseConfig } from '../../../shared/utils/schemas'
-import { buildHome } from '../../utils/home'
+import { buildHome, energyPath } from '../../utils/home'
 import { homeSchema } from '../../utils/home.schema'
-import type { HomeConfig, Meters } from '../../utils/home.types'
+import type { EnergyTab, HomeChoice, HomeConfig } from '../../utils/home.types'
 import { findMeters } from '../../utils/meters'
 import type { DashboardSuggestion } from './HomeStrategy.types'
 import '../HomeEditor/HomeEditor'
@@ -26,18 +26,41 @@ async function fetchOptional<T>(
   return await hass.callWS<T>(message).catch(() => undefined)
 }
 
-const fetchMeters = async (hass: Hass, config: HomeConfig): Promise<Meters> => {
-  const energy = config.energy_entity ? [config.energy_entity] : undefined
-  const power = config.power_entity ? [config.power_entity] : undefined
+/**
+ * The Energy view of this dashboard. Home Assistant puts the dashboard first in the address.
+ */
+const findEnergyTab = ({
+  device_consumption: devices = [],
+  energy_sources: sources = [],
+}: EnergyPreferences): EnergyTab | undefined => {
+  const grid = sources.filter(({ stat_energy_from: from, type }) => type === 'grid' && from)
 
-  if (energy && power) {
-    return { energy, power }
+  if (grid.length === 0 && devices.length === 0) {
+    return
   }
 
-  const preferences = await fetchOptional<EnergyPreferences>(hass, { type: 'energy/get_prefs' })
-  const foundMeters = findMeters(hass, preferences ?? {})
+  const [, dashboard = ''] = globalThis.location.pathname.split('/')
 
-  return { energy: energy ?? foundMeters.energy, power: power ?? foundMeters.power }
+  return {
+    hasUsers: devices.length > 0 || grid.length > 1,
+    path: `/${dashboard || 'lovelace'}/${energyPath}`,
+  }
+}
+
+const fetchMeters = async (
+  hass: Hass,
+  config: HomeConfig
+): Promise<Pick<HomeChoice, 'energyTab' | 'meters'>> => {
+  const energy = config.energy_entity ? [config.energy_entity] : undefined
+  const power = config.power_entity ? [config.power_entity] : undefined
+  const preferences =
+    (await fetchOptional<EnergyPreferences>(hass, { type: 'energy/get_prefs' })) ?? {}
+  const foundMeters = findMeters(hass, preferences)
+
+  return {
+    energyTab: findEnergyTab(preferences),
+    meters: { energy: energy ?? foundMeters.energy, power: power ?? foundMeters.power },
+  }
 }
 
 /**
@@ -103,11 +126,11 @@ export class HomeStrategy extends HTMLElement {
 
     const config = parseConfig(homeSchema, options)
 
-    const [favorites, meters] = await Promise.all([
+    const [favorites, energy] = await Promise.all([
       fetchFavorites(hass, config),
       fetchMeters(hass, config),
     ])
 
-    return buildHome(hass, config, { favorites, meters })
+    return buildHome(hass, config, { favorites, ...energy })
   }
 }

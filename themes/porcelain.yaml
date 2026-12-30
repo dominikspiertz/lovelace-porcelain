@@ -16,7 +16,9 @@ Porcelain:
   pc-desert-storm: &desert-storm "#f7f7f5"
   pc-dodger-blue: &dodger-blue "#2f6aff"
   pc-dodger-blue-66: &dodger-blue-66 "#5b8cff"
+  pc-emerald: &emerald "#4cc38a"
   pc-gigas: &gigas "#4b3fae"
+  pc-jewel: &jewel "#1d7a46"
   pc-jumbo: &jumbo "#707077"
   pc-lemon-grass: &lemon-grass "#94948f"
   pc-mist-gray: &mist-gray "#c9c9c2"
@@ -73,6 +75,7 @@ Porcelain:
       ha-color-form-background-hover: *shark-29
       ha-section-background-color: *black
       pc-theme-danger: *bittersweet
+      pc-theme-good: *emerald
       pc-theme-knob: linear-gradient(160deg, var(--pc-shark-30), var(--pc-shark-23))
       pc-theme-mark: *jumbo
       pc-theme-raised: *tuna
@@ -99,6 +102,7 @@ Porcelain:
       ha-card-box-shadow: 0 1px 2px color-mix(in oklab, var(--pc-black) 4%, transparent), 0 16px 30px -22px color-mix(in oklab, var(--pc-black) 32%, transparent)
       ha-section-background-color: *quill-gray
       pc-theme-danger: *persian-red
+      pc-theme-good: *jewel
       pc-theme-knob: linear-gradient(160deg, var(--pc-white), var(--pc-cararra))
       pc-theme-mark: *natural-gray
       pc-theme-raised: *white

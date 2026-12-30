@@ -97,6 +97,10 @@ small {
   color: var(--color-danger);
 }
 
+[data-level="good"] {
+  color: var(--color-good);
+}
+
 [data-level="muted"] {
   color: var(--color-text-muted);
 }

@@ -13,10 +13,13 @@ language, which are written in YAML.
 | `custom:porcelain-energy`         | `entity`, `name`                                                                                        | Energy this week against last week                                                                |
 | `custom:porcelain-energy-history` | `entity`                                                                                                | Energy over 24 h, 30 days or 12 months, with the average                                          |
 | `custom:porcelain-greeting`       | none                                                                                                    | Day and greeting                                                                                  |
-| `custom:porcelain-heading`        | `name`                                                                                                  | A section heading                                                                                 |
+| `custom:porcelain-heading`        | `name`, `period`, `plain`                                                                               | A section heading                                                                                 |
 | `custom:porcelain-power`          | `entity`, `name`, `hours_to_show` (default 6)                                                           | Power now and its recent history                                                                  |
+| `custom:porcelain-ranking`        | `by`: `device` (default) or `room`                                                                      | Who used the most in the chosen period                                                            |
 | `custom:porcelain-rooms`          | `areas`, `humidity_limits`                                                                              | Temperature and humidity of every room now                                                        |
+| `custom:porcelain-standby`        | none                                                                                                    | An estimate of what runs all the time                                                             |
 | `custom:porcelain-tile`           | `entity`, `name`, `icon`, `humidity_limit`, `view`                                                      | A state or reading, or a device in another [view](#views). Tap for details                        |
+| `custom:porcelain-usage`          | none                                                                                                    | Energy and cost of a day, week, month or year                                                     |
 | `custom:porcelain-weather`        | `entity`, `name`, `view`                                                                                | The weather now, the next hours and rain, or the week. Tap for details                            |
 
 ```yaml
@@ -57,6 +60,12 @@ type: custom:porcelain-attention
   any point in time. The page still scrolls up and down under the finger.
 - **Energy history:** the average leaves out the running day or month and the one in which the readings
   began.
+- **Power and energy:** `navigation_path` sets where a tap leads instead of the details.
+- **Energy used, ranking and always running:** they read the energy settings and never change them.
+  The cards on one page share the chosen period; a heading with `period: true` names it. Money comes
+  from the costs that Home Assistant recorded, so a new price does not change the past. A device has no
+  recorded cost and gets the average price of the grid. Always running takes of each full day the three
+  quietest hours and then the middle of the last 30 days, at least three days.
 - **Consumers:** without `entities` they are the devices of the energy dashboard.
 - **Devices:** a device is unavailable when none of its entities answers. Services such as the backup
   are left out, and so is every device id in `hidden_devices`. The list puts almost empty batteries

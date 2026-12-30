@@ -38,6 +38,7 @@ export type HassRegistryEntity = Pick<
  */
 export interface HassLocale extends Pick<FrontendLocaleData, 'language'> {
   first_weekday?: `${FrontendLocaleData['first_weekday']}`
+  number_format?: `${FrontendLocaleData['number_format']}`
   time_format?: `${FrontendLocaleData['time_format']}`
   time_zone?: `${FrontendLocaleData['time_zone']}`
 }
@@ -50,7 +51,7 @@ export interface Hass
     Pick<HomeAssistant, 'callService' | 'callWS' | 'formatEntityName' | 'localize'>
   > {
   areas: Record<string, HassArea>
-  config: Pick<HassConfig, 'state' | 'time_zone'>
+  config: Pick<HassConfig, 'currency' | 'state' | 'time_zone'>
   connection: Pick<Connection, 'subscribeMessage'>
   devices: Record<string, HassDevice>
   entities: Record<string, HassRegistryEntity>
@@ -59,6 +60,10 @@ export interface Hass
   locale: HassLocale
   panels: Record<string, object>
   states: Record<string, HassEntityState | undefined>
+  /**
+   * Who looks at the page.
+   */
+  user?: { is_admin: boolean }
 }
 
 /**

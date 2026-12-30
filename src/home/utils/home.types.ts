@@ -53,7 +53,19 @@ export interface RoomPage {
 /**
  * What Home shows of everything that could be shown, chosen by its owner or by Home Assistant.
  */
+export interface EnergyTab {
+  /**
+   * Rooms and biggest users need devices or several meters.
+   */
+  hasUsers: boolean
+  path: string
+}
+
 export interface HomeChoice {
+  /**
+   * Set when the energy settings have a meter.
+   */
+  energyTab?: EnergyTab
   favorites: string[]
   meters: Meters
 }
