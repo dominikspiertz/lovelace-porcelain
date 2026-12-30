@@ -1,76 +1,10 @@
 import type { LovelaceCardConfig } from 'custom-card-helpers'
-import { computeDomain } from 'custom-card-helpers'
-import { partition } from 'es-toolkit'
 import { t } from '../../shared/i18n/i18n'
 import type { Hass, HassRegistryEntity } from '../../shared/utils/hass.types'
-import { LightModeId } from '../../shared/utils/light-modes.types'
-import type { HomeContent, RoomPage, RoomSectionOptions, Section } from './home.types'
-import { countColumns, dialRows, half, maxTiles, pageColumns, wide, widenRooms } from './layout'
-import {
-  createDeviceName,
-  createLargeTile,
-  createRoomTiles,
-  createTile,
-  findFeatures,
-  hasLightMode,
-} from './tiles'
-
-/**
- * Beside the tall dial there is room for one more row of tiles.
- */
-const tilesBesideDial = 2
-
-const createRoomSection = (
-  hass: Hass,
-  { areaId, entities, name }: RoomPage,
-  { columns, lamp }: RoomSectionOptions
-): Section => {
-  const [[dial], others] = partition(entities, ({ entity_id: id }) => id === lamp)
-  const shownControls = others.slice(0, dial ? tilesBesideDial : maxTiles)
-  const hiddenCount = others.length - shownControls.length
-  // Home Assistant's own page of the room shows everything in it.
-  const page = areaId ? `areas-${areaId}` : 'other-devices'
-  const navigation = !!hass.panels.home && createNavigation(`/home/${page}`)
-  const badge = { ...navigation, text: `+${hiddenCount}`, type: 'button' }
-
-  return {
-    ...(columns > 1 && { column_span: columns }),
-    ...(dial && { row_span: dialRows }),
-    cards: [
-      createHeading(name, { ...navigation, ...(hiddenCount > 0 && { badges: [badge] }) }),
-      ...(dial ? [{ entity: dial.entity_id, type: 'custom:porcelain-dial' }] : []),
-      ...(dial
-        ? shownControls.map(({ entity_id: id }) =>
-            createTile(
-              hass,
-              id,
-              shownControls.length === 1 ? wide : half,
-              createDeviceName(hass, id)
-            )
-          )
-        : createRoomTiles(hass, shownControls, columns)),
-    ],
-    type: 'grid',
-  }
-}
-
-/**
- * The lamp of the choice, otherwise the first favorite or first lamp that can change its color or
- * warmth.
- */
-const findDialLamp = ({ config, favorites, hass, rooms }: HomeContent): string | undefined => {
-  const controls = rooms.flatMap(({ entities }) => entities.map(({ entity_id: id }) => id))
-
-  return (
-    config.lamp ??
-    [...favorites, ...controls].find(
-      id =>
-        computeDomain(id) === 'light' &&
-        controls.includes(id) &&
-        (hasLightMode(hass, id, LightModeId.Color) || hasLightMode(hass, id, LightModeId.Warmth))
-    )
-  )
-}
+import { ViewId } from '../../shared/utils/views.types'
+import type { DeviceViews, HomeContent, Section } from './home.types'
+import { half, pageColumns, wide } from './layout'
+import { createLargeTile, createTile, createViewTile, findFeatures } from './tiles'
 
 export const createHeading = (
   heading: string,
@@ -124,9 +58,13 @@ export const createAttentionSection = ({ config }: HomeContent): Section => {
 
 /**
  * Large tiles, as high as two rows of a room. Three and more stand in rows of four on a wide page,
- * where the first ones fill what is left of the last row.
+ * where the first ones fill what is left of the last row. A dial stays in its room, here such a lamp
+ * keeps its switch.
  */
-export const createFavoritesSection = ({ favorites, hass }: HomeContent): Section => {
+export const createFavoritesSection = (
+  { favorites, hass }: HomeContent,
+  views: DeviceViews
+): Section => {
   const columns = favorites.length > 2 ? 2 : 1
   const perRow = 2 * columns
   const wides = (perRow - (favorites.length % perRow)) % perRow
@@ -134,44 +72,18 @@ export const createFavoritesSection = ({ favorites, hass }: HomeContent): Sectio
   return {
     cards: [
       createHeading(t('favorites')),
-      ...favorites.map((id, index) => createLargeTile(hass, id, index < wides ? wide : half)),
+      ...favorites.map((id, index) => {
+        const width = index < wides ? wide : half
+
+        return views.get(id) === ViewId.Slider
+          ? createViewTile(hass, id, ViewId.Slider, width)
+          : createLargeTile(hass, id, width)
+      }),
     ],
     column_span: columns,
     row_span: Math.ceil(favorites.length / perRow),
     type: 'grid',
   }
-}
-
-/**
- * The room with the dial comes first: beside it two columns stay free for the others. The rest keep
- * the order of Home Assistant.
- */
-export const createRoomSections = (content: HomeContent, before: Section[]): Section[] => {
-  const { hass, rooms } = content
-  const lamp = findDialLamp(content)
-
-  const [dialRooms, others] = partition(rooms, ({ entities }) =>
-    entities.some(({ entity_id: id }) => id === lamp)
-  )
-
-  const dialSections = dialRooms.map(room => createRoomSection(hass, room, { columns: 1, lamp }))
-
-  const widths = widenRooms(
-    [...before, ...dialSections].map(({ column_span: columns = 1, row_span: rows = 1 }) => ({
-      columns,
-      rows,
-    })),
-    others.map(({ entities }) => entities.length)
-  )
-
-  return [
-    ...dialSections,
-    ...others.map((room, index) =>
-      createRoomSection(hass, room, {
-        columns: widths[index] ?? countColumns(room.entities.length),
-      })
-    ),
-  ]
 }
 
 const pickMeters = (ids: string[]): { entity?: string; meters?: string[] } =>

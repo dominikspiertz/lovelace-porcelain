@@ -6,6 +6,7 @@ import { findClimateRooms } from '../../shared/utils/rooms'
 import { groupControlsByArea } from './controls'
 import type { HomeChoice, HomeConfig, HomeContent, Section, View } from './home.types'
 import { pageColumns } from './layout'
+import { createRoomSections } from './room-sections'
 import {
   createAirSection,
   createAttentionSection,
@@ -14,14 +15,15 @@ import {
   createFiguresSections,
   createHeading,
   createNavigation,
-  createRoomSections,
 } from './sections'
+import { findDeviceViews } from './views'
 
 const airDomains = new Set(['climate', 'fan', 'humidifier'])
 
 const createHomeView = (content: HomeContent): View => {
   const { config, favorites, hass, meters, rooms } = content
-  const favoriteSections = favorites.length > 0 ? [createFavoritesSection(content)] : []
+  const views = findDeviceViews(content)
+  const favoriteSections = favorites.length > 0 ? [createFavoritesSection(content, views)] : []
 
   const emptySection: Section = {
     cards: [{ content: t('noControls'), type: 'markdown' }],
@@ -48,7 +50,7 @@ const createHomeView = (content: HomeContent): View => {
     sections: [
       ...(config.show_attention === false ? [] : [createAttentionSection(content)]),
       ...favoriteSections,
-      ...(rooms.length > 0 ? createRoomSections(content, favoriteSections) : [emptySection]),
+      ...(rooms.length > 0 ? createRoomSections(content, views, favoriteSections) : [emptySection]),
       ...createFiguresSections(content),
     ],
     title: t('home'),

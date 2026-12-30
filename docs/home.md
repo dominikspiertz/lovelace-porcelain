@@ -6,19 +6,20 @@ How to add it is in the [README](../README.md#add-it).
 
 The pencil opens these options. All of them are optional.
 
-| Option            | Without it                                                                   |
-| ----------------- | ---------------------------------------------------------------------------- |
-| `battery_level`   | 20                                                                           |
-| `energy_entity`   | The meter in your energy settings, if there is exactly one                   |
-| `favorites`       | The favorites of the Overview, otherwise up to four things you use most      |
-| `hidden_areas`    | All rooms are shown                                                          |
-| `hidden_devices`  | All devices are shown                                                        |
-| `humidity_limits` | 60 % in every room                                                           |
-| `ignored_devices` | Needs attention reports all devices                                          |
-| `ignored_domains` | Needs attention reports all kinds of devices                                 |
-| `lamp`            | The first favorite or lamp that can change its color or warmth gets the dial |
-| `power_entity`    | The power sensor that belongs to the energy meter                            |
-| `show_attention`  | Needs attention is shown                                                     |
+| Option            | Without it                                                              |
+| ----------------- | ----------------------------------------------------------------------- |
+| `battery_level`   | 20                                                                      |
+| `device_views`    | No device has a view of its own, see [Views](#views)                    |
+| `energy_entity`   | The meter in your energy settings, if there is exactly one              |
+| `favorites`       | The favorites of the Overview, otherwise up to four things you use most |
+| `hidden_areas`    | All rooms are shown                                                     |
+| `hidden_devices`  | All devices are shown                                                   |
+| `humidity_limits` | 60 % in every room                                                      |
+| `ignored_devices` | Needs attention reports all devices                                     |
+| `ignored_domains` | Needs attention reports all kinds of devices                            |
+| `light_view`      | `auto`, see [Views](#views)                                             |
+| `power_entity`    | The power sensor that belongs to the energy meter                       |
+| `show_attention`  | Needs attention is shown                                                |
 
 `hidden_devices` removes a device from Home altogether. `ignored_devices` and `ignored_domains`
 only leave it out of Needs attention: its tile stays, and its alarms still show
@@ -31,10 +32,47 @@ becomes a normal dashboard with sections and cards that you edit like any other.
 > After that it no longer changes by itself: new devices do not appear, and headings stay in the
 > language you had at that moment. To go back, delete the dashboard and add it again.
 
-A room shows up to eight controls, the room with the dial two beside it; **+2** beside its name leads
+A room shows up to eight controls, a room with dials two below each; **+2** beside its name leads
 to the others. Of a device with several kinds of controls only the main one is shown. A device without
 a room is under **No room**, and a helper without a room is left out. Media players are left out as
 well.
+
+## Views
+
+Home builds itself, and you can still choose how devices look. In the options of the dashboard,
+**View for all lights** (`light_view`) sets one view for every lamp, and **Devices with another view**
+(`device_views`) names single devices. A device in the list beats the view for all lights. New
+devices appear by themselves either way.
+
+| View     | Shows in a room                                     | For                                       |
+| -------- | --------------------------------------------------- | ----------------------------------------- |
+| `auto`   | Home as it is: small tiles, and a dial for one lamp | Every device                              |
+| `switch` | A large tile with a switch, two rows high           | Lights, switches, input booleans and fans |
+| `slider` | A tile with a brightness slider, two rows high      | Lights that can be dimmed                 |
+| `dial`   | The dial. Its room moves to the front               | Lights with color or warmth               |
+
+```yaml
+strategy:
+  device_views:
+    - entity: light.bedroom_strip
+      view: dial
+    - entity: switch.coffee_machine
+      view: switch
+  light_view: slider
+  type: custom:porcelain-home
+```
+
+- A view that a device cannot show leaves it `auto`, and the options say which devices that is.
+- With `auto` for all lights, Home still gives its one dial by itself. Dials in the list come in
+  addition. To get rid of the automatic one, give that lamp another view. With another view for all
+  lights there is no automatic dial.
+- Several dials of one room stand beside each other, three at most on a wide page.
+- A tile beside a taller one may become as high, so that the room has no gap. Such a room holds fewer
+  controls.
+- A favorite shows its slider when its view is `slider`. Otherwise it keeps its large tile, also with
+  a dial, which stands in its room.
+- `lamp`, the older option for the dial, still works: that lamp gets the dial in place of the
+  automatic one. The options show it in the list.
 
 ## Where the history comes from
 

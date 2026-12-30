@@ -3,7 +3,7 @@ import type { TextKey } from '../i18n/i18n.types'
 import type { ConfigForm, Field } from './editor.types'
 import { isEntityName } from './format'
 import { driestLimit } from './humidity'
-import { viewTexts } from './views'
+import { viewDomains, viewIds, viewTexts } from './views'
 import type { ViewId } from './views.types'
 
 /**
@@ -12,6 +12,7 @@ import type { ViewId } from './views.types'
 const labels: Record<string, TextKey> = {
   areas: 'rooms',
   battery_level: 'batteryLevel',
+  device_views: 'deviceViews',
   energy_entity: 'energySensor',
   entities: 'energySensors',
   favorites: 'favorites',
@@ -21,7 +22,7 @@ const labels: Record<string, TextKey> = {
   humidity_limits: 'humidityLimits',
   ignored_devices: 'ignoredDevices',
   ignored_domains: 'ignoredDomains',
-  lamp: 'dialLamp',
+  light_view: 'lightView',
   max: 'maxDevices',
   meters: 'meters',
   power_entity: 'powerSensor',
@@ -154,4 +155,26 @@ const createViewSelector = (views: readonly ViewId[]): Field['selector'] => ({
 export const createViewField = (name: string, views: readonly ViewId[]): Field => ({
   name,
   selector: createViewSelector(views),
+})
+
+/**
+ * Every row offers all views: Home Assistant cannot fit the options of one field to another.
+ */
+export const createDeviceViewsField = (): Field => ({
+  name: 'device_views',
+  selector: {
+    object: {
+      description_field: 'view',
+      fields: {
+        entity: {
+          label: t('device'),
+          required: true,
+          selector: { entity: { filter: { domain: viewDomains } } },
+        },
+        view: { label: t('view'), required: true, selector: createViewSelector(viewIds) },
+      },
+      label_field: 'entity',
+      multiple: true,
+    },
+  },
 })

@@ -114,8 +114,9 @@ may depend on one particular home.
   something anyone can edit.
 - Home is designed for the phone first. Favorites and rooms are plain sections under Home Assistant's
   own heading card, without a background: tiles are boxes already, and a box around them only adds
-  noise. A room has exactly two rows of tiles on wide pages, the room with the dial comes first and is
-  as tall as three rooms. `src/home/utils/layout.ts` widens a room where a gap would remain; its spec
+  noise. A room has exactly two rows of tiles on wide pages, rooms with dials come first, and each row
+  of dials is as tall as three rooms. Switch and slider are tiles of two rows; `arrangeTiles` sets the
+  small ones beside them. `src/home/utils/layout.ts` widens a room where a gap would remain; its spec
   checks many numbers of rooms. Page columns and tiles share one gap, so all edges stand on common
   lines, and every heading begins 4px inside them.
 - A static `grid_options` cannot fit both three page columns and two. The rooms card asks

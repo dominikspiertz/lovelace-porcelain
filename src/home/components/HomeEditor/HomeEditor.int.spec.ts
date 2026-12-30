@@ -1,25 +1,118 @@
 import { describe, expect, it, mock } from 'bun:test'
 import userEvent from '@testing-library/user-event'
 import { screen } from 'shadow-dom-testing-library'
-import { createTestHass } from '../../../shared/utils/testing/hass.fixtures'
+import { createTestEntity, createTestHass } from '../../../shared/utils/testing/hass.fixtures'
 import { HomeEditor } from './HomeEditor'
 import '../../../shared/utils/testing/ha-form'
 
 describe('<porcelain-home-editor>', () => {
-  it('shows the options of the dashboard', async () => {
+  const lamps = () =>
+    createTestHass({
+      states: {
+        'light.desk': createTestEntity({
+          attributes: { friendly_name: 'Desk lamp', supported_color_modes: ['color_temp'] },
+          entity_id: 'light.desk',
+          state: 'on',
+        }),
+        'light.hall': createTestEntity({
+          attributes: { friendly_name: 'Hall light', supported_color_modes: ['onoff'] },
+          entity_id: 'light.hall',
+          state: 'on',
+        }),
+      },
+    })
+
+  it('shows the older lamp option as a device with a dial', async () => {
     const editor = new HomeEditor()
     editor.hass = createTestHass()
     editor.setConfig({ lamp: 'light.desk' })
 
     document.body.append(editor)
-    const lamp = await screen.findByShadowRole('textbox', { name: 'Lamp with the dial' })
+    const list = await screen.findByShadowRole('textbox', { name: 'Devices with another view' })
 
-    expect(lamp).toHaveValue('light.desk')
+    expect(list).toHaveValue('[{"entity":"light.desk","view":"dial"}]')
+  })
+
+  it('starts with the automatic view for all lights', async () => {
+    const editor = new HomeEditor()
+    editor.hass = createTestHass()
+
+    document.body.append(editor)
+    const field = await screen.findByShadowRole('combobox', { name: 'View for all lights' })
+
+    expect(field).toHaveValue('auto')
+  })
+
+  it.each([
+    [
+      'keeps the lamp option while another device is added',
+      '[{"entity":"light.desk","view":"dial"},{"entity":"light.hall","view":"switch"}]',
+      { device_views: [{ entity: 'light.hall', view: 'switch' }], lamp: 'light.desk' },
+    ],
+    [
+      'drops the lamp option once its row has another view',
+      '[{"entity":"light.desk","view":"slider"}]',
+      { device_views: [{ entity: 'light.desk', view: 'slider' }] },
+    ],
+    ['drops the lamp option once its row is removed', '[]', {}],
+  ])('%s', async (_, rows, config) => {
+    const user = userEvent.setup()
+    const onConfigChanged = mock()
+    document.body.addEventListener('config-changed', onConfigChanged, { once: true })
+    const editor = new HomeEditor()
+    editor.hass = lamps()
+    editor.setConfig({ lamp: 'light.desk' })
+    document.body.append(editor)
+
+    const list = await screen.findByShadowRole('textbox', { name: 'Devices with another view' })
+    await user.tripleClick(list)
+    await user.keyboard('{Backspace}')
+    // Braces and brackets name keys unless they are doubled.
+    await user.type(list, `${rows.replaceAll('{', '{{').replaceAll('[', '[[')}{Enter}`)
+    await user.tab()
+
+    expect(onConfigChanged).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ detail: { config } })
+    )
+  })
+
+  it('names the devices that cannot show their view', async () => {
+    const editor = new HomeEditor()
+    editor.hass = lamps()
+    editor.setConfig({ device_views: [{ entity: 'light.hall', view: 'dial' }] })
+
+    document.body.append(editor)
+    const hint = await screen.findByShadowText(
+      'Stays Automatic, because the device cannot show that view: Hall light'
+    )
+
+    expect(hint).toBeVisible()
+  })
+
+  it('says nothing about an automatic view in the config', async () => {
+    const user = userEvent.setup()
+    const onConfigChanged = mock()
+    document.body.addEventListener('config-changed', onConfigChanged, { once: true })
+    const editor = new HomeEditor()
+    editor.hass = createTestHass()
+    editor.setConfig({ light_view: 'slider' })
+    document.body.append(editor)
+
+    await user.selectOptions(
+      await screen.findByShadowRole('combobox', { name: 'View for all lights' }),
+      screen.getByShadowRole('option', { name: 'Automatic' })
+    )
+
+    expect(onConfigChanged).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ detail: { config: {} } })
+    )
   })
 
   it.each([
     'Favorites',
-    'Lamp with the dial',
+    'Devices with another view',
     'Hidden rooms',
     'Hidden devices',
     'Power sensor of the home',
@@ -49,20 +142,22 @@ describe('<porcelain-home-editor>', () => {
     document.body.append(editor)
 
     await user.type(
-      await screen.findByShadowRole('textbox', { name: 'Lamp with the dial' }),
-      'light.desk{Enter}'
+      await screen.findByShadowRole('textbox', { name: 'Power sensor of the home' }),
+      'sensor.power{Enter}'
     )
 
     await user.tab()
 
     expect(onConfigChanged).toHaveBeenNthCalledWith(
       1,
-      expect.objectContaining({ detail: { config: { battery_level: 15, lamp: 'light.desk' } } })
+      expect.objectContaining({
+        detail: { config: { battery_level: 15, power_entity: 'sensor.power' } },
+      })
     )
   })
 
   it.each([
-    ['Lamp with the dial', { battery_level: 15, lamp: 'light.desk' }],
+    ['Power sensor of the home', { battery_level: 15, power_entity: 'sensor.power' }],
     ['Favorites', { battery_level: 15, favorites: ['light.desk'] }],
   ])('goes back to what Home finds by itself when %s is emptied', async (name, config) => {
     const user = userEvent.setup()

@@ -1,9 +1,12 @@
 import type { LovelaceCardConfig } from 'custom-card-helpers'
 import type { z } from 'zod/mini'
 import type { Hass, HassRegistryEntity } from '../../shared/utils/hass.types'
+import type { ViewId } from '../../shared/utils/views.types'
 import type { homeSchema } from './home.schema'
 
 export type HomeConfig = z.output<typeof homeSchema>
+
+export type DeviceView = NonNullable<HomeConfig['device_views']>[number]
 
 export interface Section {
   cards: LovelaceCardConfig[]
@@ -47,8 +50,13 @@ export interface HomeChoice {
 
 export interface RoomSectionOptions {
   columns: number
-  lamp?: string
+  views: DeviceViews
 }
+
+/**
+ * The view of every control and favorite by its entity id.
+ */
+export type DeviceViews = Map<string, ViewId>
 
 /**
  * What the home has and its owner wants to see.

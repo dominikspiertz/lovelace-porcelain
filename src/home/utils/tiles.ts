@@ -5,6 +5,7 @@ import { formatName } from '../../shared/utils/format'
 import type { Hass, HassRegistryEntity } from '../../shared/utils/hass.types'
 import { findLightModes } from '../../shared/utils/light-modes'
 import { LightModeId } from '../../shared/utils/light-modes.types'
+import { ViewId } from '../../shared/utils/views.types'
 import { findTileWidths, fitNames, wide } from './layout'
 
 /**
@@ -30,7 +31,7 @@ const domainFeatures: Record<string, LovelaceCardConfig> = {
  */
 const switchable = new Set(['fan', 'input_boolean', 'light', 'switch', 'vacuum'])
 
-export const hasLightMode = (hass: Hass, entityId: string, mode: LightModeId): boolean =>
+const hasLightMode = (hass: Hass, entityId: string, mode: LightModeId): boolean =>
   findLightModes(hass.states[entityId]).some(({ id }) => id === mode)
 
 export const findFeatures = (hass: Hass, entityId: string): LovelaceCardConfig[] => {
@@ -103,6 +104,38 @@ export const createRoomTiles = (
       ...createDeviceName(hass, id),
     })
   })
+}
+
+/**
+ * A tile as high as two rows that shows a device in its chosen view. The automatic one of a device
+ * that had to become tall shows its control below.
+ */
+export const createViewTile = (
+  hass: Hass,
+  entityId: string,
+  view: ViewId,
+  columns: number | 'full'
+): LovelaceCardConfig => {
+  const name = createDeviceName(hass, entityId)
+
+  if (view === ViewId.Switch) {
+    return {
+      ...name,
+      entity: entityId,
+      grid_options: { columns, rows: 'auto' },
+      type: 'custom:porcelain-tile',
+    }
+  }
+
+  const features =
+    view === ViewId.Slider ? [{ type: 'light-brightness' }] : findFeatures(hass, entityId)
+
+  const tile = createTile(hass, entityId, columns, {
+    ...name,
+    ...(features.length > 0 && { features }),
+  })
+
+  return { ...tile, grid_options: { columns, rows: 2 } }
 }
 
 export const createLargeTile = (
