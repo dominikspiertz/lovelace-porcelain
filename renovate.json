@@ -4,6 +4,13 @@
   "extends": ["config:recommended"],
   "ignorePresets": [":semanticPrefixFixDepsChoreOthers"],
   "osvVulnerabilityAlerts": true,
+  "packageRules": [
+    {
+      "description": "The browser of the visual tests has the version of the package",
+      "groupName": "playwright",
+      "matchPackageNames": ["@playwright/test", "mcr.microsoft.com/playwright"]
+    }
+  ],
   "prFooter": "",
   "rangeStrategy": "bump",
   "semanticCommits": "enabled",

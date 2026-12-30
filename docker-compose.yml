@@ -1,6 +1,33 @@
 # A disposable Home Assistant with made-up devices, for the e2e tests and to look at the cards.
 name: porcelain-e2e
 services:
+  # The browser of the visual tests, only started by `bun run test:visual`. The version is that of
+  # @playwright/test, whose own server it runs.
+  browser:
+    command:
+      - node
+      - /browser/node_modules/playwright/cli.js
+      - run-server
+      - --host=0.0.0.0
+      - --port=3000
+    healthcheck:
+      interval: 2s
+      retries: 30
+      test:
+        - CMD
+        - curl
+        - --silent
+        - http://localhost:3000
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    init: true
+    platform: linux/amd64
+    ports:
+      - 127.0.0.1:3124:3000
+    profiles:
+      - visual
+    user: pwuser
+    volumes:
+      - ./node_modules:/browser/node_modules:ro
   home-assistant:
     healthcheck:
       interval: 2s

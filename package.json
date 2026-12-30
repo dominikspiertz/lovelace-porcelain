@@ -9,14 +9,15 @@
   "scripts": {
     "build": "bun run build.ts",
     "e2e:ci": "bun run build && touch dist/.ready && curl --fail --silent --retry 90 --retry-delay 2 --retry-all-errors --output /dev/null \"$HOME_ASSISTANT_URL/manifest.json\" && bun run e2e/home-assistant/create-home.ts",
-    "e2e:down": "docker compose stop",
-    "e2e:reset": "docker compose down --volumes",
+    "e2e:down": "docker compose --profile visual stop",
+    "e2e:reset": "docker compose --profile visual down --volumes",
     "e2e:up": "bun run build && docker compose up --detach --wait && bun run e2e/home-assistant/create-home.ts",
     "lint": "biome check --error-on-warnings . && stylelint 'src/**/*.css'",
     "lint:fix": "biome check --error-on-warnings --write . && stylelint --fix 'src/**/*.css'",
     "screenshots": "bun run e2e:up && bun --bun e2e/screenshots.ts",
     "test": "bun test",
     "test:e2e": "bun run e2e:up && bunx --bun playwright test",
+    "test:visual": "bun run e2e:up && docker compose --profile visual up --detach --wait browser && bunx --bun playwright test --config playwright.visual.config.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
