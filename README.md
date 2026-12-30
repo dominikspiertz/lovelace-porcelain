@@ -13,6 +13,48 @@ Built for Home Assistant 2026.12.3.
   <img alt="The Home dashboard: greeting, what needs attention, favorites, the controls of every room, a dial for the desk lamp, power, energy and climate" src="docs/readme/home-light.png">
 </picture>
 
+## Light and dark
+
+Home and Climate, both ways. The theme also colors Home Assistant's own cards: the room controls on
+Home are its tile cards.
+
+<img width="100%" alt="The Home and the Climate tab on a phone, in light and in dark" src="docs/readme/modes.png">
+
+## Phone, tablet, desktop
+
+Home is laid out for the phone first. On wider screens the same content moves into two or three
+columns; the picture at the top is the desktop.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/devices-dark.png">
+  <img width="100%" alt="The Home dashboard on a tablet and on a phone" src="docs/readme/devices-light.png">
+</picture>
+
+## What is different
+
+<table width="100%">
+<thead>
+<tr>
+<th align="left" width="20%"><img src="docs/readme/spacer.svg" width="2000" height="1" alt=""><br></th>
+<th align="left" width="80%">How Porcelain does it</th>
+</tr>
+</thead>
+<tbody>
+<tr><td><b>Nothing to list</b></td><td>Home is built from your areas, devices and energy settings, and stays an ordinary dashboard you can take control of</td></tr>
+<tr><td><b>Problems first</b></td><td>Alarms, weak batteries, silent devices and very humid or dry rooms stand at the top, and only while there are any</td></tr>
+<tr><td><b>Fair comparisons</b></td><td>A running week is compared with the same hours of the week before. Several meters are added up</td></tr>
+<tr><td><b>Charts for a finger</b></td><td>One curve per row, named beside it. Move along it with a finger, the mouse or the arrow keys while the page still scrolls</td></tr>
+<tr><td><b>No accidental changes</b></td><td>On a touch screen the ring of a dial sets the lamp, and the knob in its middle only scrolls the page</td></tr>
+<tr><td><b>No stale values</b></td><td>A card without a current value shows <code>–</code>, not the last one</td></tr>
+<tr><td><b>Its own icons</b></td><td>Drawn in lines, and usable in any Home Assistant card as <code>porcelain:</code></td></tr>
+<tr><td><b>No third party</b></td><td>The font is served by your own Home Assistant</td></tr>
+</tbody>
+</table>
+
+<p align="center">
+  <img width="640" alt="The dial of a desk lamp: warmth in Kelvin in light, glow in percent in dark" src="docs/readme/dials.png">
+</p>
+
 ## Install
 
 > [!NOTE]
@@ -164,6 +206,9 @@ come from Home Assistant. To add a language, copy `src/shared/i18n/en.json`, tra
 
 - Tested in the test home with Home Assistant 2026.12.3, not with older versions.
 - Tested in the engines of Chrome, Firefox and Safari, the last one also at the size of an iPhone.
+- An automated accessibility check ([axe](https://github.com/dequelabs/axe-core), WCAG 2.2 AA) of
+  Home and of the color dial finds no faults in light and dark. It is no full audit, and it leaves out
+  the zoom that Home Assistant itself turns off.
 
 ## Contributing
 

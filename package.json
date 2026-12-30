@@ -14,6 +14,7 @@
     "e2e:up": "bun run build && docker compose up --detach --wait && bun run e2e/home-assistant/create-home.ts",
     "lint": "biome check --error-on-warnings . && stylelint 'src/**/*.css'",
     "lint:fix": "biome check --error-on-warnings --write . && stylelint --fix 'src/**/*.css'",
+    "screenshots": "bun run e2e:up && bun --bun e2e/screenshots.ts",
     "test": "bun test",
     "test:e2e": "bun run e2e:up && bunx --bun playwright test",
     "typecheck": "tsc --noEmit"
