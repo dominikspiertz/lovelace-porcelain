@@ -14,6 +14,7 @@ may depend on one particular home.
 | `bun run typecheck`   | TypeScript                                                                     |
 | `bun run test`        | The specs with their coverage, at least 90 % in every file                     |
 | `bun run test:e2e`    | Playwright against the built files in the test home; starts it first           |
+| `bun run test:visual` | Compare a few pictures, drawn by a browser in a container; starts all it needs |
 | `bun run build`       | Write `dist/`; a release adds `--version 0.2.0`                                |
 | `bun run screenshots` | Write the pictures of the README from the test home; run `e2e:reset` before it |
 | `bun run e2e:up`      | Build and start a Home Assistant with made-up devices on port 8124             |
@@ -53,8 +54,10 @@ may depend on one particular home.
 | `src/globals.d.ts`                | The types of those globals and of Home Assistant's events                                                                |
 | `src/<feature>/`                  | `climate`, `control`, `device`, `energy`, `header` and `home`, each with what only it needs                              |
 | `src/shared/`                     | What more than one feature uses, with `i18n/`, `icons/` and `theme/`                                                     |
-| `docker-compose.yml`, `e2e/`      | The Playwright tests and a disposable Home Assistant, whose data is in a Docker volume                                   |
-| `e2e/home-assistant/`             | Its configuration, and `create-home.ts`, which signs up a user and creates the dashboards                                |
+| `docker-compose.yml`, `e2e/`      | The Playwright tests, one file per topic, and a disposable Home Assistant, whose data is in a Docker volume              |
+| `e2e/fixtures/`                   | The steps that tests share: a dashboard of their own, the card picker, the editors, the server behind the page           |
+| `e2e/home-assistant/`             | Its configuration, `create-home.ts`, which creates a user and the dashboards, and `devices.ts`, one device of every kind |
+| `e2e/visual/`                     | The pictures to compare and the test that draws them                                                                     |
 | `e2e/home-assistant/integration/` | For the e2e tests only: made-up devices and weeks of statistics. One file per kind of entity is a rule of Home Assistant |
 
 - A feature and `shared` have three kinds of folders: `components/<Name>/` for everything that draws,
@@ -84,8 +87,7 @@ may depend on one particular home.
 
 - `<name>.spec.ts` stands beside a function, `<Card>.int.spec.ts` beside a card and draws it with its
   real children, `<Part>.snap.spec.ts` beside a part that only draws and that no one can read or
-  operate. `e2e/home.e2e.ts` checks what needs a real browser: layout, icons, font, contrast, Home
-  Assistant.
+  operate. `e2e/` checks what needs a real browser: layout, icons, font, contrast, Home Assistant.
 - A card is tested as a person meets it: find by role, name or text with `screen` of
   shadow-dom-testing-library, act with user-event, check with jest-dom. No `querySelector`, no private
   field, no class name.
@@ -95,14 +97,37 @@ may depend on one particular home.
   states what it is about itself. No helper in a spec, repeating three lines is fine.
 - One `expect` per `it`, with what the tested call returns in `result` first. Titles say what a person gets.
 - `*ByShadowRole` reads a name only up to the next shadow root. Ask for the text inside it instead.
-- The e2e tests run in Playwright with Chromium, Firefox, WebKit and an iPhone, all signed in once by
-  `e2e/sign-in.setup.ts`. Find by role or text, and let `expect(locator)` wait: no fixed pause, no
-  retry. An element name only for what has neither, such as an icon.
-- All browsers share one Home Assistant. A test that changes a device reads its state first and holds
-  a `lock` with the name of the device.
 - `--bun` stays in the command: without it Playwright runs in Node.js. After a failure,
   `bunx playwright show-report` shows every step. The folders it writes are never committed.
 - Bun leaves a file that no spec loads out of the coverage. `main.int.spec.ts` loads all cards.
+
+### In the browser
+
+- The e2e tests run in Chromium, Firefox, WebKit and an iPhone, all signed in once by
+  `e2e/sign-in.setup.ts`, against one Home Assistant.
+- To add a test, open the file of its topic, or start `e2e/<topic>.e2e.ts`. Take `test` from
+  `fixtures/test` and ask for what you need: `dashboard` creates a dashboard for this test alone and
+  deletes it afterwards, `cardPicker`, `cardEditor` and `homeOptions` operate the dialogs,
+  `homeAssistant` sets a device before the test and says what has arrived at the server, `findFaults`
+  runs axe. A step that a second file needs becomes a fixture.
+- Take devices from `home-assistant/devices.ts`. A new kind is made up in `integration/` and gets an
+  entry there; it then also stands on the page **All kinds** of the test home, to click through.
+- A test that changes a device sets it to a known state first and holds a `lock` with its `entity`,
+  since all browsers share it. A test never relies on what another one has left.
+- Find by role or text, and let `expect(locator)` or `expect.poll` wait: no fixed pause, no retry. An
+  element name only for what has neither, such as an icon. After a change, reload or ask the server: the
+  page alone may show what was only wished for.
+- `test.use({ locale: 'de-DE' })` gives a test its language. Home Assistant follows the browser as long
+  as its user has not chosen a language, so no setting is shared.
+- What a layout promises is measured with `boundingBox`: no gap, beside or below each other, 44px to
+  tap. Such a test says what is wrong and holds in every browser. Never measure what is only taste.
+- What only an eye can judge is a picture. Keep them few: `e2e/visual/` has the views of a device in
+  light and dark. They are drawn in Chromium in a pinned container, because fonts and shadows differ
+  between systems. Only the owner approves a picture: look at it, then commit it. After a wanted change
+  run `bun run test:visual --update-snapshots`. They are not part of `test:e2e` or of the pipeline.
+- axe finds missing names and weak contrast, not whether something looks good.
+- After a change in `integration/` or `themes/`, run `bun run e2e:down` before the tests: Home Assistant
+  reads both only when it starts.
 
 ## Rules
 
