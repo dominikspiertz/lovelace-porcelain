@@ -28,8 +28,6 @@ describe('<porcelain-trace>', () => {
               
         
               
-        
-              
         <path
           class="pc-trace__line"
           d="M12.5,33.5L37.5,14.5M87.5,33.5h0.01"
@@ -74,8 +72,6 @@ describe('<porcelain-trace>', () => {
               
         
               
-        
-              
         <path
           class="pc-trace__line"
           d="M16.666666666666664 24V43h0.01M83.33333333333334 5V24h0.01"
@@ -116,116 +112,147 @@ describe('<porcelain-trace>', () => {
       >
         
               
-        
-            
-        <lineargradient
-          gradientUnits="userSpaceOnUse"
-          id="levels"
-          x1="0"
-          x2="0"
-          y1="0"
-          y2="48"
-        >
-          
-              
-          
-                  
-          <stop
-            class="pc-trace__border"
-            data-level="danger"
-            offset="0"
-          />
-          
-                  
-          <stop
-            class="pc-trace__border"
-            data-level="danger"
-            offset="0.23611111111111113"
-          />
-          
-                
-          
-                  
-          <stop
-            class="pc-trace__border"
-            data-level="warning"
-            offset="0.23611111111111113"
-          />
-          
-                  
-          <stop
-            class="pc-trace__border"
-            data-level="warning"
-            offset="0.5"
-          />
-          
-                
-          
-                  
-          <stop
-            class="pc-trace__border"
-            data-level="normal"
-            offset="0.5"
-          />
-          
-                  
-          <stop
-            class="pc-trace__border"
-            data-level="normal"
-            offset="1"
-          />
-          
-                
-          
-                  
-          <stop
-            class="pc-trace__border"
-            data-level="warning"
-            offset="1"
-          />
-          
-                  
-          <stop
-            class="pc-trace__border"
-            data-level="warning"
-            offset="1"
-          />
-          
-                
-          
-                  
-          <stop
-            class="pc-trace__border"
-            data-level="danger"
-            offset="1"
-          />
-          
-                  
-          <stop
-            class="pc-trace__border"
-            data-level="danger"
-            offset="1"
-          />
-          
-                
-          
-            
-        </lineargradient>
-        
-          
-        
-              
         <path
           class="pc-trace__line pc-trace__line--limit"
           d="M0 24H100"
         />
         
               
+        
+              
+        <clippath
+          id="level-0"
+        >
+          
+                
+          <rect
+            height="59.333333333333336"
+            width="300"
+            x="-100"
+            y="-48"
+          />
+          
+              
+        </clippath>
+        
+              
         <path
           class="pc-trace__line"
+          clip-path="url(#level-0)"
           d="M25,36.667L75,11.333"
-          stroke="url(#levels)"
+          data-level="danger"
+          stroke="currentColor"
         />
+        
+            
+        
+              
+        <clippath
+          id="level-1"
+        >
+          
+                
+          <rect
+            height="12.666666666666666"
+            width="300"
+            x="-100"
+            y="11.333333333333334"
+          />
+          
+              
+        </clippath>
+        
+              
+        <path
+          class="pc-trace__line"
+          clip-path="url(#level-1)"
+          d="M25,36.667L75,11.333"
+          data-level="warning"
+          stroke="currentColor"
+        />
+        
+            
+        
+              
+        <clippath
+          id="level-2"
+        >
+          
+                
+          <rect
+            height="25.33333333333333"
+            width="300"
+            x="-100"
+            y="24"
+          />
+          
+              
+        </clippath>
+        
+              
+        <path
+          class="pc-trace__line"
+          clip-path="url(#level-2)"
+          d="M25,36.667L75,11.333"
+          data-level="normal"
+          stroke="currentColor"
+        />
+        
+            
+        
+              
+        <clippath
+          id="level-3"
+        >
+          
+                
+          <rect
+            height="12.666666666666671"
+            width="300"
+            x="-100"
+            y="49.33333333333333"
+          />
+          
+              
+        </clippath>
+        
+              
+        <path
+          class="pc-trace__line"
+          clip-path="url(#level-3)"
+          d="M25,36.667L75,11.333"
+          data-level="warning"
+          stroke="currentColor"
+        />
+        
+            
+        
+              
+        <clippath
+          id="level-4"
+        >
+          
+                
+          <rect
+            height="34"
+            width="300"
+            x="-100"
+            y="62"
+          />
+          
+              
+        </clippath>
+        
+              
+        <path
+          class="pc-trace__line"
+          clip-path="url(#level-4)"
+          d="M25,36.667L75,11.333"
+          data-level="danger"
+          stroke="currentColor"
+        />
+        
+            
         
               
         

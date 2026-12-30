@@ -9,11 +9,6 @@
   stroke-linejoin: round;
   stroke-width: var(--line);
 
-  /* The level of a border sets its text color. */
-  &__border {
-    stop-color: currentColor;
-  }
-
   &__line {
     vector-effect: non-scaling-stroke;
 

@@ -72,30 +72,46 @@ export class Trace extends LitElement {
   }
 
   /**
-   * Colors the line itself where the humidity leaves the normal range.
+   * Colors the line itself where the humidity leaves the normal range: once per level, each cut to
+   * the heights of that level. Not one gradient: WebKit does not move it along with a line whose
+   * stroke does not scale, so it shifts as far as the page is scrolled and colors whole lines.
    */
-  #renderLevels(limit: number): SVGTemplateResult {
-    const borders = findHumidityBorders(limit).map(border =>
-      clamp(this.#toY(border) / height, 0, 1)
-    )
+  #renderLevels(limit: number, path: string): SVGTemplateResult[] {
+    // The line reaches a little beyond the drawing, so the outermost levels do too.
+    const top = -height
+    const bottom = 2 * height
+
+    const edges = [
+      top,
+      ...findHumidityBorders(limit).map(border => clamp(this.#toY(border), top, bottom)),
+      bottom,
+    ]
 
     const levels = [Level.Danger, Level.Warning, 'normal', Level.Warning, Level.Danger]
 
-    return svg`
-      <linearGradient id="levels" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2=${height}>
-        ${levels.map(
-          (level, index) => svg`
-            <stop class=${css.traceBorder} data-level=${level} offset=${borders[index - 1] ?? 0} />
-            <stop class=${css.traceBorder} data-level=${level} offset=${borders[index] ?? 1} />
-          `
-        )}
-      </linearGradient>
-    `
+    return levels.map((level, index) => {
+      const from = edges[index] ?? top
+      const to = edges[index + 1] ?? bottom
+
+      return svg`
+        <clipPath id="level-${index}">
+          <rect x=${-width} y=${from} width=${3 * width} height=${to - from} />
+        </clipPath>
+        <path
+          class=${css.traceLine}
+          clip-path="url(#level-${index})"
+          data-level=${level}
+          d=${path}
+          stroke="currentColor"
+        />
+      `
+    })
   }
 
   protected override render(): TemplateResult {
     const { isDaily, isLimitShown, limit, readings } = this
     const newest = readings.at(-1)
+    const path = (isDaily ? this.#drawDays() : this.#drawCurve()) ?? ''
 
     return html`
       <svg
@@ -104,17 +120,16 @@ export class Trace extends LitElement {
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        ${limit ? this.#renderLevels(limit) : nothing}
         ${
           limit && isLimitShown
             ? svg`<path class=${clsx(css.traceLine, css.traceLineLimit)} d="M0 ${this.#toY(limit)}H${width}" />`
             : nothing
         }
-        <path
-          class=${css.traceLine}
-          stroke=${limit ? 'url(#levels)' : 'currentColor'}
-          d=${(isDaily ? this.#drawDays() : this.#drawCurve()) ?? ''}
-        />
+        ${
+          limit
+            ? this.#renderLevels(limit, path)
+            : svg`<path class=${css.traceLine} stroke="currentColor" d=${path} />`
+        }
         ${
           newest && !isDaily
             ? svg`
