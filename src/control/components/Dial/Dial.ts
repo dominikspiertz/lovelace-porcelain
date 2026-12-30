@@ -201,24 +201,6 @@ export class Dial extends Card<DialConfig> {
     })
   }
 
-  #renderMarker(id: LightModeId): SVGTemplateResult | typeof nothing {
-    const value = this.#value
-
-    if (value === undefined) {
-      return nothing
-    }
-
-    const { x, y } = toPoint(this.#ratio ?? 0, radius.dot)
-
-    // On the color scale the marker is larger and takes the hue it stands for.
-    return id === LightModeId.Color
-      ? svg`
-        <circle class=${css.dialEdge} cx=${x} cy=${y} r="10" />
-        <circle class=${css.dialMarker} style=${toHueStyle(value)} cx=${x} cy=${y} r="7" />
-      `
-      : svg`<circle cx=${x} cy=${y} r="4" />`
-  }
-
   #renderKnob(id: LightModeId, unitText: string, tone?: string): TemplateResult {
     const value = this.#value
     const isColor = id === LightModeId.Color
@@ -240,6 +222,7 @@ export class Dial extends Card<DialConfig> {
 
   #renderScale({ id, isWhite, range: { inverted, max, min }, unit }: LightMode): TemplateResult {
     const value = this.#value
+    const dot = toPoint(this.#ratio ?? 0, radius.dot)
     const unitText = unit === LightUnit.Percent ? t('percent') : unit
     // A degree sign stands against its number, a word does not.
     const valueText = unit === LightUnit.Degrees ? `${value}${unit}` : `${value} ${unitText}`
@@ -271,7 +254,7 @@ export class Dial extends Card<DialConfig> {
       >
         <svg class=${css.dialRing} viewBox="-135 -135 270 270" aria-hidden="true">
           ${this.#renderTicks()}
-          ${this.#renderMarker(id)}
+          ${isKnown ? svg`<circle cx=${dot.x} cy=${dot.y} r="4" />` : nothing}
         </svg>
         ${this.#renderKnob(id, unitText, tone)}
       </div>

@@ -65,20 +65,6 @@
     }
   }
 
-  /* A thin edge sets the white outline apart from a light card. WebKit draws no filter here. */
-  &__edge {
-    fill: var(--color-mark);
-  }
-
-  /* The white outline sets the hue apart from the ticks. */
-  &__marker {
-    --dial-hue-color: hsl(var(--hue) var(--hue-saturation) var(--hue-lightness));
-
-    fill: var(--dial-hue-color);
-    stroke: var(--color-handle);
-    stroke-width: var(--line-bold);
-  }
-
   &__knob {
     background: var(--fill-knob);
     border-radius: inherit;
