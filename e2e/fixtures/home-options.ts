@@ -1,8 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
-import { startEditing } from './start-editing'
+import { findName, startEditing } from './start-editing'
 
 // A button of the form is named after its label and its value, a needed one also after a star.
-const lightViewName = /^View for all lights/u
 const rowDeviceName = /^Device Select an entity/u
 const rowViewName = /^View \*/u
 
@@ -18,9 +17,9 @@ export class HomeOptions {
   readonly #page: Page
   readonly lightView: Locator
 
-  constructor(page: Page) {
+  constructor(page: Page, lightViewLabel: string) {
     this.#page = page
-    this.lightView = page.getByRole('button', { name: lightViewName })
+    this.lightView = page.getByRole('button', { name: lightViewLabel })
   }
 
   async open(): Promise<void> {
@@ -37,10 +36,10 @@ export class HomeOptions {
    * A row of "Devices with another view".
    */
   findRow(device: string): Locator {
-    return this.#page.getByRole('listitem').filter({
-      has: this.#page.getByRole('button', { exact: true, name: 'Delete' }),
-      hasText: device,
-    })
+    return this.#page
+      .locator('ha-selector-object')
+      .getByRole('listitem')
+      .filter({ hasText: device })
   }
 
   async addRow({ device, view }: Row): Promise<void> {
@@ -64,7 +63,8 @@ export class HomeOptions {
   }
 
   async save(): Promise<void> {
-    await this.#page.getByRole('button', { exact: true, name: 'Save' }).click()
+    const name = await findName(this.#page, 'ui.common.save')
+    await this.#page.getByRole('button', { exact: true, name }).click()
     await this.lightView.waitFor({ state: 'hidden' })
   }
 

@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test'
 const signedInState = 'e2e/.auth/demo.json'
 const baseUrl = process.env.HOME_ASSISTANT_URL ?? 'http://127.0.0.1:8124'
 
+// A computer and a phone are enough for the length of a text and the characters of a font.
+const languages = '**/languages.e2e.ts'
+
 /**
  * The tests in e2e/ against the Home Assistant of docker-compose.yml.
  */
@@ -20,11 +23,13 @@ export default defineConfig({
     {
       dependencies: ['sign-in'],
       name: 'firefox',
+      testIgnore: languages,
       use: { ...devices['Desktop Firefox'], storageState: signedInState },
     },
     {
       dependencies: ['sign-in'],
       name: 'webkit',
+      testIgnore: languages,
       use: { ...devices['Desktop Safari'], storageState: signedInState },
     },
     {

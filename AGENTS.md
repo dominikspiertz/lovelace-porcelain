@@ -119,6 +119,11 @@ may depend on one particular home.
   page alone may show what was only wished for.
 - `test.use({ locale: 'de-DE' })` gives a test its language. Home Assistant follows the browser as long
   as its user has not chosen a language, so no setting is shared.
+- `e2e/languages.e2e.ts` goes through every language of `src/shared/i18n/i18n.ts` by itself, on a computer
+  and on a phone: `findMisfits` names each text that is cut off, leaves its box or breaks inside a word,
+  and `findMissingCharacters` each character that the font lacks. Shorten the text first, change the
+  layout only where the layout is at fault. Home Assistant's own tiles shorten a long state with `…`,
+  which the test leaves out.
 - What a layout promises is measured with `boundingBox`: no gap, beside or below each other, 44px to
   tap. Such a test says what is wrong and holds in every browser. Never measure what is only taste.
 - What only an eye can judge is a picture. Keep them few: `e2e/visual/` has the views of a device in

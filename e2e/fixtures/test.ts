@@ -1,9 +1,12 @@
 import { AxeBuilder } from '@axe-core/playwright'
 import { test as base } from '@playwright/test'
+import en from '../../src/shared/i18n/en.json' with { type: 'json' }
+import { languages } from '../../src/shared/i18n/i18n'
 import { testPrefix } from '../home-assistant/dashboards'
 import { CardEditor } from './card-editor'
 import { CardPicker } from './card-picker'
 import { Dashboard } from './dashboard'
+import { findMisfits } from './find-misfits'
 import { HomeAssistant } from './home-assistant'
 import { HomeOptions } from './home-options'
 
@@ -20,6 +23,10 @@ interface TestFixtures {
    * Every known accessibility fault of the page as it is now, or only of the open dialog.
    */
   findFaults: (dialog?: Dialog) => Promise<string[]>
+  /**
+   * Every text on the page that does not fit where it stands.
+   */
+  findMisfits: () => Promise<string[]>
   homeOptions: HomeOptions
 }
 
@@ -64,6 +71,9 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       )
     })
   },
+  findMisfits: async ({ page }, use) => {
+    await use(() => findMisfits(page))
+  },
   homeAssistant: [
     // biome-ignore lint/correctness/noEmptyPattern: Playwright reads the needed fixtures from here.
     async ({}, use) => {
@@ -73,7 +83,8 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
     },
     { scope: 'worker' },
   ],
-  homeOptions: async ({ page }, use) => {
-    await use(new HomeOptions(page))
+  homeOptions: async ({ locale, page }, use) => {
+    const texts = Object.entries(languages).find(([code]) => code === locale)?.[1] ?? en
+    await use(new HomeOptions(page, texts.lightView))
   },
 })

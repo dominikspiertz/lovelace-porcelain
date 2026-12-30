@@ -1,21 +1,101 @@
 import { expect } from '@playwright/test'
+import { languages } from '../src/shared/i18n/i18n'
+import { findMissingCharacters } from './fixtures/find-missing-characters'
 import { test } from './fixtures/test'
+import { devices } from './home-assistant/devices'
+
+const { colorLamp, plainLamp, plug, whiteLamp } = devices
 
 /**
- * Home Assistant takes the language from the browser, as long as nobody has chosen one in the
- * profile. So every test can have its own, also beside others.
+ * Every view beside each other.
  */
-for (const { heading, locale } of [
-  { heading: 'Needs attention', locale: 'en-GB' },
-  { heading: 'Braucht Aufmerksamkeit', locale: 'de-DE' },
-]) {
-  test.describe(`with a browser in ${locale}`, () => {
-    test.use({ locale })
+const deviceViews = [
+  { entity: whiteLamp.entity, view: 'dial' },
+  { entity: colorLamp.entity, view: 'dial' },
+  { entity: plainLamp.entity, view: 'switch' },
+  { entity: plug.entity, view: 'switch' },
+]
 
-    test('shows Home in that language', async ({ dashboard, page }) => {
+const cards = [
+  { type: 'custom:porcelain-attention' },
+  { type: 'custom:porcelain-climate' },
+  { type: 'custom:porcelain-consumers' },
+  { type: 'custom:porcelain-devices' },
+  { entity: 'sensor.home_energy', type: 'custom:porcelain-energy' },
+  { entity: 'sensor.home_energy', type: 'custom:porcelain-energy-history' },
+  { type: 'custom:porcelain-greeting' },
+  { entity: 'sensor.home_power', type: 'custom:porcelain-power' },
+  { type: 'custom:porcelain-rooms' },
+]
+
+for (const [code, texts] of Object.entries(languages)) {
+  test.describe(`in ${code}`, () => {
+    test.use({ locale: code })
+
+    test('fits Home', async ({ dashboard, findMisfits, page }) => {
+      await dashboard.openHome({ device_views: deviceViews })
+      await expect(page.getByRole('heading', { exact: true, name: texts.attention })).toBeVisible()
+      await expect(page.getByRole('slider', { name: texts.warmth })).toBeVisible()
+      await expect(page.getByText(texts.yesterday, { exact: true })).toBeVisible()
+
+      expect(await findMisfits()).toEqual([])
+    })
+
+    test('fits the climate page', async ({ dashboard, findMisfits, page }) => {
       await dashboard.openHome()
+      await page.goto(`/${dashboard.path}/climate`)
+      await expect(page.getByRole('button', { exact: true, name: texts.month })).toBeVisible()
+      await expect(page.getByText(texts.lowestHighest, { exact: true }).first()).toBeVisible()
 
-      await expect(page.getByRole('heading', { exact: true, name: heading })).toBeVisible()
+      expect(await findMisfits()).toEqual([])
+    })
+
+    test('fits every card', async ({ dashboard, findMisfits, page }) => {
+      await dashboard.openCards(...cards)
+      await expect(page.getByText(texts.lowestHighest, { exact: true }).first()).toBeVisible()
+      await expect(page.getByText(texts.yesterday, { exact: true })).toBeVisible()
+      await expect(page.getByText(texts.powerNow, { exact: true })).toBeVisible()
+
+      expect(await findMisfits()).toEqual([])
+    })
+
+    test('fits the options of Home', async ({ dashboard, findMisfits, homeOptions }) => {
+      await dashboard.openHome({ device_views: [{ entity: whiteLamp.entity, view: 'dial' }] })
+
+      await homeOptions.open()
+
+      await expect(homeOptions.findRow(whiteLamp.name)).toContainText(texts.viewDial)
+      expect(await findMisfits()).toEqual([])
+    })
+
+    test('changes the view of all lamps', async ({ dashboard, homeOptions, page }) => {
+      await dashboard.openHome()
+      await homeOptions.open()
+
+      await homeOptions.chooseLightView(texts.viewDial)
+      await homeOptions.save()
+
+      await expect.poll(() => dashboard.readHomeOptions()).toMatchObject({ light_view: 'dial' })
+      await page.reload()
+      await expect(
+        dashboard.findRoom(whiteLamp.room).getByRole('slider', { name: texts.warmth })
+      ).toBeVisible()
+    })
+
+    test('switches a device', { lock: plug.entity }, async ({ dashboard, homeAssistant, page }) => {
+      await homeAssistant.turnOff(plug.entity)
+      await dashboard.openHome({ device_views: deviceViews })
+
+      await page.getByRole('switch', { name: plug.name }).click()
+
+      await expect.poll(() => homeAssistant.readState(plug.entity)).toMatchObject({ state: 'on' })
+    })
+
+    test('has every character in its font', async ({ dashboard, page }) => {
+      await dashboard.openHome()
+      await expect(page.getByRole('heading', { exact: true, name: texts.attention })).toBeVisible()
+
+      expect(await findMissingCharacters(page, Object.values(texts).join(''))).toEqual([])
     })
   })
 }

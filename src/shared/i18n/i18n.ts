@@ -12,7 +12,7 @@ import zhHans from './zh-Hans.json' with { type: 'json' }
 /**
  * Every language by the code that Home Assistant uses for it.
  */
-const languages = { de, en, es, fr, it, nl, pl, 'zh-Hans': zhHans }
+export const languages = { de, en, es, fr, it, nl, pl, 'zh-Hans': zhHans }
 
 i18next.init({
   // A regional code first takes its base language: es-419 reads es. Without one, it reads English.

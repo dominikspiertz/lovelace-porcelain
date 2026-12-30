@@ -18,6 +18,8 @@ Change it in `src/shared/i18n/<code>.json`.
 2. Translate the values. Take the words that Home Assistant uses in this language.
 3. Import the file in `src/shared/i18n/i18n.ts` and add it to `languages`.
 4. Run `bun run test`. It names every key that is missing or too much, and every broken placeholder.
+5. Run `bun run test:e2e`. It shows Home, every card and the options in each language, and names every
+   text that does not fit and every character that the font lacks.
 
 ## Rules for the texts
 
@@ -26,5 +28,7 @@ Change it in `src/shared/i18n/<code>.json`.
   `deviceCount_other`. Polish also has `_few` and `_many`. The test lists the forms that are expected.
 - Write `{{count}}` in `_one` too, if the language uses that form for more than the number 1, as
   French does for 0.
+- `labelled` and `separator` hold the colon and the comma of the language. French has a protected space
+  before the colon, Chinese has signs of its own.
 - Keep short texts short: tile labels, the word in the knob of a dial and the figures below a chart
   have little room.
