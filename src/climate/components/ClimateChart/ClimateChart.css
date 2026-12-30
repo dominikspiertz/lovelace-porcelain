@@ -1,3 +1,10 @@
+/* A long word in a name takes more of the row, so that it is not broken in the middle. */
+.chart-card {
+  &--long {
+    --share-names: 55%;
+  }
+}
+
 .chart {
   position: relative;
 

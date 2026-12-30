@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { fireEvent } from 'custom-card-helpers'
 import type { TemplateResult } from 'lit'
 import { html, nothing } from 'lit'
@@ -18,6 +19,7 @@ import { findHumidityLimit } from '../../../shared/utils/humidity'
 import { findClimateRooms, listSensors } from '../../../shared/utils/rooms'
 import type { Room } from '../../../shared/utils/rooms.types'
 import { RowFiller } from '../../controllers/row-filler'
+import { hasLongWord } from '../../utils/names'
 import { climateSchema } from '../Climate/Climate.schema'
 import type { ClimateConfig } from '../Climate/Climate.types'
 import css, { styles } from './Rooms.css'
@@ -89,7 +91,9 @@ export class Rooms extends Card<ClimateConfig> {
 
     return html`
       <tr class=${css.roomsRow}>
-        <th class=${css.roomsName} scope="row"><strong>${name}</strong></th>
+        <th class=${clsx(css.roomsName, hasLongWord(name) && css.roomsNameLong)} scope="row">
+          <strong class=${css.roomsLabel}>${name}</strong>
+        </th>
         <td class=${css.roomsCell}>${this.#renderReading(temperature)}</td>
         <td class=${css.roomsCell}>${this.#renderReading(humidity, limit)}</td>
       </tr>

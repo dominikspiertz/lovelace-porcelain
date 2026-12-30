@@ -13,6 +13,7 @@ import { ClimateKind } from '../../../shared/utils/rooms.types'
 import type { HumidityLimits } from '../../../shared/utils/schemas.types'
 import type { Slots } from '../../../shared/utils/slots.types'
 import { SlotUnit } from '../../../shared/utils/slots.types'
+import { hasLongWord } from '../../utils/names'
 import { findExtremes, findHoursAbove, readSlots } from '../../utils/readings'
 import css, { styles } from './ClimateChart.css'
 import type { ClimateKindOptions, ClimateReadings, RoomTrace } from './ClimateChart.types'
@@ -151,8 +152,10 @@ export class ClimateChart extends LitElement {
 
     const span = Math.max(kinds[kind].minSpan, ...spans)
 
+    const hasLongName = traces.some(({ name }) => hasLongWord(name))
+
     return html`
-      <ha-card>
+      <ha-card class=${hasLongName ? css.chartCardLong : nothing}>
         <div class=${css.chartHeader}>
           <h3>${title}</h3>
           <small>${time}</small>

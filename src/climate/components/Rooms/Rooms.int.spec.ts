@@ -126,7 +126,9 @@ describe('<porcelain-rooms>', () => {
     })
 
     await renderCard(new Rooms(), { areas: ['hall', 'attic'] }, hass)
-    const names = screen.getAllByShadowRole('rowheader').map(({ textContent }) => textContent)
+    const names = screen
+      .getAllByShadowRole('rowheader')
+      .map(({ textContent }) => textContent?.trim())
 
     expect(names).toEqual(['Hall', 'Attic'])
   })

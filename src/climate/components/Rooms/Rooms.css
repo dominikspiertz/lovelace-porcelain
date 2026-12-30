@@ -27,6 +27,11 @@
     text-align: start;
   }
 
+  /* Never broken in the middle of a word. */
+  &__label {
+    overflow-wrap: normal;
+  }
+
   &__cell {
     padding: 0;
     text-align: end;
@@ -47,16 +52,18 @@
   /* Below this width, or with large text, the readings stand under the name. */
   @container (inline-size >= 18rem) {
     &__row {
-      display: table-row;
+      align-items: center;
+      flex-wrap: wrap;
     }
 
+    /* A name stays whole. One that leaves no room takes a line of its own. */
     &__name {
+      flex: 1;
       padding-block-end: var(--space-sm);
     }
 
-    /* As narrow as its reading. */
-    &__cell {
-      inline-size: 1%;
+    &__cell:first-of-type {
+      margin-inline-start: auto;
     }
 
     &__cell + &__cell {
@@ -66,6 +73,13 @@
     &__reading {
       font-size: var(--font-size-xl);
       min-inline-size: var(--size-reading);
+    }
+  }
+
+  /* A long word leaves no room for the figures of its row, so they stand under it. */
+  @container (18rem <= inline-size < 21rem) {
+    &__name--long {
+      flex: 1 0 100%;
     }
   }
 
