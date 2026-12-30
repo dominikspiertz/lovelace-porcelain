@@ -31,7 +31,7 @@ export class Reading extends LitElement {
     const level = percent === undefined ? undefined : findHumidityLevel(percent, this.limit)
 
     return level
-      ? html`<span data-level=${level.level}>${this.text}<span class=${base.visuallyHidden}>, ${t(level.label)}</span></span>`
+      ? html`<span data-level=${level.level}>${this.text}<span class=${base.visuallyHidden}>${t('separator')}${t(level.label)}</span></span>`
       : this.text
   }
 }

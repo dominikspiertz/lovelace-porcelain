@@ -30,3 +30,13 @@ i18next.init({
  */
 export const t = (key: TextKey, values?: Record<string, number | string>): string =>
   i18next.t(key, { ...values, lng: document.documentElement.lang })
+
+/**
+ * Texts in a row, with the comma of the language.
+ */
+export const joinTexts = (...texts: string[]): string => texts.join(t('separator'))
+
+/**
+ * A text and what it stands for, with the colon of the language.
+ */
+export const labelText = (label: string, text: string): string => t('labelled', { label, text })

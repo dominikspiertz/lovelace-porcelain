@@ -10,7 +10,7 @@ import { Card } from '../../../shared/components/Card/Card'
 import type { GridOptions } from '../../../shared/components/Card/Card.types'
 import type { Stat } from '../../../shared/components/Stats/Stats.types'
 import { Refresh } from '../../../shared/controllers/refresh'
-import { t } from '../../../shared/i18n/i18n'
+import { joinTexts, labelText, t } from '../../../shared/i18n/i18n'
 import base from '../../../shared/theme/base.css'
 import { formatDate, toZonedDate } from '../../../shared/utils/dates'
 import {
@@ -163,7 +163,13 @@ export class Energy extends Card<EnergyConfig> {
   #renderDay({ date, lastWeek, thisWeek }: WeekDay, peak: number): TemplateResult {
     const { hass } = this
     const isToday = isSameDay(date, toZonedDate(hass, Date.now()))
-    const text = `${formatDate(hass, date, { weekday: 'long' })}: ${t('thisWeek')} ${formatEnergy(hass, thisWeek)}, ${t('lastWeek')} ${formatEnergy(hass, lastWeek)}`
+    const text = labelText(
+      formatDate(hass, date, { weekday: 'long' }),
+      joinTexts(
+        `${t('thisWeek')} ${formatEnergy(hass, thisWeek)}`,
+        `${t('lastWeek')} ${formatEnergy(hass, lastWeek)}`
+      )
+    )
 
     return html`
       <li class=${css.energyDay}>

@@ -7,7 +7,7 @@ import { Card } from '../../../shared/components/Card/Card'
 import type { ScrubEvent } from '../../../shared/components/Scrub/Scrub.types'
 import type { SegmentEvent } from '../../../shared/components/Segments/Segments.types'
 import { Refresh } from '../../../shared/controllers/refresh'
-import { t } from '../../../shared/i18n/i18n'
+import { labelText, t } from '../../../shared/i18n/i18n'
 import { createConfigForm, createSensorField } from '../../../shared/utils/editor'
 import type { ConfigForm } from '../../../shared/utils/editor.types'
 import { findExample } from '../../../shared/utils/entities'
@@ -134,7 +134,7 @@ export class EnergyHistory extends Card<EnergyHistoryConfig> {
         .count=${uses.length}
         .index=${index}
         .label=${label}
-        .text=${`${slots.formatSlot(shownIndex)}: ${this.#formatUse(uses[shownIndex])}`}
+        .text=${labelText(slots.formatSlot(shownIndex), this.#formatUse(uses[shownIndex]))}
         @scrub=${({ detail }: ScrubEvent) => {
           this.index = detail.index
         }}

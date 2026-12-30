@@ -3,7 +3,7 @@ import { isNil, omitBy } from 'es-toolkit'
 import type { TemplateResult } from 'lit'
 import { html, LitElement } from 'lit'
 import { customElement, property, state } from 'lit/decorators.js'
-import { t } from '../../../shared/i18n/i18n'
+import { joinTexts, t } from '../../../shared/i18n/i18n'
 import {
   batteryLevelField,
   createDeviceViewsField,
@@ -105,7 +105,7 @@ export class HomeEditor extends LitElement {
 
     const note: Field = {
       name: 'view_fallback',
-      title: t('viewFallback', { names: names.join(', ') }),
+      title: t('viewFallback', { names: joinTexts(...names) }),
       type: 'constant',
     }
 

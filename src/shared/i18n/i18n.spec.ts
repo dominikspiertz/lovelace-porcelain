@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'bun:test'
 import { Glob } from 'bun'
 import { mapValues, uniq, xor } from 'es-toolkit'
 import en from './en.json' with { type: 'json' }
-import { t } from './i18n'
+import { joinTexts, labelText, t } from './i18n'
 
 type Texts = Record<string, string>
 
@@ -83,6 +83,33 @@ describe('i18n', () => {
       const result = t('yesterday')
 
       expect(result).toBe(texts.yesterday ?? '')
+    })
+  })
+
+  describe('joinTexts', () => {
+    it.each([
+      ['en', 'A, B'],
+      ['zh-Hans', 'A、B'],
+    ])('puts the comma of %s between texts', (language, expected) => {
+      document.documentElement.lang = language
+
+      const result = joinTexts('A', 'B')
+
+      expect(result).toBe(expected)
+    })
+  })
+
+  describe('labelText', () => {
+    it.each([
+      ['en', 'A: B'],
+      ['fr', 'A\u00a0: B'],
+      ['zh-Hans', 'A：B'],
+    ])('puts the colon of %s after a label', (language, expected) => {
+      document.documentElement.lang = language
+
+      const result = labelText('A', 'B')
+
+      expect(result).toBe(expected)
     })
   })
 

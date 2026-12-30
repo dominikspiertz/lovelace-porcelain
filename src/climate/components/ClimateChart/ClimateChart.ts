@@ -2,7 +2,7 @@ import { fireEvent } from 'custom-card-helpers'
 import type { TemplateResult } from 'lit'
 import { html, LitElement, nothing } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
-import { t } from '../../../shared/i18n/i18n'
+import { joinTexts, labelText, t } from '../../../shared/i18n/i18n'
 import { styles as base } from '../../../shared/theme/base.css'
 import { styles as card } from '../../../shared/theme/card.css'
 import { emptyValue, formatReading, formatSpan } from '../../../shared/utils/format'
@@ -133,7 +133,7 @@ export class ClimateChart extends LitElement {
         .count=${slots.count}
         .index=${this.index}
         .label=${label}
-        .text=${`${slots.formatSlot(shownIndex)}: ${values.join(', ')}`}
+        .text=${labelText(slots.formatSlot(shownIndex), joinTexts(...values))}
       ></porcelain-scrub>
     `
   }
