@@ -52,15 +52,20 @@ describe('meters', () => {
       [
         'takes the only grid meter and the power sensor of the same device',
         [grid],
-        { energy: 'sensor.energy', power: 'sensor.power' },
+        { energy: ['sensor.energy'], power: ['sensor.power'] },
       ],
       [
         'prefers the meter for the whole home',
         [grid, home],
-        { energy: 'sensor.home_energy', power: 'sensor.home_power' },
+        { energy: ['sensor.home_energy'], power: ['sensor.home_power'] },
       ],
       ['leaves out a meter that has no state', [gone], {}],
-      ['does not guess between two grids', [grid, grid], {}],
+      [
+        'takes every grid meter to add them up',
+        [grid, grid],
+        { energy: ['sensor.energy', 'sensor.energy'], power: ['sensor.power', 'sensor.power'] },
+      ],
+      ['leaves out the sum of which a part is missing', [grid, gone], {}],
       ['finds none without settings', undefined, {}],
     ])('%s', (_, sources, expected) => {
       const result = findMeters(hass, { energy_sources: sources })

@@ -3,7 +3,7 @@ import type { Extremes } from './format.types'
 import type { Hass } from './hass.types'
 import type { EntityName, Name } from './schemas.types'
 
-const createEntity = (state: string, unit: string): HassEntityState => ({
+export const createEntity = (state: string, unit: string): HassEntityState => ({
   attributes: { unit_of_measurement: unit },
   context: { id: '', parent_id: null, user_id: null },
   entity_id: 'sensor.porcelain',

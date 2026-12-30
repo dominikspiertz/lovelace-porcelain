@@ -43,6 +43,22 @@ describe('<porcelain-power>', () => {
     expect(figure).toHaveTextContent('250W')
   })
 
+  it('adds up several meters and says how many', async () => {
+    const other = createTestEntity({
+      attributes: { unit_of_measurement: 'kW' },
+      entity_id: 'sensor.other',
+      state: '1',
+    })
+    const hass = createTestHass({ states: { ...states, 'sensor.other': other } })
+    spyOn(hass, 'callWS').mockResolvedValueOnce(history)
+
+    await renderCard(new Power(), { meters: ['sensor.power', 'sensor.other'] }, hass)
+    const figure = screen.getByShadowRole('status')
+
+    expect(figure).toHaveTextContent('1250.0W')
+    expect(screen.getByShadowText(/^2 meters/u)).toBeInTheDocument()
+  })
+
   it.each([
     ['lowest', '100 W'],
     ['average', '200 W'],

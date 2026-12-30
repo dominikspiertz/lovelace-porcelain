@@ -117,11 +117,11 @@ describe('main', () => {
     ['consumers', Consumers, ['Energy sensors', 'Number of devices']],
     ['devices', Devices, ['Low battery from', 'Hidden devices']],
     ['dial', Dial, ['entity', 'name']],
-    ['energy', Energy, ['entity', 'name']],
+    ['energy', Energy, ['entity', 'Meters to add up', 'name']],
     ['energy history', EnergyHistory, ['entity']],
     ['greeting', Greeting, []],
     ['heading', Heading, ['name']],
-    ['power', Power, ['entity', 'name', 'hours_to_show']],
+    ['power', Power, ['entity', 'Meters to add up', 'name', 'hours_to_show']],
     ['rooms', Rooms, ['Rooms', 'Humidity limits per room']],
     ['tile', Tile, ['entity', 'name', 'icon', 'Humid above']],
   ])('edits the %s card with the fields %p', (_, card, labels) => {
@@ -153,7 +153,7 @@ describe('main', () => {
       humidity_limits: [{ area: 'office', limit: 65 }],
     }
 
-    const meters = { energy: 'sensor.meter', power: 'sensor.power' }
+    const meters = { energy: ['sensor.meter'], power: ['sensor.power'] }
     const { views } = buildHome(hass, options, { favorites: ['light.desk'], meters })
 
     const ownCards = views

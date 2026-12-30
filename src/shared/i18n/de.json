@@ -63,6 +63,8 @@
   "lowest": "Tiefster",
   "lowestHighest": "tiefster – höchster",
   "maxDevices": "Anzahl der Geräte",
+  "meterCount": "{{count}} Zähler",
+  "meters": "Zähler zum Addieren",
   "month": "Monat",
   "moreThanLastWeek": "{{difference}} mehr als letzte Woche bis dahin",
   "morning": "Guten Morgen",

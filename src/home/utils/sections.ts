@@ -165,6 +165,9 @@ export const createRoomSections = (content: HomeContent, before: Section[]): Sec
   ]
 }
 
+const pickMeters = (ids: string[]): { entity?: string; meters?: string[] } =>
+  ids.length === 1 ? { entity: ids[0] } : { meters: ids }
+
 /**
  * Power, energy and climate side by side, as far as the home has them.
  */
@@ -173,8 +176,8 @@ export const createFiguresSections = (content: HomeContent): Section[] => {
   const hasClimate = content.climateAreas.length > 0
 
   const cards = [
-    ...(power ? [{ entity: power, type: 'custom:porcelain-power' }] : []),
-    ...(energy ? [{ entity: energy, type: 'custom:porcelain-energy' }] : []),
+    ...(power ? [{ ...pickMeters(power), type: 'custom:porcelain-power' }] : []),
+    ...(energy ? [{ ...pickMeters(energy), type: 'custom:porcelain-energy' }] : []),
     ...(hasClimate ? [createClimateCard('custom:porcelain-rooms', content)] : []),
   ]
 

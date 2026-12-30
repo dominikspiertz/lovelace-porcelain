@@ -1,7 +1,7 @@
 import { Task, TaskStatus } from '@lit/task'
 import { clsx } from 'clsx'
-import { fireEvent } from 'custom-card-helpers'
 import { isSameDay, subDays } from 'date-fns'
+import type { HassEntityState } from 'home-assistant-js-websocket'
 import type { TemplateResult } from 'lit'
 import { html } from 'lit'
 import { customElement } from 'lit/decorators.js'
@@ -13,12 +13,19 @@ import { Refresh } from '../../../shared/controllers/refresh'
 import { t } from '../../../shared/i18n/i18n'
 import base from '../../../shared/theme/base.css'
 import { formatDate, toZonedDate } from '../../../shared/utils/dates'
-import { createConfigForm, createSensorField, nameField } from '../../../shared/utils/editor'
+import {
+  createConfigForm,
+  createMetersField,
+  createSensorField,
+  nameField,
+} from '../../../shared/utils/editor'
 import type { ConfigForm } from '../../../shared/utils/editor.types'
 import { findExample } from '../../../shared/utils/entities'
 import { formatName, formatState } from '../../../shared/utils/format'
 import type { Hass } from '../../../shared/utils/hass.types'
 import { energyUnit, fetchEnergy } from '../../../shared/utils/statistics'
+import { listMeters, openMeters } from '../../utils/meters'
+import { sumRows } from '../../utils/sum'
 import { comparedDays, formatEnergy } from '../../utils/usage'
 import { toWeekUsage } from '../../utils/week'
 import type { WeekDay, WeekUsage } from '../../utils/week.types'
@@ -64,18 +71,23 @@ export class Energy extends Card<EnergyConfig> {
   }
 
   readonly #usage = new Task(this, {
-    args: (): [string] => [this.config.entity],
-    task: async ([entity]) => {
+    args: (): [string] => [listMeters(this.config).join()],
+    task: async () => {
+      const ids = listMeters(this.config)
       const start = subDays(Date.now(), comparedDays)
-      const statistics = await fetchEnergy(this.hass, { ids: [entity], start })
+      const statistics = await fetchEnergy(this.hass, { ids, start })
 
-      return toWeekUsage(this.hass, statistics[entity] ?? [])
+      return toWeekUsage(this.hass, sumRows(ids.map(id => statistics[id] ?? [])))
     },
   })
   protected readonly refresh = new Refresh(this, () => this.#usage.run())
 
   static getConfigForm(): ConfigForm {
-    return createConfigForm(createSensorField('entity', 'energy'), nameField)
+    return createConfigForm(
+      createSensorField('entity', 'energy', false),
+      createMetersField('energy'),
+      nameField
+    )
   }
 
   static getStubConfig(hass: Hass): EnergyConfig {
@@ -83,7 +95,13 @@ export class Energy extends Card<EnergyConfig> {
   }
 
   protected override get entityIds(): string[] {
-    return [this.config.entity]
+    return listMeters(this.config)
+  }
+
+  #findFirst(): HassEntityState | undefined {
+    const [first = ''] = listMeters(this.config)
+
+    return this.hass.states[first]
   }
 
   /**
@@ -91,7 +109,7 @@ export class Energy extends Card<EnergyConfig> {
    */
   #describeTime(): string {
     const { hass } = this
-    const entity = hass.states[this.config.entity]
+    const entity = this.#findFirst()
     const until = this.#usage.value?.until
 
     if (!entity) {
@@ -114,7 +132,10 @@ export class Energy extends Card<EnergyConfig> {
       minute: '2-digit',
     })
 
-    return t('until', { time })
+    const count = listMeters(this.config).length
+    const description = t('until', { time })
+
+    return count > 1 ? `${t('meterCount', { count })} · ${description}` : description
   }
 
   #compareWeeks({ lastWeekByThen, thisWeekTotal, until }: WeekUsage): string {
@@ -160,7 +181,7 @@ export class Energy extends Card<EnergyConfig> {
 
   protected override render(): TemplateResult {
     const { config, hass } = this
-    const entity = hass.states[config.entity]
+    const entity = this.#findFirst()
     const title = formatName(hass, entity, config.name ?? t('thisWeek'))
     const { value } = this.#usage
     const usage = value ?? toWeekUsage(hass, [])
@@ -202,7 +223,7 @@ export class Energy extends Card<EnergyConfig> {
           class=${css.energyOpen}
           aria-label=${title}
           ?disabled=${!entity}
-          @click=${() => fireEvent(this, 'hass-more-info', { entityId: config.entity })}
+          @click=${() => openMeters(this, hass, listMeters(config))}
         ></button>
       </ha-card>
     `

@@ -92,7 +92,7 @@ describe('home', () => {
     })
 
     it('shows energy and climate together', () => {
-      const meters = { energy: 'sensor.energy', power: 'sensor.power' }
+      const meters = { energy: ['sensor.energy'], power: ['sensor.power'] }
 
       const { views } = buildHome(hass, {}, { favorites: [], meters })
       const figuresSection = views[0]?.sections.at(-1)

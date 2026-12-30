@@ -19,6 +19,7 @@ const labels: Record<string, TextKey> = {
   humidity_limits: 'humidityLimits',
   lamp: 'dialLamp',
   max: 'maxDevices',
+  meters: 'meters',
   power_entity: 'powerSensor',
 }
 
@@ -32,6 +33,11 @@ export const createSensorField = (name: string, deviceClass: string, required = 
   name,
   required,
   selector: { entity: { filter: { device_class: deviceClass, domain: 'sensor' } } },
+})
+
+export const createMetersField = (deviceClass: string): Field => ({
+  name: 'meters',
+  selector: { entity: { filter: { device_class: deviceClass, domain: 'sensor' }, multiple: true } },
 })
 
 export const areasField: Field = { name: 'areas', selector: { area: { multiple: true } } }

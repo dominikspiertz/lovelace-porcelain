@@ -1,6 +1,7 @@
 import { Task, TaskStatus } from '@lit/task'
-import { fireEvent } from 'custom-card-helpers'
 import { secondsToMilliseconds, subHours } from 'date-fns'
+import { sumBy } from 'es-toolkit'
+import type { HassEntityState } from 'home-assistant-js-websocket'
 import type { TemplateResult } from 'lit'
 import { html } from 'lit'
 import { customElement } from 'lit/decorators.js'
@@ -9,13 +10,26 @@ import type { Stat } from '../../../shared/components/Stats/Stats.types'
 import { Refresh } from '../../../shared/controllers/refresh'
 import { t } from '../../../shared/i18n/i18n'
 import { formatDate } from '../../../shared/utils/dates'
-import { createConfigForm, createSensorField, nameField } from '../../../shared/utils/editor'
+import {
+  createConfigForm,
+  createMetersField,
+  createSensorField,
+  nameField,
+} from '../../../shared/utils/editor'
 import type { ConfigForm } from '../../../shared/utils/editor.types'
 import { findExample, hasReading, isReachable, readNumber } from '../../../shared/utils/entities'
-import { emptyValue, formatName, formatReading, formatState } from '../../../shared/utils/format'
+import {
+  createEntity,
+  emptyValue,
+  formatName,
+  formatReading,
+  formatState,
+} from '../../../shared/utils/format'
 import type { Hass } from '../../../shared/utils/hass.types'
 import { toBuckets } from '../../utils/history'
 import type { Point } from '../../utils/history.types'
+import { listMeters, openMeters } from '../../utils/meters'
+import { sumPoints } from '../../utils/sum'
 import css, { styles } from './Power.css'
 import { powerSchema } from './Power.schema'
 import type { PowerConfig, PowerData, StateHistory } from './Power.types'
@@ -24,6 +38,8 @@ import '../Bars/Bars'
 import '../Figure/Figure'
 
 const barCount = 32
+
+const unitsInWatts: Record<string, number | undefined> = { kW: 1000, MW: 1_000_000, W: 1 }
 
 const emptyBars = Array.from<undefined>({ length: barCount })
 
@@ -41,28 +57,35 @@ export class Power extends Card<PowerConfig> {
   protected override readonly cardSize = 3
 
   readonly #history = new Task(this, {
-    args: (): [string, number] => [this.config.entity, this.config.hours_to_show],
-    task: async ([entity, hours]): Promise<PowerData> => {
+    args: (): [string, number] => [listMeters(this.config).join(), this.config.hours_to_show],
+    task: async ([, hours]): Promise<PowerData> => {
+      const ids = listMeters(this.config)
       const end = Date.now()
       const start = Number(subHours(end, hours))
 
       const history = await this.hass.callWS<StateHistory>({
         end_time: new Date(end).toISOString(),
-        entity_ids: [entity],
+        entity_ids: ids,
         minimal_response: true,
         no_attributes: true,
         start_time: new Date(start).toISOString(),
         type: 'history/history_during_period',
       })
 
-      const points = (history[entity] ?? []).map(({ lu, s }): Point => {
-        const reading = Number.parseFloat(s)
+      const series = ids.map(id => {
+        const scale = this.#findScale(id)
 
-        return {
-          reading: Number.isFinite(reading) ? reading : undefined,
-          time: secondsToMilliseconds(lu),
-        }
+        return (history[id] ?? []).map(({ lu, s }): Point => {
+          const reading = Number.parseFloat(s)
+
+          return {
+            reading: Number.isFinite(reading) ? reading * scale : undefined,
+            time: secondsToMilliseconds(lu),
+          }
+        })
       })
+
+      const points = series.length > 1 ? sumPoints(series) : (series[0] ?? [])
 
       // Zero is a reading too.
       const firstTime = points.find(({ reading }) => reading !== undefined)?.time ?? start
@@ -78,10 +101,15 @@ export class Power extends Card<PowerConfig> {
   protected readonly refresh = new Refresh(this, () => this.#history.run(), 1)
 
   static getConfigForm(): ConfigForm {
-    return createConfigForm(createSensorField('entity', 'power'), nameField, {
-      name: 'hours_to_show',
-      selector: { number: { max: 168, min: 1, mode: 'box' } },
-    })
+    return createConfigForm(
+      createSensorField('entity', 'power', false),
+      createMetersField('power'),
+      nameField,
+      {
+        name: 'hours_to_show',
+        selector: { number: { max: 168, min: 1, mode: 'box' } },
+      }
+    )
   }
 
   static getStubConfig(hass: Hass): Pick<PowerConfig, 'entity'> {
@@ -89,7 +117,39 @@ export class Power extends Card<PowerConfig> {
   }
 
   protected override get entityIds(): string[] {
-    return [this.config.entity]
+    return listMeters(this.config)
+  }
+
+  /**
+   * What turns a reading of this meter into the unit of the first one.
+   */
+  #findScale(entityId: string): number {
+    const { states } = this.hass
+    const [first = ''] = listMeters(this.config)
+
+    const inWatts = (id: string): number =>
+      unitsInWatts[states[id]?.attributes.unit_of_measurement ?? ''] ?? 1
+
+    return inWatts(entityId) / inWatts(first)
+  }
+
+  /**
+   * The state of the only meter, or one that holds the sum of all that are reachable.
+   */
+  #findReading(): HassEntityState | undefined {
+    const ids = listMeters(this.config)
+    const { states } = this.hass
+    const [first = ''] = ids
+    const reachable = ids.filter(id => hasReading(states[id]))
+
+    if (ids.length === 1 || reachable.length === 0) {
+      return states[first]
+    }
+
+    const unit = states[first]?.attributes.unit_of_measurement ?? ''
+    const sum = sumBy(reachable, id => (readNumber(states[id]) ?? 0) * this.#findScale(id))
+
+    return createEntity(sum.toFixed(unit === 'kW' ? 2 : 1), unit)
   }
 
   /**
@@ -97,8 +157,9 @@ export class Power extends Card<PowerConfig> {
    */
   #describeTime(): string {
     const { hass } = this
-    const { entity: entityId, hours_to_show: hours } = this.config
-    const entity = hass.states[entityId]
+    const { hours_to_show: hours } = this.config
+    const count = listMeters(this.config).length
+    const entity = this.#findReading()
     const { status, value } = this.#history
 
     if (!isReachable(entity)) {
@@ -113,8 +174,11 @@ export class Power extends Card<PowerConfig> {
       return t('noData')
     }
 
+    const withCount = (span: string): string =>
+      count > 1 ? `${t('meterCount', { count })} · ${span}` : span
+
     if (!value?.since) {
-      return t('lastHours', { hours })
+      return withCount(t('lastHours', { hours }))
     }
 
     const time = formatDate(hass, value.since, {
@@ -123,7 +187,7 @@ export class Power extends Card<PowerConfig> {
       minute: '2-digit',
     })
 
-    return t('since', { time })
+    return withCount(t('since', { time }))
   }
 
   /**
@@ -132,7 +196,7 @@ export class Power extends Card<PowerConfig> {
    */
   #createStats(): Stat[] {
     const { hass } = this
-    const entity = hass.states[this.config.entity]
+    const entity = this.#findReading()
     const { average, readings = [] } = this.#history.value ?? {}
     const allReadings = [...readings, readNumber(entity) ?? []].flat()
     const unit = entity?.attributes.unit_of_measurement ?? ''
@@ -152,7 +216,7 @@ export class Power extends Card<PowerConfig> {
 
   protected override render(): TemplateResult {
     const { config, hass } = this
-    const entity = hass.states[config.entity]
+    const entity = this.#findReading()
     const parts = hasReading(entity) ? hass.formatEntityStateToParts(entity) : []
 
     const findPart = (type: string): string => parts.find(part => part.type === type)?.value ?? ''
@@ -163,7 +227,7 @@ export class Power extends Card<PowerConfig> {
           type="button"
           class=${css.powerBody}
           ?disabled=${!entity}
-          @click=${() => fireEvent(this, 'hass-more-info', { entityId: config.entity })}
+          @click=${() => openMeters(this, hass, listMeters(config))}
         >
           <porcelain-figure
             .label=${formatName(hass, entity, config.name ?? t('powerNow'))}

@@ -1,4 +1,4 @@
 import { z } from 'zod/mini'
-import { entityId, name } from '../../../shared/utils/schemas'
+import { hasMeter, meterOptions } from '../../utils/meters'
 
-export const energySchema = z.object({ entity: entityId('sensor'), name: z.optional(name) })
+export const energySchema = z.object(meterOptions).check(hasMeter)

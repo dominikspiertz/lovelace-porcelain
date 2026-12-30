@@ -24,11 +24,11 @@ export interface View {
 }
 
 /**
- * The sensors that measure the whole home.
+ * The sensors that measure what the home uses: one for all of it, or several that add up.
  */
 export interface Meters {
-  energy?: string
-  power?: string
+  energy?: string[]
+  power?: string[]
 }
 
 export interface RoomPage {

@@ -63,6 +63,8 @@
   "lowest": "Lowest",
   "lowestHighest": "lowest – highest",
   "maxDevices": "Number of devices",
+  "meterCount": "{{count}} meters",
+  "meters": "Meters to add up",
   "month": "Month",
   "moreThanLastWeek": "{{difference}} more than last week by then",
   "morning": "Good morning",

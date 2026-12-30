@@ -28,15 +28,19 @@ const createHomeView = (content: HomeContent): View => {
     type: 'grid',
   }
 
+  // A badge shows one sensor, so there is none for the sum of several.
+  const [badgeMeter, ...otherMeters] = meters.power ?? []
+  const hasBadge = !!badgeMeter && otherMeters.length === 0
+
   const powerBadge = {
     ...(!!hass.panels.energy && createNavigation('/energy')),
-    entity: meters.power,
+    entity: badgeMeter,
     icon: `${iconPrefix}bolt`,
     type: 'entity',
   }
 
   return {
-    ...(meters.power && { badges: [powerBadge] }),
+    ...(hasBadge && { badges: [powerBadge] }),
     dense_section_placement: true,
     header: { card: { type: 'custom:porcelain-greeting' }, layout: 'responsive' },
     max_columns: pageColumns,

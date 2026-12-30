@@ -27,7 +27,8 @@ async function fetchOptional<T>(
 }
 
 const fetchMeters = async (hass: Hass, config: HomeConfig): Promise<Meters> => {
-  const { energy_entity: energy, power_entity: power } = config
+  const energy = config.energy_entity ? [config.energy_entity] : undefined
+  const power = config.power_entity ? [config.power_entity] : undefined
 
   if (energy && power) {
     return { energy, power }

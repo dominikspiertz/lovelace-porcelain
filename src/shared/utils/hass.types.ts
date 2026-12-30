@@ -30,6 +30,7 @@ export type HassRegistryEntity = Pick<
   | 'entity_id'
   | 'hidden'
   | 'icon'
+  | 'translation_key'
 >
 
 /**
