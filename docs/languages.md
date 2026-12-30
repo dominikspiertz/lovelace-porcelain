@@ -1,0 +1,30 @@
+# Languages
+
+Porcelain writes its own texts in the language set in your Home Assistant profile: Chinese
+(Simplified), Dutch, English, French, German, Italian, Polish and Spanish. States, units, dates and
+numbers come from Home Assistant.
+
+A regional code takes its base language where there is no file of its own: `es-419` reads Spanish.
+Everything else reads English, also `zh-Hant`, `pt` and `pt-BR`.
+
+## Fix a text
+
+Change it in `src/shared/i18n/<code>.json`.
+
+## Add a language
+
+1. Copy `src/shared/i18n/en.json` to `<code>.json`, with the code that Home Assistant uses, such as
+   `sv`, `pt-BR` or `zh-Hant`.
+2. Translate the values. Take the words that Home Assistant uses in this language.
+3. Import the file in `src/shared/i18n/i18n.ts` and add it to `languages`.
+4. Run `bun run test`. It names every key that is missing or too much, and every broken placeholder.
+
+## Rules for the texts
+
+- Keep `{{…}}` and link targets such as `(/config/areas/dashboard)` as they are.
+- A text with a number has one key per plural form of the language, such as `deviceCount_one` and
+  `deviceCount_other`. Polish also has `_few` and `_many`. The test lists the forms that are expected.
+- Write `{{count}}` in `_one` too, if the language uses that form for more than the number 1, as
+  French does for 0.
+- Keep short texts short: tile labels, the word in the knob of a dial and the figures below a chart
+  have little room.

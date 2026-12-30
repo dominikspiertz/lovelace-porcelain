@@ -151,7 +151,8 @@ may depend on one particular home.
   time goes through `Scrub`, which must leave vertical scrolling to the page.
 - Colors come from theme variables only, so the cards work with any theme.
 - The font is served from the Home Assistant instance, never from a third party.
-- Every text a card shows comes from `src/shared/i18n/`, with both languages complete.
+- Every text a card shows comes from `src/shared/i18n/`, with every language complete, see
+  `docs/languages.md`.
 - Every state is designed: loading, on, off, not reachable, missing entity, failed history. A card
   never shows an old or assumed value as the current one; without a value it shows `–`.
 - Color marks what needs attention. A normal value has no color of its own. Blue means now, on or

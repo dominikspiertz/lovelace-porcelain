@@ -198,9 +198,8 @@ again.
 
 ## Languages
 
-The cards speak English and German; other languages fall back to English. States and number formats
-come from Home Assistant. To add a language, copy `src/shared/i18n/en.json`, translate it and list it in
-`i18n.ts` beside it.
+The cards speak Chinese (Simplified), Dutch, English, French, German, Italian, Polish and Spanish;
+other languages fall back to English. [docs/languages.md](docs/languages.md) says how to add or fix one.
 
 ## Status
 
