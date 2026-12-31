@@ -233,9 +233,9 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file release/changelog.md --verify-tag
           echo "Released $GITHUB_REF_NAME"
 
-  # HACS looks at the latest release of a public repository, so it is asked after the release
-  test-hacs:
-    name: test:hacs
+  # The Marketplace looks at the latest release of a public repository, so it is asked after the release
+  test-marketplace:
+    name: test:marketplace
     if: ${{ github.ref_type == 'tag' && !github.event.repository.private }}
     needs:
       - push-github-release

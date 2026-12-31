@@ -1,5 +1,4 @@
 {
-  "hide_default_branch": true,
-  "homeassistant": "2026.12.3",
+  "homeassistant": "2026.12.0",
   "name": "Porcelain"
 }
