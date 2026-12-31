@@ -27,7 +27,8 @@ const largeFactor = 5
 export const judgeChange = (now: number, before: number | undefined, unit: PeriodUnit): Change => {
   const floor = floors[unit]
 
-  if (before === undefined) {
+  // A total below zero is a correction of the meter, not a use that could be compared with.
+  if (before === undefined || before < 0) {
     return { kind: 'unknown' }
   }
 
@@ -89,7 +90,7 @@ export const renderComparison = (
     return t('noData')
   }
 
-  if (before === undefined) {
+  if (before === undefined || before < 0) {
     return t('noPeriodComparison')
   }
 
