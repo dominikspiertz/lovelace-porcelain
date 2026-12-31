@@ -24,9 +24,6 @@
   }
 
   &__label {
-    display: flex;
-    inline-size: 0;
-    justify-content: center;
     justify-self: center;
     min-block-size: calc(var(--font-size-xs) * var(--line-height));
     white-space: nowrap;
