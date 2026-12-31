@@ -56,6 +56,7 @@ const createHome = async (connection: Connection): Promise<void> => {
     energy_sources: [
       {
         cost_adjustment_day: 0,
+        number_energy_price: 0.32,
         stat_energy_from: 'sensor.home_energy',
         stat_rate: 'sensor.home_power',
         type: 'grid',

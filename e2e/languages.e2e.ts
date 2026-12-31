@@ -25,7 +25,11 @@ const cards = [
   { entity: 'sensor.home_energy', type: 'custom:porcelain-energy-history' },
   { type: 'custom:porcelain-greeting' },
   { entity: 'sensor.home_power', type: 'custom:porcelain-power' },
+  { by: 'room', type: 'custom:porcelain-ranking' },
+  { by: 'device', type: 'custom:porcelain-ranking' },
   { type: 'custom:porcelain-rooms' },
+  { type: 'custom:porcelain-standby' },
+  { type: 'custom:porcelain-usage' },
   { entity: weather.entity, type: 'custom:porcelain-weather', view: 'today' },
   { entity: weather.entity, type: 'custom:porcelain-weather', view: 'week' },
 ]
@@ -39,6 +43,20 @@ for (const [code, texts] of Object.entries(languages)) {
       await expect(page.getByRole('heading', { exact: true, name: texts.attention })).toBeVisible()
       await expect(page.getByRole('slider', { name: texts.warmth })).toBeVisible()
       await expect(page.getByText(texts.yesterday, { exact: true })).toBeVisible()
+
+      expect(await findMisfits()).toEqual([])
+    })
+
+    test('fits the energy page', async ({ dashboard, findMisfits, page }) => {
+      await dashboard.openHome()
+      await page.goto(`/${dashboard.path}/energy`)
+      // The week before, which always has readings.
+      await page.getByRole('button', { exact: true, name: texts.previousPeriod }).click()
+      await expect(page.getByText(texts.costYear, { exact: true })).toBeVisible()
+      await expect(page.locator('porcelain-ranking').getByText(texts.notMeasured)).toBeVisible()
+      // The prices per meter and the way to the settings are only there once opened.
+      await page.getByRole('button', { name: texts.price }).click()
+      await expect(page.getByRole('button', { name: texts.changeSettings })).toBeVisible()
 
       expect(await findMisfits()).toEqual([])
     })

@@ -17,6 +17,9 @@ HOUR = timedelta(hours=1)
 # turn a meter back.
 START = datetime(2026, 10, 1, tzinfo=UTC)
 
+# Euros of a kWh. create-home.ts puts the same price into the energy settings.
+PRICE = 0.32
+
 
 def _noise(seed: float) -> float:
     """Return a repeatable number between 0 and 1."""

@@ -1,5 +1,6 @@
 """Writes the made-up past into the long-term statistics, where a real home needs weeks for it."""
 
+from collections.abc import Callable
 from datetime import datetime, timedelta
 
 from homeassistant.components.recorder import get_instance
@@ -13,12 +14,12 @@ from homeassistant.components.recorder.statistics import async_import_statistics
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
-from .model import CONSUMERS, HOUR, ROOMS, START, EnergyMeter
+from .model import CONSUMERS, HOUR, PRICE, ROOMS, START, EnergyMeter
 
 SAMPLES = 4
 
 
-def _metadata(key: str, unit: str, unit_class: str, *, has_sum: bool = False) -> StatisticMetaData:
+def _metadata(key: str, unit: str, unit_class: str | None, *, has_sum: bool = False) -> StatisticMetaData:
     return StatisticMetaData(
         has_sum=has_sum,
         mean_type=StatisticMeanType.NONE if has_sum else StatisticMeanType.ARITHMETIC,
@@ -49,25 +50,42 @@ def _write_climate(hass: HomeAssistant, hours: list[datetime]) -> None:
             async_import_statistics(hass, _metadata(sensor, unit, unit_class), rows)
 
 
-def _write_energy(hass: HomeAssistant, hours: list[datetime]) -> None:
+def _write_sum(
+    hass: HomeAssistant,
+    metadata: StatisticMetaData,
+    hours: list[datetime],
+    read: Callable[[datetime], float],
+) -> None:
+    """Write a meter that only counts up. The time of its reader only moves forward."""
     now = dt_util.utcnow()
     five_minutes = now.replace(minute=now.minute // 5 * 5, second=0, microsecond=0)
+    readings = [(hour, read(hour + HOUR)) for hour in hours]
+    async_import_statistics(
+        hass,
+        metadata,
+        [StatisticData(start=hour, state=total, sum=total) for hour, total in readings],
+    )
+    # Home Assistant continues the sum from the newest short-term row. Without one it would
+    # start again at zero and the running hour would show a large negative use.
+    total = read(five_minutes)
+    get_instance(hass).async_import_statistics(
+        metadata,
+        [StatisticData(start=five_minutes - timedelta(minutes=5), state=total, sum=total)],
+        StatisticsShortTerm,
+    )
 
+
+def _write_energy(hass: HomeAssistant, hours: list[datetime]) -> None:
     for key in ("home", *CONSUMERS):
-        meter = EnergyMeter(key)
         metadata = _metadata(f"{key}_energy", "kWh", "energy", has_sum=True)
-        readings = [(hour, meter(hour + HOUR)) for hour in hours]
-        async_import_statistics(
-            hass, metadata, [StatisticData(start=hour, state=kwh, sum=kwh) for hour, kwh in readings]
-        )
-        # Home Assistant continues the sum from the newest short-term row. Without one it would
-        # start again at zero and the running hour would show a large negative use.
-        kwh = meter(five_minutes)
-        get_instance(hass).async_import_statistics(
-            metadata,
-            [StatisticData(start=five_minutes - timedelta(minutes=5), state=kwh, sum=kwh)],
-            StatisticsShortTerm,
-        )
+        _write_sum(hass, metadata, hours, EnergyMeter(key))
+
+
+def _write_cost(hass: HomeAssistant, hours: list[datetime]) -> None:
+    """Write what the grid meter cost, under the name of the sensor that Home Assistant adds."""
+    meter = EnergyMeter("home")
+    metadata = _metadata("home_energy_cost", "EUR", None, has_sum=True)
+    _write_sum(hass, metadata, hours, lambda at: round(meter(at) * PRICE, 4))
 
 
 async def write_history(hass: HomeAssistant) -> None:
@@ -76,3 +94,4 @@ async def write_history(hass: HomeAssistant) -> None:
     hours = [START + HOUR * index for index in range(count)]
     _write_climate(hass, hours)
     _write_energy(hass, hours)
+    _write_cost(hass, hours)

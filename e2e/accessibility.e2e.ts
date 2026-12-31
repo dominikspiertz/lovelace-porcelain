@@ -22,6 +22,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(await findFaults()).toEqual([])
     })
 
+    test('on the Energy view', async ({ dashboard, findFaults, page }) => {
+      await dashboard.openHome()
+      await page.goto(`/${dashboard.path}/energy`)
+      // The week before, which always has readings.
+      await page.getByRole('button', { exact: true, name: 'Earlier period' }).click()
+      // Come last, with the statistics.
+      await page.getByText('Cost a year', { exact: true }).waitFor()
+      await page.locator('porcelain-ranking').getByText('Not measured').waitFor()
+
+      expect(await findFaults()).toEqual([])
+    })
+
     test('in every view of a device', async ({ dashboard, findFaults, page }) => {
       await dashboard.openCards(
         { entity: plug.entity, type, view: 'switch' },
