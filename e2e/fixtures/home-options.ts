@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { findName, startEditing } from './start-editing'
+import { waitUntilOpened } from './wait-until-opened'
 
 // A button of the form is named after its label and its value, a needed one also after a star.
 const rowDeviceName = /^Device Select an entity/u
@@ -25,6 +26,7 @@ export class HomeOptions {
   async open(): Promise<void> {
     await startEditing(this.#page)
     await this.lightView.waitFor()
+    await waitUntilOpened(this.#page)
   }
 
   async chooseLightView(name: string): Promise<void> {

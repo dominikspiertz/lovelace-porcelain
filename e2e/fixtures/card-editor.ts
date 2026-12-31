@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import { waitUntilOpened } from './wait-until-opened'
 
 // The field is named after its label and its value.
 const viewName = /^View(?: |$)/u
@@ -21,6 +22,7 @@ export class CardEditor {
   async open(): Promise<void> {
     await this.#page.getByRole('button', { exact: true, name: 'Edit card' }).press('Enter')
     await this.#page.getByRole('tab', { name: 'Config' }).waitFor()
+    await waitUntilOpened(this.#page)
   }
 
   async chooseView(name: string): Promise<void> {
