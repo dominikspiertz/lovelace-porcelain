@@ -158,11 +158,8 @@ installed by anyone, so nothing in `themes/` or `src/` may depend on one particu
 - The font is served from the Home Assistant instance, never from a third party.
 - Every text a card shows comes from `src/shared/i18n/`, with every language complete, see
   `docs/languages.md`.
-- Every new feature answers one question: does it load or compute? If so, it has a loading state:
-  `renderSkeleton` in the place and size of what will come, so that nothing moves, `aria-busy` on the
-  card, controls still usable, and after a failure or an empty answer the usual text, never an endless
-  placeholder. What arrived before shows again at once, only under its own name. What draws straight
-  from a state or a registry has none.
+- Every new feature answers one question: does it load or compute? If so, it has a loading state, see
+  [Loading](#loading). What draws straight from a state or a registry has none.
 - Every state is designed: loading, on, off, not reachable, missing entity, failed history. A card
   never shows an old or assumed value as the current one; without a value it shows `–`.
 - Color marks what needs attention. A normal value has no color of its own. Blue means now, on or
@@ -185,6 +182,31 @@ installed by anyone, so nothing in `themes/` or `src/` may depend on one particu
 - After a change to a formula in `e2e/home-assistant/integration/model.py`, run `bun run e2e:reset` so that the
   past is written again.
 - The test home binds to 127.0.0.1 only and lets local requests in without a password. Never expose it.
+
+## Loading
+
+- A card shows placeholders only while it has nothing to show. When it asks again, what is there
+  stays. What arrived before shows again at once, but only under its own name: figures of last week
+  never stand under this week.
+- Nothing moves when the figures arrive. The size of a card follows from what is known before them:
+  its options, the registries, the energy settings. `recallPreferences` gives the settings as anybody
+  on the page has last seen them, so a list knows its rows before it knows its figures.
+- What is known is written at once, such as a label, a unit or a set price. `renderSkeleton` stands
+  only for the figure. `renderSkeletonText` takes the width of real words where a line can break.
+- What only the figures decide changes the words in a line, never the number of lines. Two outcomes
+  share one place, as in the price line, which names either its source or what was charged. A sentence
+  that may take the place of a figure is as short as the figure's own line.
+- A line that can be empty keeps its height with `min-block-size` in the unit of its text, never with
+  a number that was measured.
+- Where the size cannot be known, say so in the pull request instead of hiding it: a device without any reading,
+  a longer sentence at 320px, fewer days in a forecast.
+- `aria-busy` stands on the card, placeholders are `aria-hidden`, and the controls stay in use. They
+  appear after `--delay-skeleton`, so a quick answer does not flash, and stand still with reduced
+  motion.
+- After a failure or an empty answer comes the usual text, never an endless placeholder.
+- `e2e/loading.e2e.ts` measures each card before and after. `holdAnswers` keeps the figures back and
+  can change an answer on its way. What depends on the data gets a test with that data: the test home
+  has a different average price only after a full hour, and a test must not wait for that by chance.
 
 ## CSS
 
