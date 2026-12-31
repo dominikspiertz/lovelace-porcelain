@@ -2,7 +2,7 @@
   "name": "lovelace-porcelain",
   "version": "0.1.0",
   "private": true,
-  "description": "A theme, sixteen cards and a dashboard that builds itself for Home Assistant.",
+  "description": "A UI kit for Home Assistant: a Home dashboard that builds itself, its cards and a matching theme.",
   "license": "Apache-2.0",
   "author": "Dominik Spiertz",
   "type": "module",

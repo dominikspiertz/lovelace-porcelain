@@ -1,7 +1,7 @@
 # The cards
 
-All cards are in the card picker and have a visual editor, except for `stats` and a `name` per
-language, which are written in YAML.
+All cards are in the card picker, and those with options have a visual editor. `stats` and a `name`
+per language are written in YAML.
 
 | Card                              | Options                                                                                                 | Shows                                                                                             |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |

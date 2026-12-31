@@ -1,6 +1,6 @@
 # The Home dashboard
 
-How to add it is in the [README](../README.md#add-it).
+How to add it is in the [README](../README.md#3-add-the-home-dashboard).
 
 ## Change it
 

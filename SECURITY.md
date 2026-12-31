@@ -31,4 +31,4 @@ These are in scope:
 These are not:
 
 - the test home, which lets local requests in without a password by design and listens on `127.0.0.1` only
-- a vulnerability in Home Assistant or HACS; report it to that project
+- a vulnerability in Home Assistant or its Marketplace; report it to that project

@@ -1,10 +1,9 @@
 # AGENTS.md
 
-Porcelain is a theme for Home Assistant with sixteen optional cards (attention, climate, consumers,
-devices, lamp dial, energy, energy history, energy ranking, energy used, greeting, heading, power,
-rooms, standby, tile, weather) and a
-strategy that builds the Home dashboard. It is meant to be installed by anyone, so nothing in `themes/` or `src/`
-may depend on one particular home.
+Porcelain is a UI kit for Home Assistant: a theme, sixteen optional cards (attention, climate,
+consumers, devices, lamp dial, energy, energy history, energy ranking, energy used, greeting, heading,
+power, rooms, standby, tile, weather) and a strategy that builds the Home dashboard. It is meant to be
+installed by anyone, so nothing in `themes/` or `src/` may depend on one particular home.
 
 ## Commands
 
@@ -39,27 +38,27 @@ may depend on one particular home.
   build writes it into the first line of `porcelain.js`.
 - `.github/workflows/ci.yml` runs the checks, and on a tag it publishes everything in `dist/` with
   checksums and an attestation. Only the job that publishes may write, and it runs no package.
-- HACS takes `porcelain.js` and the files beside it from the release. `dist/` is never committed.
+- The Marketplace takes `porcelain.js` and the files beside it from the release. `dist/` is never committed.
 - Renovate raises packages and the image of the test home. An image has a version and a digest.
 
 ## Layout
 
-| Path                              | Content                                                                                                                  |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `.github/`                        | The pipeline and the forms for issues                                                                                    |
-| `docs/`                           | The options of the cards and of Home. The README says only what the project is and how to start                          |
-| `assets/`                         | The font with its stylesheet and license, copied into `dist/` as it is                                                   |
-| `css-plugin.ts`                   | PostCSS for the build and the specs: nesting, the prefix, class names                                                    |
-| `themes/porcelain.yaml`           | Colors, radius, shadows and font, light and dark                                                                         |
-| `src/main.ts`                     | The only place that registers cards, icons and the strategy in Home Assistant's globals                                  |
-| `src/globals.d.ts`                | The types of those globals and of Home Assistant's events                                                                |
-| `src/<feature>/`                  | `climate`, `control`, `device`, `energy`, `header`, `home` and `weather`, each with what only it needs                   |
-| `src/shared/`                     | What more than one feature uses, with `i18n/`, `icons/` and `theme/`                                                     |
-| `docker-compose.yml`, `e2e/`      | The Playwright tests, one file per topic, and a disposable Home Assistant, whose data is in a Docker volume              |
-| `e2e/fixtures/`                   | The steps that tests share: a dashboard of their own, the card picker, the editors, the server behind the page           |
-| `e2e/home-assistant/`             | Its configuration, `create-home.ts`, which creates a user and the dashboards, and `devices.ts`, one device of every kind |
-| `e2e/visual/`                     | The pictures to compare and the test that draws them                                                                     |
-| `e2e/home-assistant/integration/` | For the e2e tests only: made-up devices and weeks of statistics. One file per kind of entity is a rule of Home Assistant |
+| Path                              | Content                                                                                                                               |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/`                        | The pipeline and the forms for issues                                                                                                 |
+| `docs/`                           | The options of the cards and of Home. The README is for people who use Porcelain; what only a developer needs is in `CONTRIBUTING.md` |
+| `assets/`                         | The font with its stylesheet and license, copied into `dist/` as it is                                                                |
+| `css-plugin.ts`                   | PostCSS for the build and the specs: nesting, the prefix, class names                                                                 |
+| `themes/porcelain.yaml`           | Colors, radius, shadows and font, light and dark                                                                                      |
+| `src/main.ts`                     | The only place that registers cards, icons and the strategy in Home Assistant's globals                                               |
+| `src/globals.d.ts`                | The types of those globals and of Home Assistant's events                                                                             |
+| `src/<feature>/`                  | `climate`, `control`, `device`, `energy`, `header`, `home` and `weather`, each with what only it needs                                |
+| `src/shared/`                     | What more than one feature uses, with `i18n/`, `icons/` and `theme/`                                                                  |
+| `docker-compose.yml`, `e2e/`      | The Playwright tests, one file per topic, and a disposable Home Assistant, whose data is in a Docker volume                           |
+| `e2e/fixtures/`                   | The steps that tests share: a dashboard of their own, the card picker, the editors, the server behind the page                        |
+| `e2e/home-assistant/`             | Its configuration, `create-home.ts`, which creates a user and the dashboards, and `devices.ts`, one device of every kind              |
+| `e2e/visual/`                     | The pictures to compare and the test that draws them                                                                                  |
+| `e2e/home-assistant/integration/` | For the e2e tests only: made-up devices and weeks of statistics. One file per kind of entity is a rule of Home Assistant              |
 
 - A feature and `shared` have three kinds of folders: `components/<Name>/` for everything that draws,
   a card or a part of one, `controllers/` for reactive controllers, and `utils/` for plain functions.
