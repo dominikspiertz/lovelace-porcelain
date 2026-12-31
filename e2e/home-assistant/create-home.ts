@@ -1,3 +1,4 @@
+import { subDays } from 'date-fns'
 import type { Connection } from 'home-assistant-js-websocket'
 import { z } from 'zod/mini'
 import { viewIds } from '../../src/shared/utils/views'
@@ -123,6 +124,39 @@ const disableRealWeather = async (connection: Connection, attempts = 30): Promis
 }
 
 /**
+ * What `history.py` writes last.
+ */
+const lastWritten = 'sensor.home_energy_cost'
+
+const statisticsSchema = z.record(z.string(), z.array(z.unknown()))
+
+/**
+ * Home Assistant writes the made-up past in the background after its start. Until then the cards have
+ * no figures.
+ */
+const waitForPast = async (connection: Connection, attempts = 60): Promise<void> => {
+  const { [lastWritten]: rows = [] } = statisticsSchema.parse(
+    await connection.sendMessagePromise({
+      period: 'day',
+      start_time: subDays(new Date(), 2).toISOString(),
+      statistic_ids: [lastWritten],
+      type: 'recorder/statistics_during_period',
+    })
+  )
+
+  if (rows.length > 0) {
+    return
+  }
+
+  if (attempts === 0) {
+    throw new Error('The made-up past was not written.')
+  }
+
+  await Bun.sleep(1000)
+  await waitForPast(connection, attempts - 1)
+}
+
+/**
  * A page to click through: a row for every kind of device, with a tile in every view, also those
  * that fall back because the device cannot show them.
  */
@@ -180,6 +214,7 @@ const prepare = async (): Promise<void> => {
   await createHome(connection)
   await createDevicesPage(connection)
   await deleteDashboards(connection, testPrefix)
+  await waitForPast(connection)
   connection.close()
 }
 

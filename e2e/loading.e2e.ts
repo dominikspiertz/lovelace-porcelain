@@ -1,28 +1,50 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
+import { z } from 'zod/mini'
 import { holdAnswers } from './fixtures/answers'
 import { test } from './fixtures/test'
+import { weather } from './home-assistant/devices'
 
 const entity = 'sensor.home_energy'
 
-/**
- * The cards whose size is known before their figures are. A list of devices or rooms cannot know how
- * long it will be.
- */
 const cards = [
-  { element: 'porcelain-energy', entity },
-  { element: 'porcelain-energy-history', entity },
-  { element: 'porcelain-power', entity: 'sensor.home_power' },
-  { element: 'porcelain-standby' },
-  { element: 'porcelain-usage' },
+  { type: 'custom:porcelain-consumers' },
+  { entity, type: 'custom:porcelain-energy' },
+  { entity, type: 'custom:porcelain-energy-history' },
+  { entity: 'sensor.home_power', type: 'custom:porcelain-power' },
+  { by: 'device', type: 'custom:porcelain-ranking' },
+  { by: 'room', type: 'custom:porcelain-ranking' },
+  { type: 'custom:porcelain-standby' },
+  { type: 'custom:porcelain-usage' },
+  { entity: weather.entity, type: 'custom:porcelain-weather' },
 ]
 
-const questions = ['history/history_during_period', 'recorder/statistics_during_period']
+const questions = [
+  'history/history_during_period',
+  'recorder/statistics_during_period',
+  'weather/subscribe_forecast',
+]
+
+const settingsSchema = z.looseObject({ energy_sources: z.array(z.looseObject({})) })
+
+/**
+ * The energy settings with another price than the one that was charged so far. The test home has that
+ * by itself only at some times of the day.
+ */
+const changePrice = (settings: unknown): unknown => {
+  const { energy_sources: sources, ...others } = settingsSchema.parse(settings)
+
+  return {
+    ...others,
+    energy_sources: sources.map(source => ({ ...source, number_energy_price: 0.2 })),
+  }
+}
 
 /**
  * A card has no role, so it is found by its element.
  */
-const findCard = (page: Page, element: string): Locator => page.locator(`${element} ha-card`)
+const findCard = (page: Page, type: string): Locator =>
+  page.locator(`${type.replace('custom:', '')} ha-card`)
 
 const measure = async (card: Locator): Promise<number | undefined> => {
   const box = await card.boundingBox()
@@ -37,18 +59,47 @@ for (const { name, viewport } of [
   test.describe(`on ${name}`, () => {
     test.use({ viewport })
 
-    for (const { element, entity: id } of cards) {
-      test(`${element} keeps its size when its figures arrive`, async ({ dashboard, page }) => {
-        const release = await holdAnswers(page, questions)
-        await dashboard.openCards({ ...(id && { entity: id }), type: `custom:${element}` })
-        const card = findCard(page, element)
+    for (const config of cards) {
+      const by = config.by ? ` by ${config.by}` : ''
+
+      test(`${config.type}${by} keeps its size when its figures arrive`, async ({
+        dashboard,
+        page,
+      }) => {
+        const { release, wasAsked } = await holdAnswers(page, questions)
+        await dashboard.openCards(config)
+        const card = findCard(page, config.type)
         await expect(card).toHaveAttribute('aria-busy', 'true')
+        await wasAsked
         await page.evaluate(() => document.fonts.ready)
         const before = await measure(card)
 
         release()
 
         await expect(card).not.toHaveAttribute('aria-busy')
+        await expect.poll(() => measure(card)).toBe(before)
+      })
+    }
+
+    for (const period of ['Day', 'Week', 'Month', 'Year']) {
+      test(`keeps its size for the ${period} after the price has changed`, async ({
+        dashboard,
+        page,
+      }) => {
+        const { release, wasAsked } = await holdAnswers(page, questions, {
+          'energy/get_prefs': changePrice,
+        })
+        await dashboard.openCards({ type: 'custom:porcelain-usage' })
+        const card = findCard(page, 'custom:porcelain-usage')
+        await page.getByRole('button', { exact: true, name: period }).click()
+        await expect(card).toHaveAttribute('aria-busy', 'true')
+        await wasAsked
+        await page.evaluate(() => document.fonts.ready)
+        const before = await measure(card)
+
+        release()
+
+        await expect(page.getByText('Price now', { exact: true })).toBeVisible()
         await expect.poll(() => measure(card)).toBe(before)
       })
     }

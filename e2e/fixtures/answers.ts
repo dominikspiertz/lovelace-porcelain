@@ -5,53 +5,82 @@ const socketAddress = /\/api\/websocket$/u
 
 const messageSchema = z.looseObject({ id: z.optional(z.number()), type: z.optional(z.string()) })
 
+type Message = z.output<typeof messageSchema>
+
 /**
  * One message or several at once.
  */
-const read = (data: string | Buffer) =>
+const read = (data: string | Buffer): Message[] =>
   [JSON.parse(String(data))].flat().map(message => messageSchema.parse(message))
 
+type Change = (result: unknown) => unknown
+
+interface HeldAnswers {
+  release: () => void
+  /**
+   * Resolves when the page has asked one of the questions. What a card had to know for asking has
+   * arrived by then.
+   */
+  wasAsked: Promise<void>
+}
+
 /**
- * Keeps back what Home Assistant says to these questions until the returned function is called, so
- * that a test can look at what stands there meanwhile. Call it before the page is opened.
+ * Keeps back what Home Assistant says to these questions until `release` is called, so that a test
+ * can look at what stands there meanwhile. Other answers can be changed on their way, for a home
+ * that the test home is not. Call it before the page is opened.
  */
-export const holdAnswers = async (page: Page, types: string[]): Promise<() => void> => {
+export const holdAnswers = async (
+  page: Page,
+  types: string[],
+  changes: Record<string, Change> = {}
+): Promise<HeldAnswers> => {
   const held: (() => void)[] = []
+  const asked = Promise.withResolvers<void>()
   let isHolding = true
 
   await page.routeWebSocket(socketAddress, socket => {
     const server = socket.connectToServer()
-    const asked = new Set<number>()
+    const questions = new Map<number, string>()
 
     // The questions pass at once: Home Assistant refuses one whose number comes late.
     socket.onMessage(data => {
       for (const { id, type } of read(data)) {
-        if (id !== undefined && type !== undefined && types.includes(type)) {
-          asked.add(id)
+        if (id !== undefined && type !== undefined) {
+          questions.set(id, type)
+        }
+
+        if (types.includes(type ?? '')) {
+          asked.resolve()
         }
       }
 
       server.send(data)
     })
 
-    server.onMessage(data => {
-      for (const message of read(data)) {
-        const send = () => socket.send(JSON.stringify(message))
+    const pass = (message: Message): void => {
+      const question = questions.get(message.id ?? 0) ?? ''
+      const change = message.type === 'result' ? changes[question] : undefined
+      const answer = change ? { ...message, result: change(message.result) } : message
+      const send = () => socket.send(JSON.stringify(answer))
 
-        if (isHolding && message.id !== undefined && asked.has(message.id)) {
-          held.push(send)
-        } else {
-          send()
-        }
+      if (isHolding && types.includes(question)) {
+        held.push(send)
+      } else {
+        send()
       }
-    })
+    }
+
+    server.onMessage(data => read(data).forEach(pass))
   })
 
-  return () => {
-    isHolding = false
+  return {
+    release: () => {
+      isHolding = false
 
-    for (const send of held.splice(0)) {
-      send()
-    }
+      for (const send of held.splice(0)) {
+        send()
+      }
+    },
+    wasAsked: asked.promise,
   }
 }
