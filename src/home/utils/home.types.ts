@@ -55,7 +55,7 @@ export interface RoomPage {
  */
 export interface EnergyTab {
   /**
-   * Rooms and biggest users need devices or several meters.
+   * Rooms and top devices need devices or several meters.
    */
   hasUsers: boolean
   path: string

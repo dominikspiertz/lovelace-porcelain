@@ -94,11 +94,13 @@ export class Ranking extends Card<RankingConfig> {
         stale === undefined
           ? undefined
           : t('until', {
-              time: formatDate(hass, stale, {
-                day: 'numeric',
-                hour: 'numeric',
-                minute: '2-digit',
-                month: 'short',
+              time: t('dateTo', {
+                time: formatDate(hass, stale, {
+                  day: 'numeric',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                  month: 'short',
+                }),
               }),
             })
 

@@ -29,6 +29,10 @@ Change it in `src/shared/i18n/<code>.json`.
   `deviceCount_other`. Polish also has `_few` and `_many`. The test lists the forms that are expected.
 - Write `{{count}}` in `_one` too, if the language uses that form for more than the number 1, as
   French does for 0.
+- `clockFrom` and `clockTo` hold what stands before a clock time after "from" and "until", such as
+  `las` in Spanish, and `clockFromOne` and `clockToOne` the same for one o'clock. `dateFrom` and
+  `dateTo` do it for a time with a date or a weekday. `limitAfterArticle` and
+  `limitAfterShortArticle` hold the Italian article before a percentage.
 - `labelled` and `separator` hold the colon and the comma of the language. French has a protected space
   before the colon, Chinese has signs of its own.
 - Keep short texts short: tile labels, the word in the knob of a dial and the figures below a chart

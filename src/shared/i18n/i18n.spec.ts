@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'bun:test'
 import { Glob } from 'bun'
 import { mapValues, uniq, xor } from 'es-toolkit'
 import en from './en.json' with { type: 'json' }
-import { joinTexts, labelText, t } from './i18n'
+import { clockFrom, clockTo, joinTexts, labelText, limitAfterArticle, t } from './i18n'
 
 type Texts = Record<string, string>
 
@@ -86,6 +86,59 @@ describe('i18n', () => {
     })
   })
 
+  describe('clockTo', () => {
+    it.each([
+      ['en', '01:00', '01:00'],
+      ['es', '17:00', 'las 17:00'],
+      ['es', '01:00', 'la 01:00'],
+      ['es', '1:00 p. m.', 'la 1:00 p. m.'],
+      ['es', '10:00', 'las 10:00'],
+      ['it', '17:00', 'alle 17:00'],
+      ['it', '1:00 PM', 'all’1:00 PM'],
+      ['it', '11:00', 'alle 11:00'],
+    ])('writes %s before %s', (language, time, expected) => {
+      document.documentElement.lang = language
+
+      const result = clockTo(time)
+
+      expect(result).toBe(expected)
+    })
+  })
+
+  describe('clockFrom', () => {
+    it.each([
+      ['es', '17:00', 'las 17:00'],
+      ['es', '1:00 a. m.', 'la 1:00 a. m.'],
+      ['it', '17:00', 'dalle 17:00'],
+      ['it', '01:00', 'dall’01:00'],
+    ])('writes %s before %s', (language, time, expected) => {
+      document.documentElement.lang = language
+
+      const result = clockFrom(time)
+
+      expect(result).toBe(expected)
+    })
+  })
+
+  describe('limitAfterArticle', () => {
+    it.each([
+      ['en', '80%', '80%'],
+      ['it', '70%', 'il 70%'],
+      ['it', '80%', 'l’80%'],
+      ['it', '85 %', 'l’85 %'],
+      ['it', '8%', 'l’8%'],
+      ['it', '11%', 'l’11%'],
+      ['it', '18%', 'il 18%'],
+      ['it', '100%', 'il 100%'],
+    ])('writes %s before %s', (language, limit, expected) => {
+      document.documentElement.lang = language
+
+      const result = limitAfterArticle(limit)
+
+      expect(result).toBe(expected)
+    })
+  })
+
   describe('joinTexts', () => {
     it.each([
       ['en', 'A, B'],
@@ -117,7 +170,7 @@ describe('i18n', () => {
     it.each([
       ['German for a regional code', 'de-DE', 'Wärme'],
       ['Spanish for Latin America', 'es-419', 'Calidez'],
-      ['Simplified Chinese', 'zh-Hans', '暖度'],
+      ['Simplified Chinese', 'zh-Hans', '色温'],
       ['English rather than Simplified Chinese for Traditional', 'zh-Hant', 'Warmth'],
       ['English for a language it does not know', 'sv', 'Warmth'],
     ])('writes %s', (_, language, expected) => {

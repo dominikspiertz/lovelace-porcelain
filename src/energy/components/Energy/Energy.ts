@@ -11,7 +11,7 @@ import type { GridOptions } from '../../../shared/components/Card/Card.types'
 import { findPlaceholderShare, renderSkeleton } from '../../../shared/components/Skeleton/Skeleton'
 import type { Stat } from '../../../shared/components/Stats/Stats.types'
 import { Refresh } from '../../../shared/controllers/refresh'
-import { joinTexts, labelText, t } from '../../../shared/i18n/i18n'
+import { clockTo, joinTexts, labelText, t } from '../../../shared/i18n/i18n'
 import base from '../../../shared/theme/base.css'
 import { formatDate, toZonedDate } from '../../../shared/utils/dates'
 import {
@@ -132,7 +132,7 @@ export class Energy extends Card<EnergyConfig> {
     })
 
     const count = listMeters(this.config).length
-    const description = t('until', { time })
+    const description = t('until', { time: isToday ? clockTo(time) : t('dateTo', { time }) })
 
     return count > 1 ? `${t('meterCount', { count })} · ${description}` : description
   }

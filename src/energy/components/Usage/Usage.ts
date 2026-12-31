@@ -8,7 +8,7 @@ import type { SegmentEvent } from '../../../shared/components/Segments/Segments.
 import { renderSkeleton } from '../../../shared/components/Skeleton/Skeleton'
 import { SharedPeriod } from '../../../shared/controllers/period'
 import { Refresh } from '../../../shared/controllers/refresh'
-import { t } from '../../../shared/i18n/i18n'
+import { clockTo, t } from '../../../shared/i18n/i18n'
 import type { TextKey } from '../../../shared/i18n/i18n.types'
 import { formatDate } from '../../../shared/utils/dates'
 import { isReachable } from '../../../shared/utils/entities'
@@ -136,7 +136,7 @@ export class Usage extends Card {
               ? renderSkeleton(10)
               : ''
             : t('until', {
-                time: formatDate(hass, until, { hour: 'numeric', minute: '2-digit' }),
+                time: clockTo(formatDate(hass, until, { hour: 'numeric', minute: '2-digit' })),
               })
         }</small
       >

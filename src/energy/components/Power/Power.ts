@@ -10,7 +10,7 @@ import { Card } from '../../../shared/components/Card/Card'
 import { renderSkeleton } from '../../../shared/components/Skeleton/Skeleton'
 import type { Stat } from '../../../shared/components/Stats/Stats.types'
 import { Refresh } from '../../../shared/controllers/refresh'
-import { t } from '../../../shared/i18n/i18n'
+import { clockFrom, t } from '../../../shared/i18n/i18n'
 import { formatDate } from '../../../shared/utils/dates'
 import {
   createConfigForm,
@@ -189,7 +189,7 @@ export class Power extends Card<PowerConfig> {
       minute: '2-digit',
     })
 
-    return withCount(t('since', { time }))
+    return withCount(t('since', { time: hours > 12 ? t('dateFrom', { time }) : clockFrom(time) }))
   }
 
   /**

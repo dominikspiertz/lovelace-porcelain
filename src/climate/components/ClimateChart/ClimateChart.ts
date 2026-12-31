@@ -3,7 +3,7 @@ import type { TemplateResult } from 'lit'
 import { html, LitElement, nothing } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
 import { renderSkeleton, renderSkeletonBlock } from '../../../shared/components/Skeleton/Skeleton'
-import { joinTexts, labelText, t } from '../../../shared/i18n/i18n'
+import { joinTexts, labelText, limitAfterArticle, t } from '../../../shared/i18n/i18n'
 import { styles as base } from '../../../shared/theme/base.css'
 import { styles as card } from '../../../shared/theme/card.css'
 import { emptyValue, formatReading, formatSpan } from '../../../shared/utils/format'
@@ -114,7 +114,9 @@ export class ClimateChart extends LitElement {
                   <span data-level=${run.stage.level}
                     >${formatReading(hass, run.count, 'h')}</span
                   >
-                  ${t('hoursAbove', { limit: formatReading(hass, run.stage.threshold, '%') })}
+                  ${t('hoursAbove', {
+                    limit: limitAfterArticle(formatReading(hass, run.stage.threshold, '%')),
+                  })}
                 </small>
               `
               : nothing

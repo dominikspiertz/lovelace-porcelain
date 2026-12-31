@@ -6,7 +6,7 @@ import { customElement } from 'lit/decorators.js'
 import { Card } from '../../../shared/components/Card/Card'
 import { renderSkeleton } from '../../../shared/components/Skeleton/Skeleton'
 import { Refresh } from '../../../shared/controllers/refresh'
-import { t } from '../../../shared/i18n/i18n'
+import { clockFrom, clockTo, t } from '../../../shared/i18n/i18n'
 import type { TextKey } from '../../../shared/i18n/i18n.types'
 import { createConfigForm, createWeatherViewField, nameField } from '../../../shared/utils/editor'
 import type { ConfigForm } from '../../../shared/utils/editor.types'
@@ -18,7 +18,7 @@ import { weatherViews } from '../../../shared/utils/weather.types'
 import { Forecasts } from '../../controllers/forecasts'
 import { findConditionIcon } from '../../utils/conditions'
 import { findDays, findHours, findRainOutlook, readValue } from '../../utils/forecast'
-import type { Day, Hour } from '../../utils/forecast.types'
+import type { Day, Hour, RainOutlook } from '../../utils/forecast.types'
 import { formatAmount, formatCurrent, formatDegrees, formatTime } from '../../utils/format'
 import css, { styles } from './Weather.css'
 import { weatherSchema } from './Weather.schema'
@@ -110,9 +110,15 @@ export class Weather extends Card<WeatherConfig> {
     return html`
       <p class=${css.weatherOutlook}>
         <porcelain-icon class=${css.weatherDrop} name="drop"></porcelain-icon>
-        <span>${t(outlook.text, { time: formatTime(this.hass, outlook.time) })}</span>
+        <span>${this.#describeOutlook(outlook)}</span>
       </p>
     `
+  }
+
+  #describeOutlook({ text, time }: RainOutlook): string {
+    const clock = formatTime(this.hass, time)
+
+    return t(text, { time: text === 'rainFrom' ? clockFrom(clock) : clockTo(clock) })
   }
 
   #renderCurrent(

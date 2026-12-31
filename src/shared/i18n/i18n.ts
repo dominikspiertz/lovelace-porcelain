@@ -37,6 +37,34 @@ export const t = (key: TextKey, values?: Record<string, number | string>): strin
 export const joinTexts = (...texts: string[]): string => texts.join(t('separator'))
 
 /**
+ * One o'clock, which Spanish and Italian give an article of its own.
+ */
+const oneOClockPattern = /^0?1(?!\d)/u
+
+/**
+ * A clock time to follow "from": Spanish and Italian put an article before it.
+ */
+export const clockFrom = (time: string): string =>
+  t(oneOClockPattern.test(time) ? 'clockFromOne' : 'clockFrom', { time })
+
+/**
+ * A clock time to follow "until", with its article.
+ */
+export const clockTo = (time: string): string =>
+  t(oneOClockPattern.test(time) ? 'clockToOne' : 'clockTo', { time })
+
+/**
+ * The numbers that Italian says with a vowel first: 1, 8, 11 and the eighties.
+ */
+const vowelNumberPattern = /^(?:1|11|8\d?)(?!\d)/u
+
+/**
+ * A limit to follow "above": Italian puts an article before it.
+ */
+export const limitAfterArticle = (limit: string): string =>
+  t(vowelNumberPattern.test(limit) ? 'limitAfterShortArticle' : 'limitAfterArticle', { limit })
+
+/**
  * A text and what it stands for, with the colon of the language.
  */
 export const labelText = (label: string, text: string): string => t('labelled', { label, text })

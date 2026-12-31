@@ -82,7 +82,7 @@ describe('<porcelain-ranking>', () => {
     ])
   })
 
-  it('lists the five biggest users first', async () => {
+  it('lists the five top devices first', async () => {
     await show('device')
 
     const result = readItems()

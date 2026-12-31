@@ -42,8 +42,8 @@ well.
 ## Energy
 
 With a meter in your energy settings, Home has a second or third view, **Energy**: the power now, the
-energy and cost of a day, week, month or year, the rooms and biggest users, and what always runs.
-Rooms and users need individual devices or several meters. The power figure on Home leads there.
+energy and cost of a day, week, month or year, the rooms and top devices, and what always runs.
+Rooms and top devices need individual devices or several meters. The power figure on Home leads there.
 
 ## Views
 
