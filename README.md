@@ -23,6 +23,17 @@ and it can be a small badge beside the power, or off. The card also works in you
   <img width="100%" alt="The weather card twice: today with the next hours and their rain, and the week with rain and temperatures of each day" src="docs/readme/weather-light.png">
 </picture>
 
+## Energy
+
+With a meter in your energy settings, Home gets an Energy tab: the power now, the energy and cost of a
+day, week, month or year against the one before, the rooms and biggest users, and an estimate of what
+runs all the time.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/energy-dark.png">
+  <img width="100%" alt="The Energy tab: power now, the week with its cost and a chart against last week, rooms, biggest users and what always runs" src="docs/readme/energy-light.png">
+</picture>
+
 ## Switch, slider or dial
 
 A lamp can stand on Home as a large tile with a switch, with a brightness slider, or as a dial: all
@@ -150,6 +161,7 @@ settings, so a new lamp appears in its room by itself.
 <tbody>
 <tr><td><b>Home</b></td><td>Power now, what needs attention, your favorites, the weather, the controls of every room, this week against last, climate by room</td></tr>
 <tr><td><b>Climate</b></td><td>Temperature and humidity now and over time, with heating and air next to them</td></tr>
+<tr><td><b>Energy</b></td><td>Power now, energy and cost of a day, week, month or year, rooms, biggest users and what always runs</td></tr>
 </tbody>
 </table>
 

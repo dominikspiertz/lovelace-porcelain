@@ -18,7 +18,10 @@ const settleMs = 3000
 
 // The heights end between two rows, as far as a page that scrolls can.
 const desktop = { height: 862, width: 1200 }
+const socketAddress = /\/api\/websocket$/u
 const phone = { height: 796, width: 390 }
+// The Energy view is shown whole.
+const energyDesktop = { height: 910, width: 1200 }
 const tablet = { height: 1226, width: 820 }
 
 /**
@@ -34,6 +37,10 @@ const cardsPath = 'porcelain-pictures'
 type Scheme = 'light' | 'dark'
 
 interface Shot {
+  /**
+   * Prepares the page before it loads anything.
+   */
+  before?: (page: Page) => Promise<void>
   path: string
   scale?: number
   scheme: Scheme
@@ -43,6 +50,63 @@ interface Shot {
 interface Picture {
   height: number
   image: Buffer
+}
+
+interface Message {
+  entity_ids?: string[]
+  id?: number
+  result?: unknown
+  type?: string
+}
+
+/**
+ * Power of the last 24 hours as the made-up home would have had it: a test home that has just started
+ * has no history of states yet, and only its statistics are written into the past.
+ */
+const createPowerHistory = (): { lu: number; s: string }[] =>
+  Array.from({ length: 96 }, (_, index) => {
+    const hour = (new Date().getHours() + index / 4) % 24
+    const peak = (middle: number, width: number) => Math.exp(-(((hour - middle) / width) ** 2))
+    const watts = 190 + 620 * peak(7, 1.2) + 380 * peak(13, 1.5) + 760 * peak(20, 2)
+
+    return {
+      lu: Date.now() / 1000 - (96 - index) * 900,
+      s: String(Math.round(watts + 40 * Math.sin(index * 2.3))),
+    }
+  })
+
+/**
+ * Answers the question for the history of states in place of Home Assistant.
+ */
+const fillPowerHistory = async (page: Page): Promise<void> => {
+  await page.routeWebSocket(socketAddress, socket => {
+    const server = socket.connectToServer()
+    const asked = new Map<number, string[]>()
+
+    const read = (data: string | Buffer): Message[] => [JSON.parse(String(data))].flat()
+
+    socket.onMessage(data => {
+      for (const { entity_ids: ids, id, type } of read(data)) {
+        if (type === 'history/history_during_period' && id !== undefined && ids) {
+          asked.set(id, ids)
+        }
+      }
+
+      server.send(data)
+    })
+
+    server.onMessage(data => {
+      for (const message of read(data)) {
+        const ids = asked.get(message.id ?? -1)
+
+        if (ids) {
+          message.result = Object.fromEntries(ids.map(id => [id, createPowerHistory()]))
+        }
+
+        socket.send(JSON.stringify(message))
+      }
+    })
+  })
 }
 
 const open = async (browser: Browser, shot: Shot): Promise<Page> => {
@@ -59,6 +123,7 @@ const open = async (browser: Browser, shot: Shot): Promise<Page> => {
   // Without the sidebar the dashboard has the whole width.
   await context.addInitScript(() => localStorage.setItem('dockedSidebar', '"always_hidden"'))
   const page = await context.newPage()
+  await shot.before?.(page)
   await page.goto('/')
   await page.getByRole('heading', { name: 'Favorites' }).waitFor()
   await page.goto(shot.path)
@@ -190,6 +255,7 @@ const chrome = await chromium.launch()
 
 const home = '/porcelain-home/home'
 const climate = '/porcelain-home/climate'
+const energy = '/porcelain-home/energy'
 const phones: Picture[] = []
 const dials: Picture[] = []
 const views: Picture[] = []
@@ -199,6 +265,9 @@ await createCardsPage()
 for (const scheme of ['light', 'dark'] as const) {
   const onDesktop = { path: home, scheme, viewport: desktop }
   await Bun.write(`${folder}/home-${scheme}.png`, await capture(chrome, onDesktop, 'Office'))
+
+  const onEnergy = { before: fillPowerHistory, path: energy, scheme, viewport: energyDesktop }
+  await Bun.write(`${folder}/energy-${scheme}.png`, await capture(chrome, onEnergy, 'Used'))
 
   const onTablet = { path: home, scheme, viewport: tablet }
   const onPhone = { path: home, scale: 2, scheme, viewport: phone }
