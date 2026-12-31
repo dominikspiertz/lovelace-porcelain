@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, mock, setSystemTime, spyOn
 import userEvent from '@testing-library/user-event'
 import { range } from 'es-toolkit'
 import { screen } from 'shadow-dom-testing-library'
+import type { Hass } from '../../../shared/utils/hass.types'
 import type { Statistics } from '../../../shared/utils/statistics.types'
 import { isBusy } from '../../../shared/utils/testing/busy'
 import { answerEnergy, createTestRows } from '../../../shared/utils/testing/energy.fixtures'
@@ -199,6 +200,26 @@ describe('<porcelain-ranking>', () => {
     const result = Ranking.getConfigForm().schema.map(({ name }) => name)
 
     expect(result).toEqual(['by'])
+  })
+
+  it.each([
+    ['devices', 'device', 5],
+    // The office, those without a room, and what nobody measured.
+    ['rooms', 'room', 3],
+  ])('keeps the place of as many %s as the settings name', async (_, by, count) => {
+    const hass = createTestHass(home)
+    const answer = answerEnergy(hass, preferences).getMockImplementation() as Hass['callWS']
+    spyOn(hass, 'callWS').mockImplementation(async message =>
+      message.type === 'recorder/statistics_during_period'
+        ? await new Promise<never>(() => undefined)
+        : await answer(message)
+    )
+
+    await renderCard(new Ranking(), { by }, hass)
+    await new Promise(resolve => setTimeout(resolve))
+    const result = screen.getAllByShadowRole('listitem', { hidden: true })
+
+    expect(result).toHaveLength(count)
   })
 
   it('says that it is loading until the answer is there', async () => {

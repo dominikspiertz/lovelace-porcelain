@@ -12,6 +12,21 @@
     inline-size: var(--size-icon-sm);
   }
 
+  &__figure {
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight);
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+
+  /* A figure moves below its name, still on the right, when both do not fit. */
+  &__line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space);
+    justify-content: space-between;
+  }
+
   &__link {
     align-items: center;
     display: flex;
@@ -50,6 +65,17 @@
     justify-content: space-between;
     min-block-size: var(--size-control);
     padding-block: var(--space-sm);
+
+    /* The arrow stays beside the two lines. */
+    &--pair {
+      flex-wrap: nowrap;
+      gap: var(--space-xs);
+    }
+  }
+
+  &__pair {
+    flex: 1;
+    min-inline-size: 0;
   }
 
   &__value {

@@ -91,6 +91,15 @@ describe('<porcelain-weather>', () => {
     expect(result).toBeInTheDocument()
   })
 
+  it('names the bars of the hours also when none of them brings rain', async () => {
+    const dry = hourly.map(hour => ({ ...hour, precipitation: 0 }))
+
+    await show('today', createHome(undefined, { hourly: dry }))
+    const result = screen.getByShadowText('Rain per hour, up to 0.0 mm')
+
+    expect(result).toBeInTheDocument()
+  })
+
   it('writes the sentence in the language of the person', async () => {
     document.documentElement.lang = 'de'
 

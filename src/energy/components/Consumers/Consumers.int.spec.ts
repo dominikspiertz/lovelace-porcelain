@@ -125,6 +125,19 @@ describe('<porcelain-consumers>', () => {
     )
   })
 
+  it('keeps the place of as many devices as the settings name', async () => {
+    const hass = createTestHass({ states })
+    spyOn(hass, 'callWS')
+      .mockResolvedValueOnce(preferences)
+      .mockImplementation(async () => await new Promise<never>(() => undefined))
+
+    await renderCard(new Consumers(), {}, hass)
+    await new Promise(resolve => setTimeout(resolve))
+    const result = screen.getAllByShadowRole('listitem', { hidden: true })
+
+    expect(result).toHaveLength(2)
+  })
+
   it('says that it is loading until the answer is there', async () => {
     const hass = createTestHass({ states })
     spyOn(hass, 'callWS').mockImplementation(async () => await new Promise<never>(() => undefined))

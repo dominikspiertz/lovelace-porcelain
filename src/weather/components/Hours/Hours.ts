@@ -213,6 +213,7 @@ export class Hours extends LitElement {
             `
           )}
         </ul>
+        <small class=${css.hoursLegend}>${renderSkeleton(24)}</small>
       </div>
     `
   }
@@ -256,7 +257,7 @@ export class Hours extends LitElement {
         </ul>
         ${hasCurve ? this.#renderCurve(depths) : nothing}
         ${
-          highest > 0 && isHourly(hours)
+          amounts.length > 0 && isHourly(hours)
             ? html`
               <small class=${css.hoursLegend}>
                 ${t(isSnow ? 'precipitationPerHour' : 'rainPerHour', {

@@ -11,6 +11,7 @@ import { Refresh } from '../../../shared/controllers/refresh'
 import { clockTo, t } from '../../../shared/i18n/i18n'
 import type { TextKey } from '../../../shared/i18n/i18n.types'
 import { formatDate } from '../../../shared/utils/dates'
+import { recallPreferences } from '../../../shared/utils/energy-preferences'
 import { isReachable } from '../../../shared/utils/entities'
 import { emptyValue } from '../../../shared/utils/format'
 import { formatMoney } from '../../../shared/utils/numbers'
@@ -18,12 +19,14 @@ import { describePeriod, findInterval } from '../../../shared/utils/period'
 import type { PeriodChoice } from '../../../shared/utils/period.types'
 import { PeriodUnit } from '../../../shared/utils/period.types'
 import { energyUnit } from '../../../shared/utils/statistics'
-import { renderComparison } from '../../utils/change'
+import { renderAwaitedComparison, renderComparison } from '../../utils/change'
 import { styles as changeStyles } from '../../utils/change.css'
 import { formatUse } from '../../utils/format'
 import { findReport, loadReport } from '../../utils/load'
 import { toChartSlots } from '../../utils/report'
 import type { Report } from '../../utils/report.types'
+import { toSetup } from '../../utils/setup'
+import type { EnergySetup } from '../../utils/setup.types'
 import css, { styles } from './Usage.css'
 import { usageSchema } from './Usage.schema'
 import '../../../shared/components/Segments/Segments'
@@ -65,6 +68,9 @@ const texts: Record<
   },
 }
 
+const findVersus = ({ offset, unit }: PeriodChoice): TextKey =>
+  texts[unit][offset === 0 ? 'running' : 'whole']
+
 declare global {
   interface HTMLElementTagNameMap {
     'porcelain-usage': Usage
@@ -95,6 +101,13 @@ export class Usage extends Card {
     },
     task: async ([unit, offset]) => await loadReport(this.hass, { offset, unit }),
   })
+  /**
+   * The meters and their prices are known before the figures, and the same in every period.
+   */
+  readonly #settings = new Task(this, {
+    args: () => [],
+    task: async (): Promise<EnergySetup> => toSetup(await recallPreferences(this.hass)),
+  })
   protected readonly refresh = new Refresh(this, () => this.#report.run())
 
   static getStubConfig(): object {
@@ -103,6 +116,10 @@ export class Usage extends Card {
 
   protected override get entityIds(): string[] {
     return this.#report.value?.setup.grid.map(({ id }) => id) ?? []
+  }
+
+  get #setup(): EnergySetup | undefined {
+    return this.#report.value?.setup ?? this.#settings.value
   }
 
   #choose(choice: PeriodChoice): void {
@@ -121,7 +138,7 @@ export class Usage extends Card {
     }
 
     const until = report?.choice.offset === 0 ? report.until : undefined
-    const grid = (report ?? this.#report.value)?.setup.grid ?? []
+    const grid = (report?.setup ?? this.#setup)?.grid ?? []
     const reachable = grid.filter(({ id }) => !hass.states[id] || isReachable(hass.states[id]))
     const count =
       reachable.length < grid.length
@@ -145,10 +162,12 @@ export class Usage extends Card {
   }
 
   #renderComparison({ choice, total }: Report): TemplateResult | string {
-    const { offset, unit } = choice
-    const versus = texts[unit][offset === 0 ? 'running' : 'whole']
-
-    return renderComparison(this.hass, { before: total.before, now: total.now, unit, versus })
+    return renderComparison(this.hass, {
+      before: total.before,
+      now: total.now,
+      unit: choice.unit,
+      versus: findVersus(choice),
+    })
   }
 
   /**
@@ -207,15 +226,15 @@ export class Usage extends Card {
   #renderHead(report: Report | undefined, isLoading: boolean): TemplateResult {
     if (isLoading) {
       // Money has a place unless it is known that no meter has a price.
-      const meters = this.#report.value?.setup.grid
+      const meters = this.#setup?.grid
       const hasMoney = !meters || meters.some(({ price }) => price.kind !== 'none')
 
       return html`
         <div class=${css.usageHead}>
-          <output class=${css.usageValue}>${renderSkeleton(4)}</output>
-          ${hasMoney ? html`<span class=${css.usageCost}>${renderSkeleton(6)}</span>` : nothing}
+          <output class=${css.usageValue}>${renderSkeleton(3)}<sup class=${css.usageUnit}>${energyUnit}</sup></output>
+          ${hasMoney ? html`<span class=${css.usageCost}>${renderSkeleton(5)}</span>` : nothing}
         </div>
-        <p class=${css.usageComparison}>${renderSkeleton(24)}</p>
+        <p class=${css.usageComparison}>${renderAwaitedComparison(findVersus(this.#period.read(this.hass)))}</p>
       `
     }
 
@@ -244,8 +263,7 @@ export class Usage extends Card {
     choice: PeriodChoice,
     isLoading: boolean
   ): TemplateResult | typeof nothing {
-    // The meters and their prices are the same in every period.
-    const setup = (report ?? this.#report.value)?.setup
+    const setup = report?.setup ?? this.#setup
 
     // Without a grid meter there is no price, once the setup is known.
     if (!(report || isLoading) || setup?.grid.length === 0) {

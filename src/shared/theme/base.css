@@ -145,6 +145,15 @@ small {
     overflow: hidden;
   }
 
+  &--text {
+    color: transparent;
+    inline-size: auto;
+
+    &::before {
+      content: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     animation: skeleton-appear 1ms var(--delay-skeleton) backwards;
   }

@@ -1,7 +1,7 @@
 import { Task, TaskStatus } from '@lit/task'
 import { clsx } from 'clsx'
 import { fireEvent } from 'custom-card-helpers'
-import { groupBy, sum } from 'es-toolkit'
+import { groupBy, sum, uniqBy } from 'es-toolkit'
 import type { TemplateResult } from 'lit'
 import { html, nothing } from 'lit'
 import { customElement, state } from 'lit/decorators.js'
@@ -14,14 +14,17 @@ import { t } from '../../../shared/i18n/i18n'
 import { formatDate } from '../../../shared/utils/dates'
 import { createConfigForm } from '../../../shared/utils/editor'
 import type { ConfigForm } from '../../../shared/utils/editor.types'
+import { recallPreferences } from '../../../shared/utils/energy-preferences'
 import { formatMoney } from '../../../shared/utils/numbers'
 import type { PeriodUnit } from '../../../shared/utils/period.types'
 import { judgeChange, renderChange } from '../../utils/change'
 import { formatUse } from '../../utils/format'
 import { findReport, loadReport } from '../../utils/load'
 import { findMeterArea, nameMeter } from '../../utils/names'
-import { sumAll } from '../../utils/report'
+import { findUsers, hasRest, sumAll } from '../../utils/report'
 import type { Report } from '../../utils/report.types'
+import { toSetup } from '../../utils/setup'
+import type { EnergyMeter, EnergySetup } from '../../utils/setup.types'
 import css, { styles } from './Ranking.css'
 import { rankingSchema } from './Ranking.schema'
 import type { RankingConfig, RankingRow } from './Ranking.types'
@@ -31,6 +34,14 @@ import { RankingGroup } from './Ranking.types'
  * So many rows are shown before somebody asks for all.
  */
 const shortList = 5
+
+/**
+ * How many rows there are, and whether a button for the others stands below them.
+ */
+interface Shape {
+  hasMore: boolean
+  rows: number
+}
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -49,8 +60,8 @@ export class Ranking extends Card<RankingConfig> {
   protected override readonly cardSize = 7
   @state() private isAll = false
 
-  /** How many rows were drawn last, so that the placeholders take the same room. */
-  #drawn = { hasMore: false, rows: shortList }
+  /** The rows that were drawn last, so that the placeholders take the same room. */
+  #drawn?: Shape
   readonly #period = new SharedPeriod(this)
   readonly #report = new Task(this, {
     args: (): [PeriodUnit, number] => {
@@ -59,6 +70,10 @@ export class Ranking extends Card<RankingConfig> {
       return [unit, offset]
     },
     task: async ([unit, offset]) => await loadReport(this.hass, { offset, unit }),
+  })
+  readonly #setup = new Task(this, {
+    args: () => [],
+    task: async (): Promise<EnergySetup> => toSetup(await recallPreferences(this.hass)),
   })
   protected readonly refresh = new Refresh(this, () => this.#report.run())
 
@@ -185,8 +200,35 @@ export class Ranking extends Card<RankingConfig> {
     `
   }
 
+  #countRooms(meters: EnergyMeter[]): number {
+    return uniqBy(meters, ({ id }) => findMeterArea(this.hass, id) ?? '').length
+  }
+
+  /**
+   * The rows to come, as far as the settings tell. A meter without a reading in the period drops out
+   * later, which only its figures say.
+   */
+  #findShape(): Shape {
+    const setup = this.#setup.value
+
+    if (this.#drawn || !setup) {
+      return this.#drawn ?? { hasMore: false, rows: shortList }
+    }
+
+    const users = findUsers(setup)
+    const isByRoom = this.config.by === RankingGroup.Room
+    const count = isByRoom ? this.#countRooms(users) : users.length
+    const rest = isByRoom && hasRest(setup) ? 1 : 0
+
+    return { hasMore: count > shortList, rows: Math.min(count, shortList) + rest }
+  }
+
   #renderPlaceholder(): TemplateResult {
-    const { hasMore, rows } = this.#drawn
+    const { hasMore, rows } = this.#findShape()
+
+    if (rows === 0) {
+      return html`<ha-card aria-busy="true"><p>${renderSkeleton(24)}</p></ha-card>`
+    }
 
     return html`
       <ha-card aria-busy="true">

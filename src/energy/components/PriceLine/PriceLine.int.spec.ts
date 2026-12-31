@@ -65,9 +65,9 @@ describe('<porcelain-price-line>', () => {
   it('shows the price now and what was charged after a change', async () => {
     await show([meter('a')], { average: 0.25 })
 
-    const result = screen.getByShadowText('Average this week')
+    const result = screen.getByShadowRole('button')
 
-    expect(result).toBeInTheDocument()
+    expect(result).toHaveTextContent('Price now €0.30/kWh Average this week €0.25/kWh')
   })
 
   it('lists several prices and leads to the meter of one', async () => {

@@ -1,3 +1,4 @@
+import { clsx } from 'clsx'
 import { navigate } from 'custom-card-helpers'
 import { groupBy, uniq } from 'es-toolkit'
 import type { TemplateResult } from 'lit'
@@ -67,35 +68,45 @@ export class PriceLine extends LitElement {
     navigate(this, `${page}?historyBack=1`)
   }
 
-  #renderRow({ action, isOpen, label, note, value }: PriceRow): TemplateResult {
-    const content = html`
-      <span class=${css.priceLineName}>
-        <span class=${css.priceLineLabel}>${label}</span>
-        ${note ? html`<small>${note}</small>` : nothing}
-      </span>
-      <span class=${css.priceLineValue}>
-        ${value}
-        ${
-          action
-            ? html`<ha-icon
-                class=${css.priceLineChevron}
-                icon=${isOpen ? 'mdi:chevron-down' : 'mdi:chevron-right'}
-              ></ha-icon>`
-            : html`<span class=${css.priceLineChevron}></span>`
-        }
-      </span>
-    `
+  #renderRow({ action, isOpen, label, note, subvalue, value }: PriceRow): TemplateResult {
+    const chevron = action
+      ? html`<ha-icon
+          class=${css.priceLineChevron}
+          icon=${isOpen ? 'mdi:chevron-down' : 'mdi:chevron-right'}
+        ></ha-icon>`
+      : html`<span class=${css.priceLineChevron}></span>`
+
+    // With two figures each stands beside its own name, also for a screen reader.
+    const content = subvalue
+      ? html`
+        <span class=${css.priceLinePair}>
+          <span class=${css.priceLineLine}>
+            <span>${label}</span> <span class=${css.priceLineFigure}>${value}</span>
+          </span>
+          <small class=${css.priceLineLine}>
+            <span>${note}</span> <span class=${css.priceLineFigure}>${subvalue}</span>
+          </small>
+        </span>
+        ${chevron}
+      `
+      : html`
+        <span class=${css.priceLineName}>
+          <span class=${css.priceLineLabel}>${label}</span>
+          ${note ? html`<small>${note}</small>` : nothing}
+        </span>
+        <span class=${css.priceLineValue}>${value} ${chevron}</span>
+      `
 
     return action
       ? html`<button
           type="button"
-          class=${css.priceLineRow}
+          class=${clsx(css.priceLineRow, subvalue && css.priceLineRowPair)}
           aria-expanded=${isOpen ?? nothing}
           @click=${action}
         >
           ${content}
         </button>`
-      : html`<div class=${css.priceLineRow}>${content}</div>`
+      : html`<div class=${clsx(css.priceLineRow, subvalue && css.priceLineRowPair)}>${content}</div>`
   }
 
   #averageLabel(): string {
@@ -166,24 +177,20 @@ export class PriceLine extends LitElement {
   }
 
   /**
-   * What was charged, when it is not what is set now.
+   * The second line: what was charged, when it is not what is set now, otherwise where the price
+   * comes from. It is one line in both cases, since only the figures tell which one it will be.
    */
-  #renderCharged(prices: number[]): TemplateResult | typeof nothing {
+  #describeSource(prices: number[]): Pick<PriceRow, 'note' | 'subvalue'> {
     const { average, hass } = this
 
     if (
       average === undefined ||
-      prices.length === 0 ||
       (average >= Math.min(...prices) - tolerance && average <= Math.max(...prices) + tolerance)
     ) {
-      return nothing
+      return { note: t('fromSettings') }
     }
 
-    return this.#renderRow({
-      label: this.#averageLabel(),
-      note: t('charged'),
-      value: formatPrice(hass, average),
-    })
+    return { note: this.#averageLabel(), subvalue: formatPrice(hass, average) }
   }
 
   /**
@@ -236,11 +243,11 @@ export class PriceLine extends LitElement {
 
     return html`${this.#renderRow({
       ...row,
+      ...this.#describeSource(prices),
       action,
       isOpen: action && this.isOpen,
-      note: t('fromSettings'),
     })}
-    ${this.#renderMore(isList)} ${this.#renderCharged(prices)}`
+    ${this.#renderMore(isList)}`
   }
 
   #renderContent(): TemplateResult | typeof nothing {

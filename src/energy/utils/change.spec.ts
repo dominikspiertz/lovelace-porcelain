@@ -37,6 +37,6 @@ describe('renderComparison', () => {
 
     const result = renderComparison(createTestHass(), comparison)
 
-    expect(result).toBe('No complete readings before, so no comparison')
+    expect(result).toBe('No complete readings before')
   })
 })

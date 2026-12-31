@@ -12,9 +12,10 @@ import { Refresh } from '../../../shared/controllers/refresh'
 import { t } from '../../../shared/i18n/i18n'
 import { createConfigForm } from '../../../shared/utils/editor'
 import type { ConfigForm } from '../../../shared/utils/editor.types'
+import { recallPreferences } from '../../../shared/utils/energy-preferences'
 import { formatName } from '../../../shared/utils/format'
 import { fetchEnergy } from '../../../shared/utils/statistics'
-import { fetchConsumers } from '../../utils/consumers'
+import { fetchConsumers, toConsumers } from '../../utils/consumers'
 import { comparedDays, findDigits, findPeriod, formatEnergy, sumUsage } from '../../utils/usage'
 import { Period } from '../../utils/usage.types'
 import css, { styles } from './Consumers.css'
@@ -23,6 +24,11 @@ import type { ConsumersConfig, ConsumersData, ConsumerUse } from './Consumers.ty
 import '../../../shared/components/Segments/Segments'
 
 const periods = [Period.Today, Period.ThisWeek, Period.LastWeek]
+
+/**
+ * So many devices are assumed for the moment in which even the settings are not known.
+ */
+const assumedRows = 5
 
 /**
  * Whatever reads as zero has no bar either.
@@ -55,6 +61,14 @@ export class Consumers extends Card<ConsumersConfig> {
 
       return { consumers, statistics }
     },
+  })
+  /**
+   * The devices are known before their figures.
+   */
+  readonly #listed = new Task(this, {
+    args: (): [string[] | undefined] => [this.config.entities],
+    task: async ([entities]): Promise<number> =>
+      (entities ?? toConsumers(await recallPreferences(this.hass))).length,
   })
   protected readonly refresh = new Refresh(this, () => this.#usage.run())
 
@@ -122,8 +136,11 @@ export class Consumers extends Card<ConsumersConfig> {
   }
 
   #renderPlaceholder(): TemplateResult {
-    // Who the devices are is not known yet, so a handful stands for them.
-    const length = Math.min(this.config.max, 5)
+    const length = Math.min(this.config.max, this.#listed.value ?? assumedRows)
+
+    if (length === 0) {
+      return html`<p class=${css.consumersMessage}>${renderSkeleton(24)}</p>`
+    }
 
     return html`
       <ul class=${css.consumersList} aria-hidden="true">

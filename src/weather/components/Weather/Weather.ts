@@ -4,7 +4,7 @@ import type { TemplateResult } from 'lit'
 import { html, nothing } from 'lit'
 import { customElement } from 'lit/decorators.js'
 import { Card } from '../../../shared/components/Card/Card'
-import { renderSkeleton } from '../../../shared/components/Skeleton/Skeleton'
+import { renderSkeleton, renderSkeletonText } from '../../../shared/components/Skeleton/Skeleton'
 import { Refresh } from '../../../shared/controllers/refresh'
 import { clockFrom, clockTo, t } from '../../../shared/i18n/i18n'
 import type { TextKey } from '../../../shared/i18n/i18n.types'
@@ -100,6 +100,26 @@ export class Weather extends Card<WeatherConfig> {
     `
   }
 
+  /**
+   * The same details before their figures, so that the line breaks where it will.
+   */
+  #renderAwaitedDetails(entity: HassEntityState): TemplateResult {
+    const { hass } = this
+    const current = readValue(entity.attributes.temperature) ?? 0
+    const unit = entity.attributes.precipitation_unit
+    const parts = [
+      t('highTemperature', { value: formatDegrees(hass, current) }),
+      t('lowTemperature', { value: formatDegrees(hass, current) }),
+      t('amountToday', { value: formatAmount(hass, 0, unit) }),
+    ]
+
+    return html`
+      <small>
+        ${parts.map(part => html`<span class=${css.weatherDetail}>${renderSkeletonText(part)}</span> `)}
+      </small>
+    `
+  }
+
   #renderOutlook(entity: HassEntityState): TemplateResult | typeof nothing {
     const outlook = findRainOutlook(this.#forecasts.hourly, Date.now(), entity.state)
 
@@ -138,7 +158,7 @@ export class Weather extends Card<WeatherConfig> {
           </div>
           <div class=${css.weatherCondition}>${formatState(this.hass, entity)}</div>
           ${today && entity ? this.#renderDetails(today, entity.attributes.precipitation_unit) : nothing}
-          ${isDayLoading ? html`<small>${renderSkeleton(20)}</small>` : nothing}
+          ${entity && isDayLoading ? this.#renderAwaitedDetails(entity) : nothing}
         </div>
         ${
           icon

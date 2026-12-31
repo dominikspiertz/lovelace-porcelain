@@ -1,3 +1,4 @@
+import { askEnergy, fetchPreferences } from '../../shared/utils/energy-preferences'
 import type { EnergyInfo, EnergyPreferences } from '../../shared/utils/energy-preferences.types'
 import type { Hass } from '../../shared/utils/hass.types'
 import type { EnergyMeter, EnergySetup, Price } from './setup.types'
@@ -21,7 +22,7 @@ const findPrice = (source: Source): Price => {
 
 export const toSetup = (
   { device_consumption: devices = [], energy_sources: sources = [] }: EnergyPreferences,
-  { cost_sensors: costs = {} }: EnergyInfo
+  { cost_sensors: costs = {} }: EnergyInfo = {}
 ): EnergySetup => {
   const grid = sources.flatMap((source): EnergyMeter | never[] => {
     const id = source.stat_energy_from
@@ -53,21 +54,13 @@ export const toSetup = (
 }
 
 /**
- * Only reads. Home Assistant answers with an error before the energy dashboard is set up.
+ * Only reads.
  */
 export const fetchSetup = async (hass: Hass): Promise<EnergySetup> => {
-  try {
-    const [preferences, info] = await Promise.all([
-      hass.callWS<EnergyPreferences>({ type: 'energy/get_prefs' }),
-      hass.callWS<EnergyInfo>({ type: 'energy/info' }),
-    ])
+  const [preferences, info] = await Promise.all([
+    fetchPreferences(hass),
+    askEnergy<EnergyInfo>(hass, 'energy/info'),
+  ])
 
-    return toSetup(preferences, info)
-  } catch (error) {
-    if (error instanceof Object && 'code' in error && error.code === 'not_found') {
-      return toSetup({}, {})
-    }
-
-    throw error
-  }
+  return toSetup(preferences, info)
 }

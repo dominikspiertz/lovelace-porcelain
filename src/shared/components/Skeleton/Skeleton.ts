@@ -13,6 +13,14 @@ export const renderSkeleton = (length: number): TemplateResult =>
   html`<span class=${base.skeleton} style="--pc-length: ${length}" aria-hidden="true"></span>`
 
 /**
+ * As wide as this text, which nobody sees, so that a line breaks where it will with the real one.
+ *
+ * @param sample The words that will stand there, with zeros for the figures.
+ */
+export const renderSkeletonText = (sample: string): TemplateResult =>
+  html`<span class=${clsx(base.skeleton, base.skeletonText)} aria-hidden="true">${sample}</span>`
+
+/**
  * Fills a box whose size the given class or the parent sets.
  */
 export const renderSkeletonBlock = (className?: string): TemplateResult =>

@@ -1,5 +1,6 @@
 import { customElement } from 'lit/decorators.js'
 import { t } from '../../../shared/i18n/i18n'
+import { fetchPreferences } from '../../../shared/utils/energy-preferences'
 import type { EnergyPreferences } from '../../../shared/utils/energy-preferences.types'
 import type { Hass } from '../../../shared/utils/hass.types'
 import { hasSameRegistry } from '../../../shared/utils/hass-changes'
@@ -53,8 +54,7 @@ const fetchMeters = async (
 ): Promise<Pick<HomeChoice, 'energyTab' | 'meters'>> => {
   const energy = config.energy_entity ? [config.energy_entity] : undefined
   const power = config.power_entity ? [config.power_entity] : undefined
-  const preferences =
-    (await fetchOptional<EnergyPreferences>(hass, { type: 'energy/get_prefs' })) ?? {}
+  const preferences = await fetchPreferences(hass).catch((): EnergyPreferences => ({}))
   const foundMeters = findMeters(hass, preferences)
 
   return {

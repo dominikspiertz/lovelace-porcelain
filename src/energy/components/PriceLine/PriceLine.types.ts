@@ -11,5 +11,9 @@ export interface PriceRow {
   isOpen?: boolean
   label: string | TemplateResult
   note?: string | TemplateResult
+  /**
+   * The figure that the note names, in a second line below the value.
+   */
+  subvalue?: string
   value: string | TemplateResult
 }

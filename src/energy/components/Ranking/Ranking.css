@@ -29,8 +29,10 @@
     }
   }
 
+  /* As high without any fact as with them. */
   &__facts {
     flex-wrap: wrap;
+    min-block-size: calc(var(--font-size-xs) * var(--line-height));
     row-gap: 0;
   }
 

@@ -26,7 +26,7 @@ import { formatName, formatState } from '../../../shared/utils/format'
 import type { Hass } from '../../../shared/utils/hass.types'
 import { PeriodUnit } from '../../../shared/utils/period.types'
 import { energyUnit, fetchEnergy } from '../../../shared/utils/statistics'
-import { renderComparison } from '../../utils/change'
+import { renderAwaitedComparison, renderComparison } from '../../utils/change'
 import { styles as changeStyles } from '../../utils/change.css'
 import { listMeters, openMeters } from '../../utils/meters'
 import { sumRows } from '../../utils/sum'
@@ -219,7 +219,7 @@ export class Energy extends Card<EnergyConfig> {
                 : ''
           }
         ></porcelain-figure>
-        <div class=${css.energyComparison}>${value ? this.#compareWeeks(value) : isLoading ? renderSkeleton(24) : ''}</div>
+        <div class=${css.energyComparison}>${value ? this.#compareWeeks(value) : isLoading ? renderAwaitedComparison('vsLastWeek') : ''}</div>
         <ul class=${css.energyDays}>
           ${days.map(day => this.#renderDay(day, peak))}
         </ul>

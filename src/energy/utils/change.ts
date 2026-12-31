@@ -1,6 +1,8 @@
 import type { TemplateResult } from 'lit'
 import { html, nothing } from 'lit'
+import { renderSkeletonText } from '../../shared/components/Skeleton/Skeleton'
 import { t } from '../../shared/i18n/i18n'
+import type { TextKey } from '../../shared/i18n/i18n.types'
 import type { Hass } from '../../shared/utils/hass.types'
 import { formatPercent } from '../../shared/utils/numbers'
 import { PeriodUnit } from '../../shared/utils/period.types'
@@ -78,6 +80,12 @@ export const renderChange = (
     >${findArrow(percent)}\u00a0${formatPercent(hass, Math.abs(Math.round(percent)))}</span
   >`
 }
+
+/**
+ * The same line before the figures: what is compared is known, so it already breaks where it will.
+ */
+export const renderAwaitedComparison = (versus: TextKey): TemplateResult =>
+  html`${renderSkeletonText('↑\u00a000%')} ${t(versus)}`
 
 /**
  * The line under a total: the change against the period before, or why there is none.

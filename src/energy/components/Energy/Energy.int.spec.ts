@@ -48,19 +48,20 @@ describe('<porcelain-energy>', () => {
   })
 
   it.each([
-    ['as much as last week', '± 0% vs. last week by then', 0],
-    ['more than last week', '↑ 5% vs. last week by then', 2],
-    ['less than last week', '↓ 1% vs. last week by then', -0.5],
-  ])('says in percent when it was %s', async (_, message, difference) => {
+    ['as much as last week', '± 0%', 0],
+    ['more than last week', '↑ 5%', 2],
+    ['less than last week', '↓ 1%', -0.5],
+  ])('says in percent when it was %s', async (_, change, difference) => {
     const hass = createTestHass({ states })
     const [newest, ...others] = rows.toReversed()
     const changed = { change: 1 + difference, end: newest?.end ?? 0, start: newest?.start ?? 0 }
     spyOn(hass, 'callWS').mockResolvedValueOnce({ 'sensor.meter': [...others.reverse(), changed] })
 
     await renderCard(new Energy(), config, hass)
-    const comparison = await screen.findByShadowText(/vs\. last week by then/u)
+    await screen.findByShadowText(change)
+    const comparison = screen.getByShadowText(/vs\. last week by then/u)
 
-    expect(comparison).toHaveTextContent(message)
+    expect(comparison).toHaveTextContent(`${change} vs. last week by then`)
   })
 
   it('does not compare with a week that it knows only in part', async () => {

@@ -47,11 +47,13 @@
     margin-block-start: var(--space);
   }
 
+  /* Without a time, as for an earlier period, the line stays. */
   &__source {
     display: flex;
     gap: var(--space);
     justify-content: space-between;
     margin-block-start: var(--space);
+    min-block-size: calc(var(--font-size-xs) * var(--line-height));
   }
 
   &__step {

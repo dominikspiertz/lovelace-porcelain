@@ -17,7 +17,7 @@ import type { StatisticRow } from '../../shared/utils/statistics.types'
 import { findCost } from './cost'
 import type { CostGap } from './cost.types'
 import type { ChartSlot, MeterUse, PeriodData, Report, Use } from './report.types'
-import type { EnergyMeter } from './setup.types'
+import type { EnergyMeter, EnergySetup } from './setup.types'
 
 const hourMs = hoursToMilliseconds(1)
 const dayMs = hoursToMilliseconds(24)
@@ -128,6 +128,19 @@ const subtractChildren = (uses: MeterUse[]): MeterUse[] =>
 const price = (use: Use, average?: number): number | undefined =>
   use.now === undefined || average === undefined ? undefined : use.now * average
 
+/**
+ * Whose use is listed: the devices, otherwise the grid meters.
+ */
+export const findUsers = ({ devices, grid }: EnergySetup): EnergyMeter[] =>
+  devices.length > 0 ? devices : grid
+
+/**
+ * Whether the devices leave a part of the grid that nobody measures. With solar or a battery they can
+ * use more than was bought.
+ */
+export const hasRest = ({ devices, grid, hasOwnSupply }: EnergySetup): boolean =>
+  grid.length > 0 && devices.length > 0 && !hasOwnSupply
+
 export const toReport = (data: PeriodData): Report => {
   const { interval, setup, statistics } = data
   const ids = [...setup.grid, ...setup.devices].map(({ id }) => id)
@@ -158,7 +171,7 @@ export const toReport = (data: PeriodData): Report => {
 
   const restNow = restOf(total.now, sumKnown(devices.map(use => use.now)))
   const rest: Use | undefined =
-    grid.length > 0 && devices.length > 0 && !setup.hasOwnSupply && restNow !== undefined
+    hasRest(setup) && restNow !== undefined
       ? { before: restOf(total.before, sumAll(devices.map(use => use.before))), now: restNow }
       : undefined
 
