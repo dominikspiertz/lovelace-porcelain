@@ -4,6 +4,7 @@ Every value is a function of the time alone, so the past can be written in one g
 sensors continue it without a jump.
 """
 
+import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -19,6 +20,20 @@ START = datetime(2026, 10, 1, tzinfo=UTC)
 
 # Euros of a kWh. create-home.ts puts the same price into the energy settings.
 PRICE = 0.32
+
+# Set by `bun run screenshots` for the pictures of README.md. The home then shows every state there
+# is, the same on every day: rooms too humid and too dry, devices that used far more, more and less
+# than before, alarms and colored lamps. The tests never set it.
+PICTURES = bool(os.environ.get("PORCELAIN_PICTURES"))
+
+# What the devices use in a week of the pictures, measured against the week before.
+PICTURE_TRENDS = {
+    "gaming_pc": 0.65,
+    "kitchen_water_cooker": 0.6,
+    "thermomix": 1.7,
+    "waterboiler": 1.6,
+}
+PICTURE_HUMIDITY = {"bathroom": 74, "bedroom": 64, "living_room": 36, "office": 27}
 
 
 def _noise(seed: float) -> float:
@@ -60,6 +75,10 @@ class Room:
 
     def humidity_at(self, at: datetime) -> float:
         """Return percent."""
+        if PICTURES:
+            wave = 1.5 * sin((_hour(at) - 3) / 24 * 2 * pi)
+            return round(PICTURE_HUMIDITY[self.name.lower().replace(" ", "_")] + wave)
+
         daily = 2.5 * sin((_hour(at) - 3) / 24 * 2 * pi)
         drift = 4 * sin(_days(at) / 5 + self.temperature)
         return round((self.humidity or 0) + daily + drift + 21 * self._shower(at))
@@ -121,14 +140,25 @@ CONSUMERS: dict[str, tuple[str, str, Callable[[float, int], float]]] = {
 }
 
 
+def _trend(consumer: str, local: datetime) -> float:
+    """Return the factor of a week of the pictures: one step more for each of the last two weeks."""
+    this_monday = dt_util.now().toordinal() - dt_util.now().weekday()
+    weeks_ago = (this_monday - local.toordinal() + 6) // 7
+    return PICTURE_TRENDS.get(consumer, 1) ** max(0, 2 - weeks_ago)
+
+
 def watts(consumer: str, at: datetime) -> float:
     """Return the mean power during the hour that contains the time."""
     local = dt_util.as_local(at)
     hour = local.replace(minute=0, second=0, microsecond=0)
     day = local.toordinal()
-    swing = (0.7 + 0.6 * _noise(hour.timestamp() / 3600 + len(consumer))) * (
-        0.6 + 0.5 * _noise(day) + 0.3 * _noise(day // 7)
-    )
+
+    if PICTURES:
+        swing = _trend(consumer, local)
+    else:
+        swing = (0.7 + 0.6 * _noise(hour.timestamp() / 3600 + len(consumer))) * (
+            0.6 + 0.5 * _noise(day) + 0.3 * _noise(day // 7)
+        )
 
     if consumer == "home":
         rest = (150 + 160 * _bump(hour.hour, 19, 3)) * swing

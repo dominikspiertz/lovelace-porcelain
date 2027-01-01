@@ -6,6 +6,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .entity import MadeUpEntity
+from .model import PICTURES
 
 
 class Contact(MadeUpEntity, BinarySensorEntity):
@@ -26,6 +27,10 @@ class Contact(MadeUpEntity, BinarySensorEntity):
         self._attr_device_class = device_class
         self._attr_is_on = is_on
 
+        # Its device says what it is, so the name does not repeat it.
+        if device_class is BinarySensorDeviceClass.MOISTURE:
+            self._attr_name = None
+
 
 async def async_setup_entry(
     _: HomeAssistant, __: ConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
@@ -40,3 +45,8 @@ async def async_setup_entry(
             Contact("living_room_window", "Living Room", "Window contact", kinds.WINDOW),
         ]
     )
+
+    if PICTURES:
+        async_add_entities(
+            [Contact("bathroom_leak", "Bathroom", "Leak sensor", kinds.MOISTURE, is_on=True)]
+        )

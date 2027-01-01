@@ -11,7 +11,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .entity import MadeUpEntity
-from .model import CONSUMERS, ROOMS, EnergyMeter, watts
+from .model import CONSUMERS, PICTURES, ROOMS, EnergyMeter, watts
 
 SCAN_INTERVAL = timedelta(minutes=1)
 
@@ -73,7 +73,7 @@ async def async_setup_entry(
     meter = ("meter", "Hallway", "Power meter")
     desk_lamp = ("office_desk", "Office", "Desk lamp")
     sensors = [
-        Sensor(kinds.POWER, meter, lambda at: round(watts("home", at)), "home"),
+        Sensor(kinds.POWER, meter, lambda at: 2140 if PICTURES else round(watts("home", at)), "home"),
         Sensor(kinds.ENERGY, meter, EnergyMeter("home"), "home"),
         Sensor(kinds.POWER, desk_lamp, lambda at: round(watts("desk_lamp", at)), "desk_lamp"),
     ]

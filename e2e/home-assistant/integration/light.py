@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .entity import MadeUpEntity
+from .model import PICTURES
 
 
 class Lamp(MadeUpEntity, LightEntity):
@@ -90,10 +91,17 @@ async def async_setup_entry(
                 is_available=False,
                 kelvin=2700,
             ),
-            Lamp("hallway_ceiling", "Hallway", "Ceiling light"),
+            Lamp("hallway_ceiling", "Hallway", "Ceiling light", is_on=PICTURES),
             Lamp("hallway_wall", "Hallway", "Wall light", can_dim=False),
             Lamp("kitchen_ceiling", "Kitchen", "Ceiling light", is_on=True),
-            Lamp("living_room_floor", "Living Room", "Floor lamp", is_on=True, kelvin=2700),
+            Lamp(
+                "living_room_floor",
+                "Living Room",
+                "Floor lamp",
+                hs=(24, 90) if PICTURES else None,
+                is_on=True,
+                kelvin=2700,
+            ),
             Lamp("office_desk", "Office", "Desk lamp", is_on=True, kelvin=2700),
         ]
     )

@@ -29,6 +29,9 @@ services:
     volumes:
       - ./node_modules:/browser/node_modules:ro
   home-assistant:
+    environment:
+      # Only `bun run screenshots` sets it, see model.py.
+      - PORCELAIN_PICTURES=${PORCELAIN_PICTURES:-}
     healthcheck:
       interval: 2s
       retries: 90

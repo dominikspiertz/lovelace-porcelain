@@ -10,12 +10,13 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .entity import MadeUpEntity
+from .model import PICTURES
 
 
 class Vacuum(MadeUpEntity, StateVacuumEntity):
     """A vacuum that is back at its dock at once."""
 
-    _attr_activity = VacuumActivity.DOCKED
+    _attr_activity = VacuumActivity.CLEANING if PICTURES else VacuumActivity.DOCKED
     _attr_name = None
     _attr_supported_features = (
         VacuumEntityFeature.PAUSE
