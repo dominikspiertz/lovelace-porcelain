@@ -91,13 +91,35 @@ describe('<porcelain-rooms>', () => {
     expect(reading).toBeDisabled()
   })
 
-  it('leaves the place of a sensor empty that the room never had', async () => {
-    const hall = { area_id: 'hall', name: 'Hall', temperature_entity_id: 'sensor.bath_temperature' }
+  const hall = { area_id: 'hall', name: 'Hall', temperature_entity_id: 'sensor.bath_temperature' }
+  const cellar = { area_id: 'cellar', humidity_entity_id: 'sensor.bath_humidity', name: 'Cellar' }
 
-    await renderCard(new Rooms(), {}, createTestHass({ areas: { hall }, states }))
-    const humidityCell = screen.getAllByShadowRole('cell').at(-1)
+  it.each([
+    ['humidity', 'Hall', hall, 1],
+    ['temperature', 'Cellar', cellar, 0],
+  ])(
+    'shows a dash in the %s column of a room without that sensor',
+    async (_, name, room, column) => {
+      const hass = createTestHass({ areas: { bath, [room.area_id]: room }, states })
 
-    expect(humidityCell).toHaveTextContent('')
+      await renderCard(new Rooms(), {}, hass)
+      const row = screen.getByShadowRole('row', { name: new RegExp(`^${name}`, 'u') })
+      const cell = within(row).getAllByShadowRole('cell')[column]
+
+      expect(cell).toHaveTextContent('–No sensor')
+    }
+  )
+
+  it.each([
+    ['Humidity', hall],
+    ['Temperature', cellar],
+  ])('has no %s column when no room has such a sensor', async (title, room) => {
+    const hass = createTestHass({ areas: { [room.area_id]: room }, states })
+
+    await renderCard(new Rooms(), {}, hass)
+    const column = screen.queryByShadowRole('columnheader', { name: title })
+
+    expect(column).not.toBeInTheDocument()
   })
 
   it('opens the details of a sensor', async () => {

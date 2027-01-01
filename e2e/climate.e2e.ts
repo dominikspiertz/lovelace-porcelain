@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test } from './fixtures/test'
 
 test.describe('on a phone', () => {
   test.use({ viewport: { height: 500, width: 390 } })
@@ -31,4 +32,23 @@ test.describe('on a phone', () => {
 
     expect(coloredPixels).toBe(0)
   })
+})
+
+test('keeps the readings of all rooms in their columns', async ({ dashboard, page }) => {
+  // The kitchen of the test home has no humidity sensor.
+  await dashboard.openCards({ type: 'custom:porcelain-rooms' })
+  await expect(page.getByRole('row', { name: /^Kitchen.*No sensor/u })).toBeVisible()
+  const rows = await page
+    .getByRole('row')
+    .filter({ has: page.getByRole('rowheader') })
+    .all()
+
+  for (const column of [0, 1]) {
+    const boxes = await Promise.all(
+      rows.map(row => row.getByRole('cell').nth(column).boundingBox())
+    )
+    const edges = new Set(boxes.map(box => Math.round((box?.x ?? 0) + (box?.width ?? 0))))
+
+    expect(edges.size, `column ${column} ends at ${[...edges].join(', ')}px`).toBe(1)
+  }
 })

@@ -1,7 +1,7 @@
 import { clsx } from 'clsx'
 import { fireEvent } from 'custom-card-helpers'
 import type { TemplateResult } from 'lit'
-import { html, nothing } from 'lit'
+import { html } from 'lit'
 import { customElement } from 'lit/decorators.js'
 import { Card } from '../../../shared/components/Card/Card'
 import type { GridOptions } from '../../../shared/components/Card/Card.types'
@@ -18,6 +18,7 @@ import { emptyValue, formatState } from '../../../shared/utils/format'
 import { findHumidityLimit } from '../../../shared/utils/humidity'
 import { findClimateRooms, listSensors } from '../../../shared/utils/rooms'
 import type { Room } from '../../../shared/utils/rooms.types'
+import { ClimateKind } from '../../../shared/utils/rooms.types'
 import { RowFiller } from '../../controllers/row-filler'
 import { hasLongWord } from '../../utils/names'
 import { climateSchema } from '../Climate/Climate.schema'
@@ -61,10 +62,15 @@ export class Rooms extends Card<ClimateConfig> {
     this.#rooms = findClimateRooms(this.hass, this.config.areas)
   }
 
-  #renderReading(entityId: string | undefined, limit?: number): TemplateResult | typeof nothing {
-    // A room without such a sensor misses nothing, a dash would look like a fault.
+  #renderDash(text: string): TemplateResult {
+    return html`<span data-level="muted">${emptyValue}<span class=${base.visuallyHidden}>${text}</span></span>`
+  }
+
+  #renderReading(entityId: string | undefined, limit?: number): TemplateResult {
+    // A room without such a sensor keeps its place, so that every column stays in line. There is
+    // nothing to open.
     if (!entityId) {
-      return nothing
+      return html`<span class=${css.roomsReading}>${this.#renderDash(t('noSensor'))}</span>`
     }
 
     const entity = this.hass.states[entityId]
@@ -80,13 +86,14 @@ export class Rooms extends Card<ClimateConfig> {
         ${
           hasReading(entity)
             ? html`<porcelain-reading .entity=${entity} .limit=${limit} .text=${text}></porcelain-reading>`
-            : html`<span data-level="muted">${emptyValue}<span class=${base.visuallyHidden}>${text}</span></span>`
+            : this.#renderDash(text)
         }
       </button>
     `
   }
 
-  #renderRoom({ humidity, id, name, temperature }: Room): TemplateResult {
+  #renderRoom(room: Room, kinds: ClimateKind[]): TemplateResult {
+    const { id, name } = room
     const limit = findHumidityLimit(this.config.humidity_limits, id)
 
     return html`
@@ -94,8 +101,13 @@ export class Rooms extends Card<ClimateConfig> {
         <th class=${clsx(css.roomsName, hasLongWord(name) && css.roomsNameLong)} scope="row">
           <strong class=${css.roomsLabel}>${name}</strong>
         </th>
-        <td class=${css.roomsCell}>${this.#renderReading(temperature)}</td>
-        <td class=${css.roomsCell}>${this.#renderReading(humidity, limit)}</td>
+        ${kinds.map(
+          kind => html`
+            <td class=${css.roomsCell}>
+              ${this.#renderReading(room[kind], kind === ClimateKind.Humidity ? limit : undefined)}
+            </td>
+          `
+        )}
       </tr>
     `
   }
@@ -107,10 +119,14 @@ export class Rooms extends Card<ClimateConfig> {
 
     const { localize } = this.hass
 
+    // A column that no room can fill is left out.
+    const kinds = [ClimateKind.Temperature, ClimateKind.Humidity].filter(kind =>
+      this.#rooms.some(room => room[kind])
+    )
+
     const titles = [
       t('room'),
-      localize('component.sensor.entity_component.temperature.name'),
-      localize('component.sensor.entity_component.humidity.name'),
+      ...kinds.map(kind => localize(`component.sensor.entity_component.${kind}.name`)),
     ]
 
     // Safari stops stretching the rows of a table whose head is taken out of the flow, so only the
@@ -128,7 +144,7 @@ export class Rooms extends Card<ClimateConfig> {
             </tr>
           </thead>
           <tbody class=${css.roomsBody}>
-            ${this.#rooms.map(room => this.#renderRoom(room))}
+            ${this.#rooms.map(room => this.#renderRoom(room, kinds))}
           </tbody>
         </table>
       </ha-card>
