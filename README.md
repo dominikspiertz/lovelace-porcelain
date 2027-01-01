@@ -24,7 +24,7 @@
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/readme/hero-narrow.png">
-  <img width="100%" alt="The Porcelain Home dashboard in Home Assistant with its sidebar, half light and half dark, with the Climate view on a tablet and the list of what needs attention on a phone" src="docs/readme/hero.png">
+  <img width="100%" alt="The Porcelain Home dashboard on a computer with the Home Assistant sidebar, on a tablet showing the Climate view and on a phone, once in light and once in dark" src="docs/readme/hero.png">
 </picture>
 
 ## Problems first
