@@ -7,19 +7,19 @@ installed by anyone, so nothing in `themes/` or `src/` may depend on one particu
 
 ## Commands
 
-| Command               | Effect                                                                         |
-| --------------------- | ------------------------------------------------------------------------------ |
-| `bun install`         | Install the packages                                                           |
-| `bun run lint`        | Biome for TypeScript and JSON, Stylelint for CSS (`lint:fix` fixes)            |
-| `bun run typecheck`   | TypeScript                                                                     |
-| `bun run test`        | The specs with their coverage, at least 90 % in every file                     |
-| `bun run test:e2e`    | Playwright against the built files in the test home; starts it first           |
-| `bun run test:visual` | Compare a few pictures, drawn by a browser in a container; starts all it needs |
-| `bun run build`       | Write `dist/`; a release adds `--version 0.2.0`                                |
-| `bun run screenshots` | Write the pictures of the README from the test home; run `e2e:reset` before it |
-| `bun run e2e:up`      | Build and start a Home Assistant with made-up devices on port 8124             |
-| `bun run e2e:down`    | Stop it and keep its data                                                      |
-| `bun run e2e:reset`   | Delete it with its data, the next start begins from nothing                    |
+| Command               | Effect                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| `bun install`         | Install the packages                                                                  |
+| `bun run lint`        | Biome for TypeScript and JSON, Stylelint for CSS (`lint:fix` fixes)                   |
+| `bun run typecheck`   | TypeScript                                                                            |
+| `bun run test`        | The specs with their coverage, at least 90 % in every file                            |
+| `bun run test:e2e`    | Playwright against the built files in the test home; starts it first                  |
+| `bun run test:visual` | Compare a few pictures, drawn by a browser in a container; starts all it needs        |
+| `bun run build`       | Write `dist/`; a release adds `--version 0.2.0`                                       |
+| `bun run screenshots` | Write the pictures of the README from the test home; run `e2e:reset` before and after |
+| `bun run e2e:up`      | Build and start a Home Assistant with made-up devices on port 8124                    |
+| `bun run e2e:down`    | Stop it and keep its data                                                             |
+| `bun run e2e:reset`   | Delete it with its data, the next start begins from nothing                           |
 
 `lint`, `typecheck` and `test` must pass before anything is committed.
 

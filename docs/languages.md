@@ -17,7 +17,7 @@ Change it in `src/shared/i18n/<code>.json`.
    `sv`, `pt-BR` or `zh-Hant`.
 2. Translate the values. Take the words that Home Assistant uses in this language.
 3. Import the file in `src/shared/i18n/i18n.ts` and add it to `languages`. Name the language at the top
-   of this page and in the README.
+   of this page.
 4. Run `bun run test`. It names every key that is missing or too much, and every broken placeholder.
 5. Run `bun run test:e2e`. It shows Home, every card and the options in each language, and names every
    text that does not fit and every character that the font lacks.

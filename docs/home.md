@@ -2,6 +2,33 @@
 
 How to add it is in the [README](../README.md#3-add-the-home-dashboard).
 
+## What it shows
+
+| View    | Shows                                                                                                                             |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Home    | Power now, what needs attention, your favorites, the weather, the controls of every room, this week against last, climate by room |
+| Climate | Temperature and humidity now and over time, with heating and air next to them                                                     |
+| Energy  | Power now, energy and cost of a day, week, month or year, rooms, top devices and what always runs                                 |
+
+- **Problems first.** Alarms, weak batteries, silent devices and very humid or dry rooms stand at the
+  top, and only while there are any.
+- **Your favorites.** Those of Home Assistant's Overview, otherwise what you use most. You can also
+  pick them yourself.
+- **Every room.** Its controls, lamps first. The room name opens Home Assistant's page of the room.
+- **It follows your home.** Add a lamp to a room and it appears there.
+
+## What your home needs
+
+Whatever your home does not have is left out.
+
+| For       | You need                                                                     |
+| --------- | ---------------------------------------------------------------------------- |
+| Rooms     | Devices assigned to areas                                                    |
+| Climate   | A temperature or humidity sensor in an area                                  |
+| Energy    | A grid meter or individual devices in the energy settings; a price for costs |
+| Histories | Sensors with long-term statistics (a `state_class`)                          |
+| Weather   | A `weather` entity                                                           |
+
 ## Change it
 
 The pencil opens these options. All of them are optional.
@@ -44,6 +71,10 @@ well.
 With a meter in your energy settings, Home has a second or third view, **Energy**: the power now, the
 energy and cost of a day, week, month or year, the rooms and top devices, and what always runs.
 Rooms and top devices need individual devices or several meters. The power figure on Home leads there.
+
+The figures are electricity, counted at your grid meter. There are no views for solar production,
+batteries, gas or water; Home Assistant's own Energy dashboard has those. Porcelain only reads your
+energy settings.
 
 ## Views
 
