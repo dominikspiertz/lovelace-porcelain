@@ -10,3 +10,12 @@ export const waitUntilOpened = async (page: Page): Promise<void> => {
 
   await expect.poll(() => dialog.evaluate(element => element.getAnimations().length)).toBe(0)
 }
+
+/**
+ * The launch screen of Home Assistant lies over the page while that already counts as visible, and
+ * fades out before it is removed. A scan would then measure the texts of both.
+ */
+export const waitForLaunchScreen = async (page: Page): Promise<void> => {
+  // It has no role, so it is found by its id.
+  await expect(page.locator('#ha-launch-screen')).toHaveCount(0)
+}

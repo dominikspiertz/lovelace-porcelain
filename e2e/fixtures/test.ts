@@ -9,6 +9,7 @@ import { Dashboard } from './dashboard'
 import { findMisfits } from './find-misfits'
 import { HomeAssistant } from './home-assistant'
 import { HomeOptions } from './home-options'
+import { waitForLaunchScreen } from './wait-until-opened'
 
 /**
  * The dialogs of Home Assistant that show an editor of Porcelain, by their element.
@@ -87,5 +88,27 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   homeOptions: async ({ locale, page }, use) => {
     const texts = Object.entries(languages).find(([code]) => code === locale)?.[1] ?? en
     await use(new HomeOptions(page, texts.lightView))
+  },
+  // Every full load of Home Assistant begins with its launch screen, so the wait belongs to the page:
+  // it then holds for each way a test opens or reloads a dashboard.
+  page: async ({ page }, use) => {
+    const goto = page.goto.bind(page)
+    const reload = page.reload.bind(page)
+
+    page.goto = async (url, options) => {
+      const response = await goto(url, options)
+      await waitForLaunchScreen(page)
+
+      return response
+    }
+
+    page.reload = async options => {
+      const response = await reload(options)
+      await waitForLaunchScreen(page)
+
+      return response
+    }
+
+    await use(page)
   },
 })
