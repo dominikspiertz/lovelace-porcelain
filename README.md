@@ -87,12 +87,6 @@ Today hour by hour or the next days, as a card or a small badge.
   <img width="100%" alt="The weather card twice: today with the next hours and their rain, and the week with rain and temperatures of each day" src="docs/readme/weather-light.png">
 </picture>
 
-## Built to be trusted
-
-- **Local.** Cards and font come from your own Home Assistant. No third party is asked for anything.
-- **Honest.** A card without a current value shows `–`, and a gap in a history stays a gap.
-- **Yours.** Nothing switches by itself. **Take control** turns Home into an ordinary dashboard.
-
 ## Requirements
 
 - Home Assistant **2026.12** or newer. Use 2026.12.2 or later, which fixes security issues of Home
