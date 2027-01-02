@@ -110,27 +110,28 @@ ROOMS = {
 
 
 def _gaming(hour: float, weekday: int) -> float:
-    return (420 if weekday >= 4 else 210) * _bump(hour, 20.5, 2.2)
+    return 4 + (420 if weekday >= 4 else 210) * _bump(hour, 20.5, 2.2)
 
 
-# The room, the name and the watts by hour of the day and weekday.
+# The room, the name and the watts by hour of the day and weekday. None is ever at 0: a real device
+# draws a little while it waits.
 CONSUMERS: dict[str, tuple[str, str, Callable[[float, int], float]]] = {
     "desk_lamp": (
         "Office",
         "Desk lamp",
-        lambda hour, weekday: 9 if weekday < 5 and 8 <= hour < 18 else 0,
+        lambda hour, weekday: 9 if weekday < 5 and 8 <= hour < 18 else 0.4,
     ),
     "gaming_pc": ("Office", "Gaming PC", _gaming),
     "kitchen_water_cooker": (
         "Kitchen",
         "Kettle",
-        lambda hour, _: 260 * _bump(hour, 7, 0.8) + 180 * _bump(hour, 16, 0.8),
+        lambda hour, _: 0.5 + 260 * _bump(hour, 7, 0.8) + 180 * _bump(hour, 16, 0.8),
     ),
-    "thermomix": ("Kitchen", "Thermomix", lambda hour, _: 240 * _bump(hour, 18.5, 0.9)),
+    "thermomix": ("Kitchen", "Thermomix", lambda hour, _: 1.5 + 240 * _bump(hour, 18.5, 0.9)),
     "toaster": (
         "Kitchen",
         "Toaster",
-        lambda hour, weekday: 210 * _bump(hour, 9 if weekday > 4 else 7, 0.7),
+        lambda hour, weekday: 0.6 + 210 * _bump(hour, 9 if weekday > 4 else 7, 0.7),
     ),
     "waterboiler": (
         "Kitchen",

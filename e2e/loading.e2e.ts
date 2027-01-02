@@ -52,6 +52,19 @@ const measure = async (card: Locator): Promise<number | undefined> => {
   return box?.height
 }
 
+/**
+ * A card asks for today in the time zone of the browser, and Home Assistant has figures of a day only
+ * after its first full hour. So the browser stands where it is evening now, whenever the tests run.
+ */
+const findEveningZone = (): string => {
+  const offset = ((18 - new Date().getUTCHours() + 36) % 24) - 12
+
+  // In these names the sign is the other way round.
+  return `Etc/GMT${offset > 0 ? '-' : '+'}${Math.abs(offset)}`
+}
+
+test.use({ timezoneId: findEveningZone() })
+
 for (const { name, viewport } of [
   { name: 'a phone', viewport: { height: 844, width: 390 } },
   { name: 'a desktop', viewport: { height: 900, width: 1280 } },
