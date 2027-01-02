@@ -1,12 +1,16 @@
 import { expect } from '@playwright/test'
+import { engineIndependent } from './fixtures/tags'
 import { test } from './fixtures/test'
 import { devices } from './home-assistant/devices'
 
 const { dimLamp, plainLamp, plug, sensor, unavailableLamp } = devices
 const type = 'custom:porcelain-tile'
 
-for (const device of [plug, plainLamp]) {
-  test(`switches the ${device.name}`, { lock: device.entity }, async ({
+for (const { device, tag } of [
+  { device: plug, tag: undefined },
+  { device: plainLamp, tag: engineIndependent },
+]) {
+  test(`switches the ${device.name}`, { lock: device.entity, tag }, async ({
     dashboard,
     homeAssistant,
     page,
@@ -49,7 +53,10 @@ test('shows a reading without anything to switch', async ({ dashboard, page }) =
   await expect(page.getByRole('switch')).toHaveCount(0)
 })
 
-test('says that a lamp is unavailable and offers no switch', async ({ dashboard, page }) => {
+test('says that a lamp is unavailable and offers no switch', { tag: engineIndependent }, async ({
+  dashboard,
+  page,
+}) => {
   await dashboard.openCards({ entity: unavailableLamp.entity, type })
 
   await expect(page.getByRole('button', { name: unavailableLamp.name })).toContainText(

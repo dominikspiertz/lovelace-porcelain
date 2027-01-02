@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { engineIndependent } from './fixtures/tags'
 import { test } from './fixtures/test'
 import { devices } from './home-assistant/devices'
 
@@ -14,7 +15,10 @@ const manyDials = {
 
 const dialRooms = [colorLamp.room, whiteLamp.room]
 
-test('gives one lamp the dial by itself', async ({ dashboard, page }) => {
+test('gives one lamp the dial by itself', { tag: engineIndependent }, async ({
+  dashboard,
+  page,
+}) => {
   await dashboard.openHome()
 
   await expect(page.getByRole('slider', { name: 'Warmth' })).toHaveCount(1)

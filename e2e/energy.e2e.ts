@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { engineIndependent } from './fixtures/tags'
 import { test } from './fixtures/test'
 import { devices } from './home-assistant/devices'
 
@@ -8,7 +9,10 @@ test.beforeEach(async ({ dashboard }) => {
   await dashboard.openHome()
 })
 
-test('leads from the power on Home to the Energy view', async ({ dashboard, page }) => {
+test('leads from the power on Home to the Energy view', { tag: engineIndependent }, async ({
+  dashboard,
+  page,
+}) => {
   await page.getByRole('button', { name: /Power now/u }).click()
 
   await expect(page).toHaveURL(new RegExp(`/${dashboard.path}/energy$`, 'u'))
@@ -32,7 +36,9 @@ test.describe('the Energy view', () => {
     ).toBeVisible()
   })
 
-  test('names the same period above every ranking', async ({ page }) => {
+  test('names the same period above every ranking', { tag: engineIndependent }, async ({
+    page,
+  }) => {
     await expect(page.getByRole('button', { name: /kWh/u }).first()).toBeVisible()
 
     await page.getByRole('button', { exact: true, name: 'Month' }).click()
@@ -41,7 +47,9 @@ test.describe('the Energy view', () => {
     await expect(page.locator('porcelain-heading').getByText('This month')).toHaveCount(2)
   })
 
-  test('opens the details of a device in the ranking', async ({ page }) => {
+  test('opens the details of a device in the ranking', { tag: engineIndependent }, async ({
+    page,
+  }) => {
     await page
       .locator('porcelain-ranking')
       .getByRole('button', { name: new RegExp(plug.name, 'u') })
@@ -50,11 +58,13 @@ test.describe('the Energy view', () => {
     await expect(page.getByRole('dialog')).toBeVisible()
   })
 
-  test('estimates what always runs', async ({ page }) => {
+  test('estimates what always runs', { tag: engineIndependent }, async ({ page }) => {
     await expect(page.getByText('Cost a year', { exact: true })).toBeVisible()
   })
 
-  test('leads to the energy settings to change the price', async ({ page }) => {
+  test('leads to the energy settings to change the price', { tag: engineIndependent }, async ({
+    page,
+  }) => {
     await page.getByRole('button', { name: /Price/u }).click()
     await page.getByRole('button', { name: /Change/u }).click()
 

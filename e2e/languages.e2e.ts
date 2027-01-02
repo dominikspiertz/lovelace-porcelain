@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test'
 import { languages } from '../src/shared/i18n/i18n'
 import { findMissingCharacters } from './fixtures/find-missing-characters'
+import { engineIndependent } from './fixtures/tags'
 import { test } from './fixtures/test'
 import { devices, weather } from './home-assistant/devices'
 
@@ -93,7 +94,11 @@ for (const [code, texts] of Object.entries(languages)) {
       expect(await findMisfits()).toEqual([])
     })
 
-    test('changes the view of all lamps', async ({ dashboard, homeOptions, page }) => {
+    test('changes the view of all lamps', { tag: engineIndependent }, async ({
+      dashboard,
+      homeOptions,
+      page,
+    }) => {
       await dashboard.openHome()
       await homeOptions.open()
 
@@ -107,7 +112,11 @@ for (const [code, texts] of Object.entries(languages)) {
       ).toBeVisible()
     })
 
-    test('switches a device', { lock: plug.entity }, async ({ dashboard, homeAssistant, page }) => {
+    test('switches a device', { lock: plug.entity, tag: engineIndependent }, async ({
+      dashboard,
+      homeAssistant,
+      page,
+    }) => {
       await homeAssistant.turnOff(plug.entity)
       await dashboard.openHome({ device_views: deviceViews })
 

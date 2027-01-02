@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { engineIndependent } from './fixtures/tags'
 import { test } from './fixtures/test'
 import { devices } from './home-assistant/devices'
 
@@ -113,7 +114,10 @@ test.describe('of a lamp with color', { lock: colorLamp.entity }, () => {
   })
 })
 
-test('shows no value of an unavailable lamp', async ({ dashboard, page }) => {
+test('shows no value of an unavailable lamp', { tag: engineIndependent }, async ({
+  dashboard,
+  page,
+}) => {
   await dashboard.openCards({ entity: unavailableLamp.entity, type })
 
   const dial = page.getByRole('slider', { name: 'Warmth' })

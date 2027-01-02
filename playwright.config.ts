@@ -1,7 +1,11 @@
 import { defineConfig, devices } from '@playwright/test'
+import { engineIndependent } from './e2e/fixtures/tags'
 
 const signedInState = 'e2e/.auth/demo.json'
 const baseUrl = process.env.HOME_ASSISTANT_URL ?? 'http://127.0.0.1:8124'
+
+// Only Chromium runs what cannot depend on the browser.
+const onlyWhatDependsOnTheBrowser = new RegExp(engineIndependent, 'u')
 
 // A computer and a phone are enough for the length of a text and the characters of a font.
 const languages = '**/languages.e2e.ts'
@@ -23,18 +27,21 @@ export default defineConfig({
     },
     {
       dependencies: ['sign-in'],
+      grepInvert: onlyWhatDependsOnTheBrowser,
       name: 'firefox',
       testIgnore: languages,
       use: { ...devices['Desktop Firefox'], storageState: signedInState },
     },
     {
       dependencies: ['sign-in'],
+      grepInvert: onlyWhatDependsOnTheBrowser,
       name: 'webkit',
       testIgnore: languages,
       use: { ...devices['Desktop Safari'], storageState: signedInState },
     },
     {
       dependencies: ['sign-in'],
+      grepInvert: onlyWhatDependsOnTheBrowser,
       name: 'iphone',
       use: { ...devices['iPhone 17'], storageState: signedInState },
     },

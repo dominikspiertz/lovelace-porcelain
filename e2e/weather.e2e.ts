@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { engineIndependent } from './fixtures/tags'
 import { test } from './fixtures/test'
 import { weather } from './home-assistant/devices'
 
@@ -77,7 +78,11 @@ test('shows only a badge at the top of Home', async ({ dashboard, page }) => {
   await expect(page.getByRole('heading', { exact: true, name: 'Weather' })).toHaveCount(0)
 })
 
-test('shows the week on Home after it was chosen', async ({ dashboard, homeOptions, page }) => {
+test('shows the week on Home after it was chosen', { tag: engineIndependent }, async ({
+  dashboard,
+  homeOptions,
+  page,
+}) => {
   await dashboard.openHome()
   await homeOptions.open()
 
@@ -90,7 +95,10 @@ test('shows the week on Home after it was chosen', async ({ dashboard, homeOptio
   await expect(page.getByText('13.4 mm').filter({ visible: true })).toBeVisible()
 })
 
-test('offers both views in the card picker', async ({ cardPicker, dashboard }) => {
+test('offers both views in the card picker', { tag: engineIndependent }, async ({
+  cardPicker,
+  dashboard,
+}) => {
   await dashboard.openCards()
   await dashboard.startEditing()
   await cardPicker.open()
@@ -102,7 +110,10 @@ test('offers both views in the card picker', async ({ cardPicker, dashboard }) =
   await expect(cardPicker.suggestions).toHaveCount(2)
 })
 
-test('keeps the view chosen in its editor', async ({ cardEditor, dashboard }) => {
+test('keeps the view chosen in its editor', { tag: engineIndependent }, async ({
+  cardEditor,
+  dashboard,
+}) => {
   await dashboard.openCards({ entity: weather.entity, type })
   await dashboard.startEditing()
   await cardEditor.open()

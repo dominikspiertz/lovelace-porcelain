@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 import { z } from 'zod/mini'
 import { holdAnswers } from './fixtures/answers'
+import { engineIndependent } from './fixtures/tags'
 import { test } from './fixtures/test'
 import { weather } from './home-assistant/devices'
 
@@ -119,10 +120,9 @@ for (const { name, viewport } of [
   })
 }
 
-test('lets another period be chosen while the figures are on their way', async ({
-  dashboard,
-  page,
-}) => {
+test('lets another period be chosen while the figures are on their way', {
+  tag: engineIndependent,
+}, async ({ dashboard, page }) => {
   await holdAnswers(page, questions)
   await dashboard.openCards({ type: 'custom:porcelain-usage' })
 

@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test'
+import { engineIndependent } from './fixtures/tags'
 import { test } from './fixtures/test'
 import { devices } from './home-assistant/devices'
 
@@ -11,7 +12,9 @@ test.beforeEach(async ({ cardPicker, dashboard }) => {
 })
 
 for (const device of [whiteLamp, colorLamp, unavailableLamp]) {
-  test(`offers every view for the ${device.name}`, async ({ cardPicker }) => {
+  test(`offers every view for the ${device.name}`, { tag: engineIndependent }, async ({
+    cardPicker,
+  }) => {
     await cardPicker.chooseEntity(device)
 
     await expect(cardPicker.findSuggestion('Porcelain Tile - Switch')).toBeVisible()
@@ -21,7 +24,9 @@ for (const device of [whiteLamp, colorLamp, unavailableLamp]) {
   })
 }
 
-test('offers no dial for a lamp that can only be dimmed', async ({ cardPicker }) => {
+test('offers no dial for a lamp that can only be dimmed', { tag: engineIndependent }, async ({
+  cardPicker,
+}) => {
   await cardPicker.chooseEntity(dimLamp)
 
   await expect(cardPicker.findSuggestion('Porcelain Tile - Switch')).toBeVisible()
@@ -30,7 +35,9 @@ test('offers no dial for a lamp that can only be dimmed', async ({ cardPicker })
 })
 
 for (const device of [plainLamp, plug]) {
-  test(`offers only the switch for the ${device.name}`, async ({ cardPicker }) => {
+  test(`offers only the switch for the ${device.name}`, { tag: engineIndependent }, async ({
+    cardPicker,
+  }) => {
     await cardPicker.chooseEntity(device)
 
     // A single one does not say which view it is.
@@ -39,39 +46,43 @@ for (const device of [plainLamp, plug]) {
   })
 }
 
-test('offers nothing for a sensor', async ({ cardPicker }) => {
+test('offers nothing for a sensor', { tag: engineIndependent }, async ({ cardPicker }) => {
   await cardPicker.chooseEntity(sensor)
 
   await expect(cardPicker.suggestions).toHaveCount(0)
 })
 
-for (const { control, device, suggestion, view } of [
+for (const { control, device, suggestion, tag, view } of [
   {
     control: { name: whiteLamp.name, role: 'switch' },
     device: whiteLamp,
     suggestion: 'Porcelain Tile - Switch',
+    tag: engineIndependent,
     view: 'switch',
   },
   {
     control: { name: 'Brightness', role: 'slider' },
     device: whiteLamp,
     suggestion: 'Porcelain Tile - Slider',
+    tag: engineIndependent,
     view: 'slider',
   },
   {
     control: { name: 'Warmth', role: 'slider' },
     device: whiteLamp,
     suggestion: 'Porcelain Tile - Dial',
+    tag: undefined,
     view: 'dial',
   },
   {
     control: { name: plug.name, role: 'switch' },
     device: plug,
     suggestion: 'Porcelain Tile',
+    tag: engineIndependent,
     view: 'switch',
   },
 ] as const) {
-  test(`adds the ${device.name} as ${view}`, async ({ cardPicker, dashboard, page }) => {
+  test(`adds the ${device.name} as ${view}`, { tag }, async ({ cardPicker, dashboard, page }) => {
     await cardPicker.chooseEntity(device)
 
     await cardPicker.findSuggestion(suggestion).click()

@@ -104,7 +104,13 @@ installed by anyone, so nothing in `themes/` or `src/` may depend on one particu
 ### In the browser
 
 - The e2e tests run in Chromium, Firefox, WebKit and an iPhone, all signed in once by
-  `e2e/sign-in.setup.ts`, against one Home Assistant.
+  `e2e/sign-in.setup.ts`, against one Home Assistant. Chromium runs all of them, the other three what
+  can differ between browsers.
+- A new test runs in all four. Give it `{ tag: engineIndependent }` from `fixtures/tags` only if both
+  hold: what it checks comes from our code (data, options, sums, wording), and every step it takes
+  there, such as a dialog, a menu or a tap, is also taken by a test of all four. Layout, size, font,
+  color, CSS, SVG, scrolling, touch, pointer, keyboard, focus, dialogs, animation, `Intl` formats and
+  accessibility differ between browsers. When in doubt, leave the tag out.
 - To add a test, open the file of its topic, or start `e2e/<topic>.e2e.ts`. Take `test` from
   `fixtures/test` and ask for what you need: `dashboard` creates a dashboard for this test alone and
   deletes it afterwards, `cardPicker`, `cardEditor` and `homeOptions` operate the dialogs,
@@ -120,7 +126,7 @@ installed by anyone, so nothing in `themes/` or `src/` may depend on one particu
 - `test.use({ locale: 'de-DE' })` gives a test its language. Home Assistant follows the browser as long
   as its user has not chosen a language, so no setting is shared.
 - `e2e/languages.e2e.ts` goes through every language of `src/shared/i18n/i18n.ts` by itself, on a computer
-  and on a phone: `findMisfits` names each text that is cut off, leaves its box or breaks inside a word,
+  and on a phone (Chromium and the iPhone): `findMisfits` names each text that is cut off, leaves its box or breaks inside a word,
   and `findMissingCharacters` each character that the font lacks. Shorten the text first, change the
   layout only where the layout is at fault. Home Assistant's own tiles shorten a long state with `…`,
   which the test leaves out.

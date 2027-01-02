@@ -1,11 +1,16 @@
 import { expect } from '@playwright/test'
+import { engineIndependent } from './fixtures/tags'
 import { test } from './fixtures/test'
 import { devices } from './home-assistant/devices'
 
 const { colorLamp, dimLamp, plug, whiteLamp } = devices
 const type = 'custom:porcelain-home'
 
-test('shows all lamps in the chosen view', async ({ dashboard, homeOptions, page }) => {
+test('shows all lamps in the chosen view', { tag: engineIndependent }, async ({
+  dashboard,
+  homeOptions,
+  page,
+}) => {
   await dashboard.openHome()
   await homeOptions.open()
 
@@ -20,7 +25,10 @@ test('shows all lamps in the chosen view', async ({ dashboard, homeOptions, page
   await expect(page.getByRole('slider', { name: 'Warmth' })).toHaveCount(0)
 })
 
-test('forgets the view of all lamps with Automatic', async ({ dashboard, homeOptions }) => {
+test('forgets the view of all lamps with Automatic', { tag: engineIndependent }, async ({
+  dashboard,
+  homeOptions,
+}) => {
   await dashboard.openHome({ light_view: 'slider' })
   await homeOptions.open()
 
@@ -46,7 +54,11 @@ test('adds a device with a view of its own', async ({ dashboard, homeOptions, pa
   ).toBeVisible()
 })
 
-test('changes the view of a device', async ({ dashboard, homeOptions, page }) => {
+test('changes the view of a device', { tag: engineIndependent }, async ({
+  dashboard,
+  homeOptions,
+  page,
+}) => {
   await dashboard.openHome({ device_views: [{ entity: colorLamp.entity, view: 'dial' }] })
   await homeOptions.open()
 
@@ -66,7 +78,11 @@ test('changes the view of a device', async ({ dashboard, homeOptions, page }) =>
   ).toBeVisible()
 })
 
-test('deletes the view of a device', async ({ dashboard, homeOptions, page }) => {
+test('deletes the view of a device', { tag: engineIndependent }, async ({
+  dashboard,
+  homeOptions,
+  page,
+}) => {
   await dashboard.openHome({ device_views: [{ entity: colorLamp.entity, view: 'dial' }] })
   await homeOptions.open()
 
@@ -79,7 +95,11 @@ test('deletes the view of a device', async ({ dashboard, homeOptions, page }) =>
   await expect(page.getByRole('slider', { name: 'Color' })).toHaveCount(0)
 })
 
-test('names the devices that cannot show their view', async ({ dashboard, homeOptions, page }) => {
+test('names the devices that cannot show their view', { tag: engineIndependent }, async ({
+  dashboard,
+  homeOptions,
+  page,
+}) => {
   await dashboard.openHome({ device_views: [{ entity: dimLamp.entity, view: 'slider' }] })
   await homeOptions.open()
   const note = page.getByText(/^Stays Automatic, because the device cannot show that view/u)
@@ -90,7 +110,7 @@ test('names the devices that cannot show their view', async ({ dashboard, homeOp
   await expect(note).toContainText(`: ${plug.name}`)
 })
 
-test.describe('with the older option for the dial', () => {
+test.describe('with the older option for the dial', { tag: engineIndependent }, () => {
   test.beforeEach(async ({ dashboard }) => {
     await dashboard.openHome({ lamp: dimLamp.entity })
   })
