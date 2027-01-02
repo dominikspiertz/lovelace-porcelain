@@ -60,6 +60,11 @@ const measure = async (card: Locator): Promise<number | undefined> => {
 const findEveningZone = (): string => {
   const offset = ((18 - new Date().getUTCHours() + 36) % 24) - 12
 
+  // Firefox refuses `Etc/GMT+0`.
+  if (offset === 0) {
+    return 'UTC'
+  }
+
   // In these names the sign is the other way round.
   return `Etc/GMT${offset > 0 ? '-' : '+'}${Math.abs(offset)}`
 }
